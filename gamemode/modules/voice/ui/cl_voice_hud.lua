@@ -29,19 +29,18 @@ local function labelFor(index)
 	return cached[index]
 end
 
-local function drawVoice(ply, width, height)
-	local padding = interface:Metric("padding")
+local function drawVoice(ply)
 	local colors = interface.colors
 	local label = labelFor(Voice:GetModeIndex(ply))
-	local bottom = height - padding - hud:ReservedBottom()
+	local x, y, width, height = hud:VitalsBounds()
+	local left = x + width + interface:Metric("padding")
+	local bottom = y + height
 
-	interface:ShadowText(label, "Small", width - padding, bottom, colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
+	interface:ShadowText(label, "Small", left, bottom, colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 
 	if not Voice:IsOnRadio(ply) then return end
 
-	local y = bottom - interface:Scale(LINE_HEIGHT)
-
-	interface:ShadowText(L("voice.hud_radio"), "BodyBold", width - padding, y, colors.accent, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
+	interface:ShadowText(L("voice.hud_radio"), "BodyBold", left, bottom - interface:Scale(LINE_HEIGHT), colors.accent, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 end
 
 if hud and interface then

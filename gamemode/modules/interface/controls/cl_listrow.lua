@@ -1,11 +1,22 @@
 local UI = DarkRP.UI
 
 local math = math
-local HOVER_SPEED = 10
-local HOVER_ALPHA = 14
-local COLOR_MAX = 255
-local ICON_GAP = 14
-local CHEVRON_SCALE = 0.7
+local HOVER_SPEED = 14
+local SELECT_SPEED = 14
+local SETTLED = 0.01
+local ALPHA_MAX = 255
+local SELECT_TINT = 24
+local MARKER_LENGTH = 0.5
+local ICON_RATIO = 0.42
+local ICON_GAP = 12
+local ARROW_RATIO = 0.3
+local ARROW_TRAVEL = 4
+local SUBTITLE_NUDGE = 1
+
+local fill = Color(0, 0, 0, 0)
+local stroke = Color(0, 0, 0, 0)
+local ink = Color(0, 0, 0, 0)
+local iconInk = Color(0, 0, 0, 0)
 
 local ROW = {}
 
@@ -14,20 +25,24 @@ function ROW:Init()
 	self:SetTall(UI:Metric("rowHeight"))
 	self.label = ""
 	self.font = "Body"
-	self.inset = UI:Metric("padding")
+	self.inset = UI:Scale(ICON_GAP)
 	self.hover = 0
-	self.overlay = Color(255, 255, 255, 0)
+	self.select = 0
 	self.active = false
-	self.flush = false
 	self.chevron = false
+	self.card = false
 end
 
 function ROW:SetLabel(text)
-	self.label = text
+	self.label = text or ""
 end
 
 function ROW:GetLabel()
 	return self.label
+end
+
+function ROW:SetSubtitle(text)
+	self.subtitle = text
 end
 
 function ROW:SetIcon(name)
@@ -39,19 +54,27 @@ function ROW:SetDetail(text)
 end
 
 function ROW:SetActive(active)
-	self.active = active
+	self.active = active == true
 end
 
 function ROW:IsActive()
 	return self.active
 end
 
-function ROW:SetFlush(flush)
-	self.flush = flush
-end
-
 function ROW:SetChevron(chevron)
 	self.chevron = chevron
+end
+
+function ROW:SetCard(card)
+	self.card = card
+end
+
+function ROW:SetColor(color)
+	self.color = color
+end
+
+function ROW:SetCheckable(checkable)
+	self.checkable = checkable
 end
 
 function ROW:SetInset(inset)
@@ -62,90 +85,120 @@ function ROW:SetLabelFont(font)
 	self.font = font
 end
 
-function ROW:SetHoverAccent(enabled)
-	self.hoverAccent = enabled
-end
-
-function ROW:TintOverlay(accent)
-	local overlay = self.overlay
-
-	if not self.hoverAccent then
-		overlay.r, overlay.g, overlay.b, overlay.a = COLOR_MAX, COLOR_MAX, COLOR_MAX, self.hover * HOVER_ALPHA
-
-		return
-	end
-
-	overlay.r, overlay.g, overlay.b, overlay.a = accent.r, accent.g, accent.b, self.hover * COLOR_MAX
+function ROW:IconSize()
+	return math.Round(self:GetTall() * ICON_RATIO)
 end
 
 function ROW:ContentWidth()
-	local iconSize = UI:Metric("iconSize")
 	local width = self.inset * 2 + UI:TextSize(self.label, self.font)
 
 	if self.icon then
-		width = width + iconSize + UI:Scale(ICON_GAP)
+		width = width + self:IconSize() + UI:Scale(ICON_GAP)
 	end
 
 	if self.detail then
-		width = width + UI:TextSize(self.detail, "Small") + UI:Metric("padding")
+		width = width + UI:TextSize(self.detail, "Small") + UI:Scale(ICON_GAP)
 	end
 
-	if self.chevron then
-		width = width + iconSize
+	if self.chevron or self.checkable then
+		width = width + self:IconSize() + UI:Scale(ICON_GAP)
 	end
 
 	return width
 end
 
+function ROW:Accent()
+	return self.color or UI.colors.accent
+end
+
+function ROW:PaintMarker(height)
+	local thickness = UI:Metric("accentWidth")
+	local length = height * MARKER_LENGTH
+
+	UI:Box(0, (height - length) / 2, thickness, length, self:Accent(), thickness / 2)
+end
+
 function ROW:PaintBackground(width, height)
 	local colors = UI.colors
-	local radius = self.flush and 0 or nil
-	local target = self:IsHovered() and 1 or 0
+	local hover = self.hover * (1 - self.select)
 
-	self.hover = math.Approach(self.hover, target, FrameTime() * HOVER_SPEED)
+	if self.card then
+		UI:Blend(fill, self.hover, colors.raised, colors.hover)
+		UI:Blend(stroke, self.hover, colors.border, colors.borderHover)
+		UI:Card(0, 0, width, height, fill, stroke)
 
-	if self.active then
-		UI:Box(0, 0, width, height, colors.accent, radius)
+		return
 	end
 
-	if self.hover > 0 then
-		self:TintOverlay(colors.accent)
-		UI:Box(0, 0, width, height, self.overlay, radius)
+	if hover > SETTLED then
+		UI:Box(0, 0, width, height, UI:Tint(fill, colors.hover, ALPHA_MAX * hover))
 	end
 
-	if self.active and self.flush then
-		UI:Rect(0, 0, UI:Metric("accentWidth"), height, colors.accentBright)
+	if self.select <= SETTLED or self.indicated or self.checkable then return end
+
+	UI:Box(0, 0, width, height, UI:Tint(fill, self:Accent(), SELECT_TINT * self.select))
+	self:PaintMarker(height)
+end
+
+function ROW:PaintLabel(x, height)
+	local colors = UI.colors
+	local middle = height / 2
+
+	if not self.subtitle then
+		UI:Text(self.label, self.font, x, middle, ink, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+
+		return
+	end
+
+	local nudge = UI:Scale(SUBTITLE_NUDGE)
+
+	UI:Text(self.label, "BodyBold", x, middle + nudge, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+	UI:Text(self.subtitle, "Small", x, middle + nudge, colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+end
+
+function ROW:PaintTrailing(width, height)
+	local colors = UI.colors
+	local right = width - self.inset
+	local middle = height / 2
+
+	if self.checkable and self.active then
+		UI:Icon("check", right, middle, self:IconSize(), self:Accent(), TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+
+		return
+	end
+
+	if self.chevron then
+		local size = height * ARROW_RATIO
+
+		UI:Icon("chevron_right", right + self.hover * UI:Scale(ARROW_TRAVEL), middle, size, self.card and self:Accent() or colors.faint, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+		right = right - size - UI:Scale(ICON_GAP)
+	end
+
+	if self.detail then
+		UI:Text(self.detail, "Small", right, middle, colors.faint, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 	end
 end
 
 function ROW:Paint(width, height)
 	local colors = UI.colors
-	local iconSize = UI:Metric("iconSize")
-	local lit = self.active or self:IsHovered()
-	local color = lit and colors.text or colors.muted
-	local middle = height / 2
 	local x = self.inset
-	local right = width - self.inset
 
+	self.hover = UI:Approach(self.hover, self:IsHovered() and 1 or 0, HOVER_SPEED)
+	self.select = UI:Approach(self.select, self.active and 1 or 0, SELECT_SPEED)
 	self:PaintBackground(width, height)
 
+	UI:Blend(ink, self.card and 1 or math.max(self.hover, self.select), self.color or colors.muted, self.color or colors.text)
+	UI:Blend(iconInk, self.checkable and 0 or self.select, ink, self:Accent())
+
 	if self.icon then
-		UI:Icon(self.icon, x, middle, iconSize, color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-		x = x + iconSize + UI:Scale(ICON_GAP)
+		local size = self:IconSize()
+
+		UI:Icon(self.icon, x, height / 2, size, iconInk, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		x = x + size + UI:Scale(ICON_GAP)
 	end
 
-	UI:Text(self.label, self.font, x, middle, lit and colors.text or self.labelColor or colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-
-	if self.chevron then
-		local size = iconSize * CHEVRON_SCALE
-
-		UI:Icon("chevron_right", right, middle, size, color, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-		right = right - size - UI:Metric("gap")
-	end
-
-	if self.detail then
-		UI:Text(self.detail, "Small", right, middle, color, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-	end
+	self:PaintLabel(x, height)
+	self:PaintTrailing(width, height)
 
 	return true
 end
@@ -159,6 +212,17 @@ function UI:ListRow(parent, label, icon, onClick)
 	row:SetLabel(label)
 	row:SetIcon(icon)
 	row.DoClick = onClick
+
+	return row
+end
+
+function UI:ActionRow(parent, label, icon, onClick, subtitle)
+	local row = self:ListRow(parent, label, icon, onClick)
+
+	row:SetCard(true)
+	row:SetChevron(true)
+	row:SetSubtitle(subtitle)
+	row:DockMargin(0, 0, 0, self:Metric("gap") / 2)
 
 	return row
 end

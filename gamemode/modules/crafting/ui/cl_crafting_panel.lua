@@ -55,7 +55,7 @@ local function paintRecipe(recipe)
 			needs = needs .. "  " .. L("crafting.tools", toolList(recipe.tools))
 		end
 
-		UI:Box(0, 0, width, height, colors.surface)
+		UI:Card(0, 0, width, height, colors.raised, colors.border)
 		UI:Text(Crafting:GetName(recipe) .. "  " .. L("crafting.seconds", seconds), "BodyBold", padding, padding)
 		UI:Text(needs, "Small", padding, padding + line, ready and colors.success or colors.muted)
 		UI:Text(L("crafting.makes", entryList(recipe.outputs, false)), "Small", padding, padding + line * THIRD_LINE, colors.muted)

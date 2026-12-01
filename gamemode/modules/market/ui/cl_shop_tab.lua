@@ -44,7 +44,7 @@ local function addEntry(parent, entry)
 		local padding = UI:Metric("padding")
 		local priceX = width - UI:Scale(BUY_WIDTH) - padding * 2
 
-		UI:Box(0, 0, width, height, UI.colors.surface)
+		UI:Card(0, 0, width, height, UI.colors.raised, UI.colors.border)
 		UI:Text(name, "BodyBold", padding, detail and padding / 2 or height / 2, UI.colors.text, TEXT_ALIGN_LEFT, detail and TEXT_ALIGN_TOP or TEXT_ALIGN_CENTER)
 		UI:Text(priceLabel(entry), "Body", priceX, height / 2, UI.colors.money, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 
@@ -64,10 +64,7 @@ local function build(parent)
 		if entry.category ~= current then
 			current = entry.category
 
-			local heading = UI:Label(scroll, categoryTitle(current), "Heading", UI.colors.accent)
-
-			heading:Dock(TOP)
-			heading:DockMargin(0, UI:Metric("gap"), 0, UI:Metric("gap"))
+			UI:CaptionLabel(scroll, categoryTitle(current))
 		end
 
 		addEntry(scroll, entry)

@@ -4,14 +4,28 @@ local Config = DarkRP.Config
 local draw = draw
 local surface = surface
 local math = math
+local Lerp = Lerp
+local FrameTime = FrameTime
 local ELLIPSIS = "..."
-local OUTLINE_THICKNESS = 1
-local SHADOW_INTENSITY = 1.3
-local BADGE_PADDING_X = 8
-local BADGE_PADDING_Y = 3
-local ACCENT_BAR_HEIGHT = 0.42
-local ACCENT_GAP = 12
+local HAIRLINE = 1
+local SETTLE_DISTANCE = 0.002
+local SHADOW_INTENSITY = 1.4
+local BADGE_HEIGHT = 20
+local BADGE_PADDING = 8
+local BADGE_RADIUS = 3
+local BADGE_TINT = 26
+local BAR_PILL_HEIGHT = 10
+local LUMINANCE_RED = 0.299
+local LUMINANCE_GREEN = 0.587
+local LUMINANCE_BLUE = 0.114
+local LUMINANCE_THRESHOLD = 160
+local GRADIENT_FLAGS = "smooth mips"
+local GLOW_PATH = "darkrp/gradients/glow.png"
+local FADE_PATH = "darkrp/gradients/fade.png"
 
+local badgeFill = Color(0, 0, 0, 0)
+local glowMaterial = Material(GLOW_PATH, GRADIENT_FLAGS)
+local fadeMaterial = Material(FADE_PATH, GRADIENT_FLAGS)
 local blurAllowed = true
 local blurWanted = true
 
@@ -27,9 +41,50 @@ function UI:IsBlurEnabled()
 	return blurAllowed and blurWanted
 end
 
+function UI:Approach(current, target, speed)
+	local value = Lerp(math.min(FrameTime() * speed, 1), current, target)
+
+	if math.abs(target - value) < SETTLE_DISTANCE then return target end
+
+	return value
+end
+
+function UI:Blend(target, fraction, from, to)
+	target.r = Lerp(fraction, from.r, to.r)
+	target.g = Lerp(fraction, from.g, to.g)
+	target.b = Lerp(fraction, from.b, to.b)
+	target.a = Lerp(fraction, from.a, to.a)
+
+	return target
+end
+
+function UI:Tint(target, source, alpha)
+	target.r, target.g, target.b, target.a = source.r, source.g, source.b, alpha
+
+	return target
+end
+
+function UI:ContrastText(color)
+	local luminance = LUMINANCE_RED * color.r + LUMINANCE_GREEN * color.g + LUMINANCE_BLUE * color.b
+
+	return luminance > LUMINANCE_THRESHOLD and self.colors.sunken or self.colors.text
+end
+
 function UI:Rect(x, y, width, height, color)
 	surface.SetDrawColor(color)
 	surface.DrawRect(x, y, width, height)
+end
+
+function UI:Hairline(x, y, length, vertical, color)
+	surface.SetDrawColor(color or self.colors.border)
+
+	if vertical then
+		surface.DrawRect(x, y, HAIRLINE, length)
+
+		return
+	end
+
+	surface.DrawRect(x, y, length, HAIRLINE)
 end
 
 function UI:Box(x, y, width, height, color, radius)
@@ -64,13 +119,25 @@ function UI:Outline(x, y, width, height, color, radius, thickness)
 	local rndx = shader()
 
 	if rndx then
-		rndx.DrawOutlined(radius or self:Metric("radius"), x, y, width, height, color, thickness or OUTLINE_THICKNESS)
+		rndx.DrawOutlined(radius or self:Metric("radius"), x, y, width, height, color, thickness or HAIRLINE)
 
 		return
 	end
 
 	surface.SetDrawColor(color)
-	surface.DrawOutlinedRect(x, y, width, height, thickness or OUTLINE_THICKNESS)
+	surface.DrawOutlinedRect(x, y, width, height, thickness or HAIRLINE)
+end
+
+function UI:Card(x, y, width, height, fill, border, radius)
+	radius = radius or self:Metric("radius")
+
+	if fill then
+		self:Box(x, y, width, height, fill, radius)
+	end
+
+	if border then
+		self:Outline(x, y, width, height, border, radius)
+	end
 end
 
 function UI:Circle(x, y, diameter, color)
@@ -83,6 +150,13 @@ function UI:Circle(x, y, diameter, color)
 	end
 
 	draw.RoundedBox(diameter / 2, x - diameter / 2, y - diameter / 2, diameter, diameter, color)
+end
+
+function UI:Ring(x, y, diameter, color, thickness)
+	local rndx = shader()
+	if not rndx then return end
+
+	rndx.DrawCircleOutlined(x, y, diameter, color, thickness or HAIRLINE)
 end
 
 function UI:Shadow(x, y, width, height, radius, spread, color)
@@ -102,13 +176,30 @@ function UI:Blur(x, y, width, height, radius)
 end
 
 function UI:Surface(x, y, width, height, color, radius, blur)
+	radius = radius or self:Metric("radiusLarge")
 	self:Shadow(x, y, width, height, radius)
 
 	if blur then
 		self:Blur(x, y, width, height, radius)
 	end
 
-	self:Box(x, y, width, height, color or self.colors.background, radius)
+	self:Card(x, y, width, height, color or self.colors.background, self.colors.border, radius)
+end
+
+local function drawGradient(material, x, y, width, height, color)
+	if material:IsError() then return end
+
+	surface.SetMaterial(material)
+	surface.SetDrawColor(color)
+	surface.DrawTexturedRect(x, y, width, height)
+end
+
+function UI:Glow(x, y, width, height, color)
+	drawGradient(glowMaterial, x, y, width, height, color)
+end
+
+function UI:Fade(x, y, width, height, color)
+	drawGradient(fadeMaterial, x, y, width, height, color)
 end
 
 function UI:Text(text, font, x, y, color, alignX, alignY)
@@ -121,6 +212,10 @@ function UI:ShadowText(text, font, x, y, color, alignX, alignY)
 	self:Text(text, font, x + offset, y + offset, self.colors.shadow, alignX, alignY)
 
 	return self:Text(text, font, x, y, color, alignX, alignY)
+end
+
+function UI:Caption(text, x, y, color, alignX, alignY)
+	return self:Text(text, "Caption", x, y, color or self.colors.faint, alignX, alignY)
 end
 
 function UI:TextSize(text, font)
@@ -148,34 +243,40 @@ function UI:Truncate(text, font, maxWidth)
 end
 
 function UI:Bar(x, y, width, height, fraction, color, background)
-	local filled = math.Round(width * math.Clamp(fraction, 0, 1))
-	local radius = math.min(height / 2, self:Metric("radius"))
+	local colors = self.colors
+	local pill = height <= self:Scale(BAR_PILL_HEIGHT)
+	local radius = pill and height / 2 or self:Metric("radius")
+	local filled = width * math.Clamp(fraction, 0, 1)
 
-	self:Box(x, y, width, height, background or self.colors.raised, radius)
+	self:Card(x, y, width, height, background or colors.sunken, colors.border, radius)
 
-	if filled <= 0 then return end
+	if filled < 1 then return end
 
-	self:Box(x, y, filled, height, color, math.min(radius, filled / 2))
+	self:Box(x, y, math.max(filled, radius * 2), height, color, radius)
 end
 
-function UI:Badge(text, font, x, y, fill, color)
-	local width, height = self:TextSize(text, font)
-	local paddingX, paddingY = self:Scale(BADGE_PADDING_X), self:Scale(BADGE_PADDING_Y)
-	local boxWidth, boxHeight = width + paddingX * 2, height + paddingY * 2
-
-	self:Box(x, y - boxHeight / 2, boxWidth, boxHeight, fill or self.colors.raised)
-	self:Text(text, font, x + paddingX, y, color or self.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-
-	return boxWidth, boxHeight
+function UI:BadgeSize(text)
+	return self:TextSize(text, "Caption") + self:Scale(BADGE_PADDING) * 2, self:Scale(BADGE_HEIGHT)
 end
 
-function UI:Heading(text, x, y, height, font)
-	local accentWidth = self:Metric("accentWidth")
-	local barHeight = math.Round(height * ACCENT_BAR_HEIGHT)
+function UI:Badge(text, x, y, color, filled)
+	local width, height = self:BadgeSize(text)
+	local radius = self:Scale(BADGE_RADIUS)
+	local top = y - height / 2
+	local ink = color
 
-	self:Rect(x, y + (height - barHeight) / 2, accentWidth, barHeight, self.colors.accentBright)
+	color = color or self.colors.muted
 
-	return self:Text(text, font or "Heading", x + accentWidth + self:Scale(ACCENT_GAP), y + height / 2, self.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	if filled then
+		self:Box(x, top, width, height, color, radius)
+		ink = self:ContrastText(color)
+	else
+		self:Card(x, top, width, height, self:Tint(badgeFill, color, BADGE_TINT), color, radius)
+	end
+
+	self:Text(text, "Caption", x + width / 2, y, ink or color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+
+	return width, height
 end
 
 function UI:Wrap(text, font, maxWidth)

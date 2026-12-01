@@ -7,60 +7,72 @@ local REFERENCE_HEIGHT = 1080
 local MIN_SCALE = 0.6
 local FONT_FAMILY = "Roboto"
 local FONT_PREFIX = "DarkRP."
-local BRIGHTEN = 28
-local DIM = 0.82
+local BRIGHTEN = 30
+local DIM = 0.8
 local COLOR_MAX = 255
+local THEME_VERSION = 3
 
 local FONTS = {
-	Caption = {size = 14, weight = 500},
-	Small = {size = 16, weight = 500},
-	Body = {size = 19, weight = 500},
-	BodyBold = {size = 19, weight = 700},
-	Heading = {size = 22, weight = 700},
-	Title = {size = 28, weight = 700},
-	Display = {size = 40, weight = 800},
+	Caption = {size = 11, weight = 700},
+	Small = {size = 13, weight = 500},
+	Body = {size = 15, weight = 500},
+	BodyBold = {size = 15, weight = 700},
+	Button = {size = 14, weight = 700},
+	Section = {size = 13, weight = 700},
+	Heading = {size = 18, weight = 700},
+	Title = {size = 24, weight = 700},
+	Display = {size = 34, weight = 800},
 }
 
 local COLORS = {
-	background = Color(26, 27, 30, 244),
-	surface = Color(34, 35, 39, 255),
-	sunken = Color(20, 21, 23, 255),
-	raised = Color(45, 46, 51, 255),
-	hover = Color(58, 59, 65, 255),
-	border = Color(60, 61, 67, 255),
-	text = Color(240, 240, 242, 255),
-	muted = Color(160, 162, 170, 255),
-	accent = Color(200, 52, 52, 255),
-	accentBright = Color(228, 80, 80, 255),
-	accentDim = Color(164, 43, 43, 255),
-	success = Color(74, 190, 112, 255),
-	warning = Color(236, 172, 62, 255),
-	danger = Color(214, 64, 64, 255),
-	info = Color(76, 146, 228, 255),
-	money = Color(112, 206, 132, 255),
+	background = Color(21, 21, 23, 250),
+	header = Color(27, 27, 30, 255),
+	surface = Color(29, 29, 32, 255),
+	sunken = Color(17, 17, 19, 255),
+	raised = Color(35, 35, 39, 255),
+	hover = Color(43, 43, 48, 255),
+	border = Color(45, 45, 50, 255),
+	borderHover = Color(70, 70, 78, 255),
+	text = Color(236, 236, 239, 255),
+	muted = Color(148, 148, 156, 255),
+	faint = Color(98, 98, 106, 255),
+	accent = Color(74, 222, 128, 255),
+	accentBright = Color(104, 252, 158, 255),
+	accentDim = Color(59, 178, 102, 255),
+	success = Color(74, 222, 128, 255),
+	warning = Color(250, 204, 21, 255),
+	danger = Color(239, 68, 68, 255),
+	info = Color(96, 165, 250, 255),
+	purple = Color(168, 85, 247, 255),
+	orange = Color(251, 146, 60, 255),
+	money = Color(110, 231, 160, 255),
 	shadow = Color(0, 0, 0, 150),
-	scrim = Color(0, 0, 0, 120),
+	scrim = Color(0, 0, 0, 140),
 	highlight = Color(255, 255, 255, 16),
 	transparent = Color(0, 0, 0, 0),
 }
 
 local METRICS = {
-	padding = 14,
+	padding = 16,
 	gap = 8,
 	radius = 4,
-	rowHeight = 42,
-	headerHeight = 50,
-	footerHeight = 64,
-	buttonHeight = 40,
-	iconSize = 20,
-	accentWidth = 4,
-	shadowSpread = 24,
+	radiusLarge = 6,
+	rowHeight = 40,
+	headerHeight = 48,
+	footerHeight = 60,
+	buttonHeight = 36,
+	iconSize = 16,
+	accentWidth = 3,
+	shadowSpread = 30,
 }
 
 local screenWidth, screenHeight = ScrW(), ScrH()
 
-UI.colors = UI.colors or {}
-UI.metrics = UI.metrics or {}
+if UI.themeVersion ~= THEME_VERSION then
+	UI.colors = {}
+	UI.metrics = {}
+	UI.themeVersion = THEME_VERSION
+end
 
 for name, color in pairs(COLORS) do
 	UI.colors[name] = UI.colors[name] or color

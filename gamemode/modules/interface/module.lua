@@ -1,7 +1,7 @@
 return {
 	id = "interface",
 	name = "Interface",
-	version = "2.0.0",
+	version = "3.0.0",
 	api = ">=3.0.0",
 	author = "DarkRP",
 	description = "Theme, fonts, icons, shader drawing, shared controls, dialogs and the main menu shell.",
@@ -17,6 +17,7 @@ return {
 		"controls/cl_panel.lua",
 		"controls/cl_button.lua",
 		"controls/cl_listrow.lua",
+		"controls/cl_nav.lua",
 		"controls/cl_frame.lua",
 		"controls/cl_textentry.lua",
 		"controls/cl_toggle.lua",

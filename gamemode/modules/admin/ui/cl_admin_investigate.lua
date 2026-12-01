@@ -27,10 +27,7 @@ local function money(minor)
 end
 
 local function heading(parent, phrase)
-	local label = UI:Label(parent, L(phrase), "Heading", UI.colors.accent)
-
-	label:Dock(TOP)
-	label:DockMargin(0, UI:Metric("gap"), 0, UI:Metric("gap"))
+	UI:CaptionLabel(parent, L(phrase))
 end
 
 local function line(parent, text, color)

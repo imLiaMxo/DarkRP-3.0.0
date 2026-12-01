@@ -1,11 +1,14 @@
 local UI = DarkRP.UI
 
 local math = math
-local MENU_MIN_WIDTH = 200
-local MENU_ROW_HEIGHT = 38
-local SPACER_HEIGHT = 11
-local SPACER_LINE = 1
+local MENU_MIN_WIDTH = 190
+local MENU_ROW_HEIGHT = 32
+local MENU_PADDING = 4
+local MENU_SHADOW = 18
+local SPACER_HEIGHT = 9
 local EDGE_MARGIN = 8
+local OPEN_DURATION = 0.1
+local ALPHA_MAX = 255
 
 local LAYER = {}
 
@@ -25,16 +28,17 @@ vgui.Register("DarkRP.PopupLayer", LAYER, "EditablePanel")
 local MENU = {}
 
 local function paintSpacer(_, width, height)
-	local inset = UI:Metric("padding")
-
-	UI:Rect(inset, math.floor(height / 2), width - inset * 2, UI:Scale(SPACER_LINE), UI.colors.border)
+	UI:Hairline(0, math.floor(height / 2), width)
 end
 
 function MENU:Init()
+	local padding = UI:Scale(MENU_PADDING)
+
 	self.rows = {}
-	self.contentHeight = 0
+	self.contentHeight = padding * 2
 	self.minWidth = UI:Scale(MENU_MIN_WIDTH)
 	self.opened = false
+	self:DockPadding(padding, padding, padding, padding)
 	self:SetVisible(false)
 end
 
@@ -48,8 +52,6 @@ function MENU:AddOption(label, callback, icon)
 	end)
 
 	row:SetTall(UI:Scale(MENU_ROW_HEIGHT))
-	row.labelColor = UI.colors.muted
-	row:SetHoverAccent(true)
 	self.rows[#self.rows + 1] = row
 	self.contentHeight = self.contentHeight + row:GetTall()
 
@@ -89,7 +91,7 @@ function MENU:Fit()
 	local width = self.minWidth
 
 	for _, row in ipairs(self.rows) do
-		width = math.max(width, row:ContentWidth())
+		width = math.max(width, row:ContentWidth() + UI:Scale(MENU_PADDING) * 2)
 	end
 
 	self:SetSize(width, self.contentHeight)
@@ -127,10 +129,15 @@ function MENU:Open(x, y)
 
 	self:SetPos(math.Clamp(x, margin, screenWidth - width - margin), math.Clamp(y, margin, screenHeight - height - margin))
 	self:SetVisible(true)
+	self:SetAlpha(0)
+	self:AlphaTo(ALPHA_MAX, OPEN_DURATION)
 end
 
 function MENU:Paint(width, height)
-	UI:Surface(0, 0, width, height, UI.colors.background)
+	local colors = UI.colors
+
+	UI:Shadow(0, 0, width, height, nil, UI:Scale(MENU_SHADOW))
+	UI:Card(0, 0, width, height, colors.header, colors.borderHover)
 end
 
 vgui.Register("DarkRP.ContextMenu", MENU, "EditablePanel")

@@ -110,7 +110,7 @@ local function paintSlot(panel, width, height)
 	local colors = UI.colors
 	local record = recordOf(panel)
 
-	UI:Box(0, 0, width, height, panel:IsHovered() and colors.hover or colors.raised)
+	UI:Card(0, 0, width, height, panel:IsHovered() and colors.hover or colors.raised, panel:IsHovered() and colors.borderHover or colors.border)
 
 	if panel.caption and not record then
 		UI:Text(panel.caption, "Small", width / 2, height / 2, colors.muted, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
@@ -235,10 +235,7 @@ local function buildPane(parent, view, dock, title)
 	pane:DockPadding(padding, padding, padding, padding)
 	pane:DockMargin(0, 0, UI:Metric("gap"), 0)
 
-	local heading = UI:Label(pane, title, "Heading")
-
-	heading:Dock(TOP)
-	heading:DockMargin(0, 0, 0, UI:Metric("gap"))
+	UI:CaptionLabel(pane, title):DockMargin(0, 0, 0, UI:Metric("gap"))
 	buildWeightBar(pane, view)
 
 	local scroll = UI:Scroll(pane)
@@ -278,10 +275,7 @@ local function buildEquipment(parent, view)
 	pane:SetWide(UI:Scale(EQUIPMENT_WIDTH))
 	pane:DockPadding(padding, padding, padding, padding)
 
-	local heading = UI:Label(pane, L("inventory.equipment"), "Heading")
-
-	heading:Dock(TOP)
-	heading:DockMargin(0, 0, 0, UI:Metric("gap"))
+	UI:CaptionLabel(pane, L("inventory.equipment")):DockMargin(0, 0, 0, UI:Metric("gap"))
 
 	for slot = 1, view.slots do
 		local panel = createSlot(pane, view.handle, slot, slotTitle(slot))

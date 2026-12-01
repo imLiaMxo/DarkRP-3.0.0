@@ -29,9 +29,8 @@ local function lineLabel(line)
 end
 
 local function addHeading(parent, text)
-	local heading = UI:Label(parent, text, "Heading", UI.colors.accent)
+	local heading = UI:CaptionLabel(parent, text)
 
-	heading:Dock(TOP)
 	heading:DockMargin(0, 0, 0, UI:Metric("gap"))
 
 	return heading

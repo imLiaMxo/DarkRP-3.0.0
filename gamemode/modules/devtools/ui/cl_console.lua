@@ -102,7 +102,7 @@ function VIEW:Paint(width, height)
 	local last = #self.filtered - self.offset
 	local y = height - padding - lineHeight
 
-	UI:Box(0, 0, width, height, UI.colors.surface)
+	UI:Card(0, 0, width, height, UI.colors.sunken, UI.colors.border)
 
 	for index = last, math.max(last - visible + 1, 1), -1 do
 		local line = self.filtered[index]

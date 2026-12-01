@@ -77,7 +77,7 @@ local function addPlayerRow(list, ply)
 		local padding = UI:Metric("padding")
 		local group = Permissions:GetGroup(Permissions:GetPrimaryGroup(ply))
 
-		UI:Box(0, 0, width, height, selected == steamId and UI.colors.hover or UI.colors.surface)
+		UI:Card(0, 0, width, height, selected == steamId and UI.colors.hover or UI.colors.raised, selected == steamId and UI.colors.borderHover or UI.colors.border)
 		UI:Text(ply:Nick(), "BodyBold", padding, height / 2, UI.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 		UI:Text(team.GetName(ply:Team()), "Small", width / 2, height / 2, team.GetColor(ply:Team()), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 		UI:Text(group and group.name or "", "Small", width - padding, height / 2, UI.colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)

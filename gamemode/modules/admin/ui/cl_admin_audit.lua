@@ -29,7 +29,7 @@ local function addLine(parent, entry)
 	row.Paint = function(_, width, height)
 		local middle = height / 2
 
-		UI:Box(0, 0, width, height, UI.colors.surface)
+		UI:Card(0, 0, width, height, UI.colors.raised, UI.colors.border)
 		UI:Text(stamp, "Small", width * TIME_COLUMN, middle, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 		UI:Text(action, "Small", width * ACTION_COLUMN, middle, UI.colors.accent, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 		UI:Text(subject, "Small", width * ACTOR_COLUMN, middle, UI.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)

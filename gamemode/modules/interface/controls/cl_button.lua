@@ -1,19 +1,80 @@
 local UI = DarkRP.UI
 
-local math = math
-local HOVER_SPEED = 10
-local HOVER_ALPHA = 22
-local PRESS_ALPHA = 40
-local ICON_GAP = 10
-local LABEL_PADDING = 20
+local Lerp = Lerp
+local HOVER_SPEED = 14
+local PRESS_SPEED = 28
+local PRESS_DARKEN = 0.2
+local DISABLED_ALPHA = 0.4
+local SOLID_LIGHTEN = 0.12
+local TINT_IDLE = 16
+local TINT_HOVER = 40
+local ALPHA_MAX = 255
+local ICON_RATIO = 0.44
+local ICON_GAP = 8
+local LABEL_PADDING = 18
 
-local VARIANTS = {
-	default = "raised",
+local WHITE = Color(255, 255, 255, 255)
+local BLACK = Color(0, 0, 0, 255)
+
+local fill = Color(0, 0, 0, 0)
+local stroke = Color(0, 0, 0, 0)
+local ink = Color(0, 0, 0, 0)
+local ghostInk = Color(0, 0, 0, 0)
+
+local TINTS = {
 	primary = "accent",
 	success = "success",
 	danger = "danger",
-	ghost = false,
 }
+
+local VARIANTS = {}
+
+function VARIANTS.default(_, hover)
+	local colors = UI.colors
+
+	UI:Blend(fill, hover, colors.raised, colors.hover)
+	UI:Blend(stroke, hover, colors.border, colors.borderHover)
+
+	return colors.text
+end
+
+local function tinted(button, hover)
+	local color = button.color or UI.colors[TINTS[button.variant]]
+
+	UI:Tint(fill, color, Lerp(hover, TINT_IDLE, TINT_HOVER))
+	UI:Tint(stroke, color, ALPHA_MAX)
+
+	return color
+end
+
+VARIANTS.primary = tinted
+VARIANTS.success = tinted
+VARIANTS.danger = tinted
+
+function VARIANTS.solid(button, hover)
+	local color = button.color or UI.colors.accent
+
+	UI:Blend(fill, hover * SOLID_LIGHTEN, color, WHITE)
+	stroke.a = 0
+
+	return UI:ContrastText(color)
+end
+
+function VARIANTS.ghost(button, hover)
+	local colors = UI.colors
+
+	UI:Tint(fill, button.hoverColor and colors[button.hoverColor] or colors.hover, (button.hoverColor and TINT_HOVER or ALPHA_MAX) * hover)
+	stroke.a = 0
+
+	return UI:Blend(ghostInk, hover, colors.muted, button.hoverColor and colors[button.hoverColor] or colors.text)
+end
+
+local function darken(color, fraction)
+	local alpha = color.a
+
+	UI:Blend(color, fraction, color, BLACK)
+	color.a = alpha
+end
 
 local BUTTON = {}
 
@@ -21,14 +82,14 @@ function BUTTON:Init()
 	self:SetText("")
 	self:SetTall(UI:Metric("buttonHeight"))
 	self.label = ""
-	self.font = "BodyBold"
+	self.font = "Button"
 	self.variant = "default"
 	self.hover = 0
-	self.overlay = Color(255, 255, 255, 0)
+	self.press = 0
 end
 
 function BUTTON:SetLabel(text)
-	self.label = text
+	self.label = text or ""
 end
 
 function BUTTON:GetLabel()
@@ -36,11 +97,19 @@ function BUTTON:GetLabel()
 end
 
 function BUTTON:SetVariant(variant)
-	self.variant = VARIANTS[variant] ~= nil and variant or "default"
+	self.variant = VARIANTS[variant] and variant or "default"
 end
 
 function BUTTON:SetIcon(name)
 	self.icon = name
+end
+
+function BUTTON:SetColor(color)
+	self.color = color
+end
+
+function BUTTON:SetHoverColor(name)
+	self.hoverColor = name
 end
 
 function BUTTON:SetLabelFont(font)
@@ -48,7 +117,7 @@ function BUTTON:SetLabelFont(font)
 end
 
 function BUTTON:ContentWidth()
-	local iconSize = self.icon and UI:Metric("iconSize") or 0
+	local iconSize = self.icon and self:GetTall() * ICON_RATIO or 0
 	local textWidth = self.label ~= "" and UI:TextSize(self.label, self.font) or 0
 	local gap = (self.icon and self.label ~= "") and UI:Scale(ICON_GAP) or 0
 
@@ -57,10 +126,6 @@ end
 
 function BUTTON:SizeToLabel()
 	self:SetWide(self:ContentWidth() + UI:Scale(LABEL_PADDING) * 2)
-end
-
-function BUTTON:ContentColor(enabled)
-	return enabled and UI.colors.text or UI.colors.muted
 end
 
 function BUTTON:PaintContent(width, height, color)
@@ -76,31 +141,29 @@ function BUTTON:PaintContent(width, height, color)
 	UI:Text(self.label, self.font, x + iconSize + gap, height / 2, color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 end
 
-function BUTTON:PaintHover(width, height, enabled)
-	local target = (enabled and self:IsHovered()) and 1 or 0
-
-	self.hover = math.Approach(self.hover, target, FrameTime() * HOVER_SPEED)
-
-	if self.hover <= 0 then return end
-
-	self.overlay.a = self.hover * (self:IsDown() and PRESS_ALPHA or HOVER_ALPHA)
-	UI:Box(0, 0, width, height, self.overlay, self.radius)
-end
-
 function BUTTON:Paint(width, height)
 	local enabled = self:IsEnabled()
-	local fill = VARIANTS[self.variant]
+	local alpha = enabled and 1 or DISABLED_ALPHA
 
-	if fill then
-		UI:Box(0, 0, width, height, UI.colors[fill], self.radius)
+	self.hover = UI:Approach(self.hover, (enabled and self:IsHovered()) and 1 or 0, HOVER_SPEED)
+	self.press = UI:Approach(self.press, self:IsDown() and 1 or 0, PRESS_SPEED)
+
+	local source = VARIANTS[self.variant](self, self.hover)
+
+	darken(fill, self.press * PRESS_DARKEN)
+	fill.a = fill.a * alpha
+	stroke.a = stroke.a * alpha
+
+	if fill.a > 0 then
+		UI:Box(0, 0, width, height, fill, self.radius)
 	end
 
-	self:PaintHover(width, height, enabled)
-	self:PaintContent(width, height, self:ContentColor(enabled))
-
-	if not enabled and fill then
-		UI:Box(0, 0, width, height, UI.colors.scrim, self.radius)
+	if stroke.a > 0 then
+		UI:Outline(0, 0, width, height, stroke, self.radius)
 	end
+
+	ink.r, ink.g, ink.b, ink.a = source.r, source.g, source.b, source.a * alpha
+	self:PaintContent(width, height, ink)
 
 	return true
 end
@@ -112,12 +175,6 @@ local ICON_BUTTON = {}
 function ICON_BUTTON:Init()
 	self:SetSize(UI:Metric("buttonHeight"), UI:Metric("buttonHeight"))
 	self.variant = "ghost"
-end
-
-function ICON_BUTTON:ContentColor(enabled)
-	if self.variant ~= "ghost" then return UI.colors.text end
-
-	return (enabled and self:IsHovered()) and UI.colors.text or UI.colors.muted
 end
 
 vgui.Register("DarkRP.IconButton", ICON_BUTTON, "DarkRP.Button")

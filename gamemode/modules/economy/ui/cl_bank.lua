@@ -59,7 +59,7 @@ local function openStatement(accountId, lines)
 		row.Paint = function(_, width, height)
 			local padding = UI:Metric("padding")
 
-			UI:Box(0, 0, width, height, UI.colors.surface)
+			UI:Card(0, 0, width, height, UI.colors.raised, UI.colors.border)
 			UI:Text(when, "Small", padding, height / 2, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 			UI:Text(reasonLabel(line.reason), "Body", width * REASON_COLUMN, height / 2, UI.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 			UI:Text(Currency:Format(line.amount), "BodyBold", width - padding, height / 2, color, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
@@ -84,7 +84,7 @@ local function addAccountRow(parent, account)
 		local active = bank.selected == account.id
 		local current = Economy:GetAccount(account.id) or account
 
-		UI:Box(0, 0, width, height, active and UI.colors.hover or UI.colors.surface)
+		UI:Card(0, 0, width, height, active and UI.colors.hover or UI.colors.raised, active and UI.colors.accent or UI.colors.border)
 		UI:Text(current.name, "BodyBold", padding, padding)
 		UI:Text(L(kind.name) .. "  " .. Economy:AccountNumber(current.id), "Small", padding, height - padding, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 		UI:Text(Currency:Format(current.balance), "Heading", width - padding, height / 2, UI.colors.money, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
@@ -215,10 +215,7 @@ function bank.Rebuild()
 
 	if #Economy:GetOrders() == 0 then return end
 
-	local heading = UI:Label(bank.list, L("economy.bank_orders"), "Heading", UI.colors.accent)
-
-	heading:Dock(TOP)
-	heading:DockMargin(0, UI:Metric("gap"), 0, UI:Metric("gap"))
+	UI:CaptionLabel(bank.list, L("economy.bank_orders"))
 	buildOrders(bank.list)
 end
 

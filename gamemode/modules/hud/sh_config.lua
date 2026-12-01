@@ -16,6 +16,7 @@ MODULE:Phrases("en", {
 	["hud.pref_status"] = "Show the server status bar",
 	["hud.health"] = "Health",
 	["hud.armor"] = "Armour",
+	["hud.salary"] = "Salary",
 })
 
 local preferences = DarkRP.Services:Get("Preferences")

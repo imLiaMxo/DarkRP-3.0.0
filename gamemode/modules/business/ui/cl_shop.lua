@@ -35,7 +35,7 @@ local function addListing(parent, view, listing)
 		local padding = UI:Metric("padding")
 		local priceX = width - UI:Scale(BUY_WIDTH) - padding * 2
 
-		UI:Box(0, 0, width, height, UI.colors.surface)
+		UI:Card(0, 0, width, height, UI.colors.raised, UI.colors.border)
 		UI:Text(name, "BodyBold", padding, padding / 2)
 		UI:Text(L("business.shop_stock", listing.amount), "Small", padding, height - padding / 2, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 		UI:Text(total, "Body", priceX, height / 2, UI.colors.money, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)

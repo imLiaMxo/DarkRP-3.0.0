@@ -1,34 +1,38 @@
 local UI = DarkRP.UI
 
-local RAIL_WIDTH = 190
-local DIVIDER_WIDTH = 1
+local RAIL_WIDTH = 200
+local RAIL_PADDING = 8
 
 local TABS = {}
 
 function TABS:Init()
 	local padding = UI:Metric("padding")
+	local inset = UI:Scale(RAIL_PADDING)
 
-	self.tabs = {}
-	self.rail = UI:Scroll(self)
+	self.builders = {}
+	self.rail = UI:Panel(self, "surface")
 	self.rail:Dock(LEFT)
 	self.rail:SetWide(UI:Scale(RAIL_WIDTH))
 	self.rail:DockMargin(0, 0, padding, 0)
+	self.rail:DockPadding(inset, inset, inset, inset)
+	self.nav = UI:Nav(self.rail)
+	self.nav:Dock(FILL)
 	self.content = UI:Panel(self, false)
 	self.content:Dock(FILL)
-	self.content:DockPadding(padding, 0, 0, 0)
 end
 
 function TABS:SetRailWidth(width)
 	self.rail:SetWide(width)
 end
 
-function TABS:AddTab(id, label, icon, build)
-	local row = UI:ListRow(self.rail, label, icon, function() self:Select(id) end)
+function TABS:AddCategory(text)
+	return self.nav:AddCategory(text)
+end
 
-	row:DockMargin(0, 0, 0, UI:Scale(DIVIDER_WIDTH))
-	row:SetFlush(true)
-	row.labelColor = UI.colors.muted
-	self.tabs[id] = {row = row, build = build}
+function TABS:AddTab(id, label, icon, build)
+	local row = self.nav:AddItem(id, label, icon, function() self:Show(id) end)
+
+	self.builders[id] = build
 
 	if not self.selected then
 		self:Select(id)
@@ -41,27 +45,24 @@ function TABS:GetSelected()
 	return self.selected
 end
 
-function TABS:Select(id)
-	local tab = self.tabs[id]
-	if not tab then return end
-
-	for otherId, other in pairs(self.tabs) do
-		other.row:SetActive(otherId == id)
-	end
+function TABS:Show(id)
+	local build = self.builders[id]
+	if not build then return end
 
 	self.selected = id
 	self.content:Clear()
-	tab.build(self.content)
+	build(self.content)
 
 	if self.OnSelect then
 		self:OnSelect(id)
 	end
 end
 
-function TABS:Paint(_, height)
-	local x = self.rail:GetWide() + UI:Metric("padding")
+function TABS:Select(id)
+	if not self.builders[id] then return end
 
-	UI:Rect(x, 0, UI:Scale(DIVIDER_WIDTH), height, UI.colors.border)
+	self.nav:Select(id, true)
+	self:Show(id)
 end
 
 vgui.Register("DarkRP.Tabs", TABS, "Panel")

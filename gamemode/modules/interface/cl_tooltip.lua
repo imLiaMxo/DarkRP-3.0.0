@@ -2,11 +2,12 @@ local MODULE = DarkRP.Modules:Get("interface")
 local UI = DarkRP.UI
 
 local math = math
-local TOOLTIP_DELAY = 0.4
-local TOOLTIP_WIDTH = 300
-local CURSOR_OFFSET = 20
-local TITLE_GAP = 6
-local ACCENT_GAP = 10
+local TOOLTIP_DELAY = 0.35
+local TOOLTIP_WIDTH = 260
+local TOOLTIP_PADDING = 10
+local TOOLTIP_SHADOW = 16
+local CURSOR_OFFSET = 18
+local TITLE_GAP = 4
 local LINE_BREAK = "\n"
 
 local current = {since = 0, lines = {}}
@@ -66,8 +67,6 @@ local function measure(title, lines)
 	local width, titleHeight = UI:TextSize(title, "BodyBold")
 	local _, lineHeight = UI:TextSize(title, "Small")
 
-	width = width + UI:Metric("accentWidth") + UI:Scale(ACCENT_GAP)
-
 	for _, line in ipairs(lines) do
 		width = math.max(width, (UI:TextSize(line, "Small")))
 	end
@@ -81,8 +80,7 @@ end
 
 function UI:PaintTooltip(x, y, title, lines)
 	local colors = self.colors
-	local padding = self:Metric("padding")
-	local accentWidth = self:Metric("accentWidth")
+	local padding = self:Scale(TOOLTIP_PADDING)
 	local width, titleHeight, lineHeight = measure(title, lines)
 	local bodyHeight = #lines * lineHeight
 	local gap = bodyHeight > 0 and self:Scale(TITLE_GAP) or 0
@@ -92,9 +90,9 @@ function UI:PaintTooltip(x, y, title, lines)
 	x = math.Clamp(x, 0, screenWidth - boxWidth)
 	y = math.Clamp(y, 0, screenHeight - boxHeight)
 
-	self:Surface(x, y, boxWidth, boxHeight, colors.background)
-	self:Rect(x + padding, y + padding, accentWidth, titleHeight, colors.accentBright)
-	self:Text(title, "BodyBold", x + padding + accentWidth + self:Scale(ACCENT_GAP), y + padding, colors.text)
+	self:Shadow(x, y, boxWidth, boxHeight, nil, self:Scale(TOOLTIP_SHADOW))
+	self:Card(x, y, boxWidth, boxHeight, colors.header, colors.borderHover)
+	self:Text(title, "BodyBold", x + padding, y + padding, colors.text)
 
 	for index, line in ipairs(lines) do
 		self:Text(line, "Small", x + padding, y + padding + titleHeight + gap + (index - 1) * lineHeight, colors.muted)

@@ -6,15 +6,22 @@ local Config = DarkRP.Config
 local Permissions = DarkRP.Permissions
 local BOARD_WIDTH = 760
 local BOARD_HEIGHT = 0.7
-local HEADER_HEIGHT = 58
-local ROW_HEIGHT = 40
+local ROW_HEIGHT = 38
 local TEAM_HEIGHT = 30
-local AVATAR_SIZE = 28
+local TEAM_BASELINE = 8
+local AVATAR_SIZE = 24
 local AVATAR_RESOLUTION = 32
-local COUNT_ICON_SCALE = 1.1
+local PING_DOT = 6
+local PING_GOOD = 80
+local PING_FAIR = 160
+local HOVER_SPEED = 14
+local ALPHA_MAX = 255
 local DEFAULT_GROUP = "user"
 local REFRESH_INTERVAL = 1
 local ROW_GAP = 2
+local COUNT_FORMAT = "%s  %d"
+
+local rowFill = Color(0, 0, 0, 0)
 
 local board
 
@@ -52,12 +59,21 @@ end
 local function addTeamHeader(parent, teamIndex)
 	local header = UI:Row(parent, UI:Scale(TEAM_HEIGHT), false)
 	local color = team.GetColor(teamIndex)
-	local name = team.GetName(teamIndex)
+	local caption = string.format(COUNT_FORMAT, string.upper(team.GetName(teamIndex)), team.NumPlayers(teamIndex))
 
+	header:DockMargin(0, 0, 0, 0)
 	header.Paint = function(_, _, height)
-		UI:Rect(0, 0, UI:Metric("accentWidth"), height, color)
-		UI:Text(name, "BodyBold", UI:Metric("padding"), height / 2, color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		UI:Caption(caption, UI:Metric("gap"), height - UI:Scale(TEAM_BASELINE), color, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 	end
+end
+
+local function pingColor(ping)
+	local colors = UI.colors
+
+	if ping < PING_GOOD then return colors.success end
+	if ping < PING_FAIR then return colors.warning end
+
+	return colors.danger
 end
 
 local function addPlayerRow(parent, ply)
@@ -65,6 +81,7 @@ local function addPlayerRow(parent, ply)
 	local avatarSize = UI:Scale(AVATAR_SIZE)
 	local inset = (UI:Scale(ROW_HEIGHT) - avatarSize) / 2
 	local avatar = vgui.Create("AvatarImage", row)
+	local hover = 0
 
 	row:SetText("")
 	row:Dock(TOP)
@@ -81,17 +98,24 @@ local function addPlayerRow(parent, ply)
 		if not IsValid(ply) then return true end
 
 		local colors = UI.colors
-		local padding = UI:Metric("padding")
+		local padding = UI:Metric("gap")
+		local middle = height / 2
 		local label, color = groupLabel(ply)
+		local ping = ply:Ping()
+		local nameX = inset * 2 + avatarSize
+		local dot = UI:Scale(PING_DOT)
 
-		UI:Box(0, 0, width, height, control:IsHovered() and colors.hover or colors.surface)
-		UI:Text(ply:Nick(), "Body", inset * 2 + avatarSize, height / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		hover = UI:Approach(hover, control:IsHovered() and 1 or 0, HOVER_SPEED)
+		UI:Box(0, 0, width, height, UI:Tint(rowFill, colors.hover, ALPHA_MAX * hover))
+
+		local nameWidth = UI:Text(ply:Nick(), "Body", nameX, middle, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 
 		if label then
-			UI:Badge(label, "Small", width / 2, height / 2, colors.raised, color)
+			UI:Badge(string.upper(label), nameX + nameWidth + padding, middle, color)
 		end
 
-		UI:Text(L("scoreboard.ping", ply:Ping()), "Small", width - padding, height / 2, colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+		UI:Circle(width - padding - dot / 2, middle, dot, pingColor(ping))
+		UI:Text(L("scoreboard.ping", ping), "Small", width - padding * 2 - dot, middle, colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 
 		return true
 	end
@@ -120,41 +144,25 @@ local function populate(list)
 	end
 end
 
-local function paintBoard(panel, width, height)
-	local colors = UI.colors
-	local radius = UI:Metric("radius")
-	local padding = UI:Metric("padding")
-	local header = UI:Scale(HEADER_HEIGHT)
-	local iconSize = UI:Metric("iconSize") * COUNT_ICON_SCALE
-	local count = panel.countLabel
-	local countWidth = UI:TextSize(count, "Body")
-
-	UI:Surface(0, 0, width, height, colors.background, nil, true)
-	UI:BoxEx(0, 0, width, header, colors.surface, radius, radius, 0, 0)
-	UI:Heading(Config:Get("interface.serverName"), padding, 0, header, "Title")
-	UI:Text(count, "Body", width - padding, header / 2, colors.text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-	UI:Icon("users", width - padding * 2 - countWidth, header / 2, iconSize, colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-end
-
 local function create()
 	local _, screenHeight = UI:ScreenSize()
-	local padding = UI:Metric("padding")
-	local panel = vgui.Create("DarkRP.Panel")
+	local panel = vgui.Create("DarkRP.Frame")
 
 	panel:SetSize(UI:Scale(BOARD_WIDTH), screenHeight * BOARD_HEIGHT)
 	panel:Center()
-	panel:DockPadding(padding, UI:Scale(HEADER_HEIGHT) + padding, padding, padding)
-	panel.Paint = paintBoard
+	panel:SetHeading(Config:Get("interface.serverName"))
+	panel:SetIcon("users")
+	panel:SetDraggable(false)
+	panel.closeButton:SetVisible(false)
 	panel.list = UI:Scroll(panel)
 	panel.list:Dock(FILL)
 	panel.nextRefresh = 0
-	panel.countLabel = ""
 
 	panel.Think = function(control)
 		if control.nextRefresh > RealTime() then return end
 
 		control.nextRefresh = RealTime() + REFRESH_INTERVAL
-		control.countLabel = L("scoreboard.players", player.GetCount(), game.MaxPlayers())
+		control:SetSubtitle(L("scoreboard.players", player.GetCount(), game.MaxPlayers()))
 		populate(control.list)
 	end
 

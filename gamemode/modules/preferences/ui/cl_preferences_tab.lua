@@ -88,7 +88,7 @@ end
 
 local function addPreference(parent, definition)
 	local builder = BUILDERS[definition.control] or BUILDERS[definition.type]
-	if not builder then return end
+	if not builder then return false end
 
 	local control, fixed = builder(parent, definition)
 
@@ -97,27 +97,33 @@ local function addPreference(parent, definition)
 	end
 
 	UI:Field(parent, labelOf(definition), control)
+
+	return true
 end
 
-local function buildCategory(parent, category)
+local function addCategory(parent, category)
+	local section = UI:Section(parent, categoryTitle(category.name), CATEGORY_ICONS[category.name] or DEFAULT_ICON)
+	local rows = 0
+
+	section:Dock(TOP)
+	section:DockMargin(0, 0, 0, UI:Metric("padding"))
+
+	for _, definition in ipairs(category.definitions) do
+		if addPreference(section, definition) then
+			rows = rows + 1
+		end
+	end
+
+	section:FitRows(rows)
+end
+
+local function build(parent)
 	local scroll = UI:Scroll(parent)
 
 	scroll:Dock(FILL)
 
-	for _, definition in ipairs(category.definitions) do
-		addPreference(scroll, definition)
-	end
-end
-
-local function build(parent)
-	local tabs = UI:Tabs(parent)
-
-	tabs:Dock(FILL)
-
 	for _, category in ipairs(Preferences:Categories()) do
-		tabs:AddTab(category.name, categoryTitle(category.name), CATEGORY_ICONS[category.name] or DEFAULT_ICON, function(content)
-			buildCategory(content, category)
-		end)
+		addCategory(scroll, category)
 	end
 end
 

@@ -4,7 +4,7 @@ local L = DarkRP.L
 local Currency = DarkRP.Currency
 local TAB_ORDER = 10
 local ROW_HEIGHT = 84
-local STRIPE_WIDTH = 5
+local MARKER_LENGTH = 0.5
 local BUTTON_WIDTH = 150
 local MODEL_BUTTON_WIDTH = 150
 local TEXT_LINE = 24
@@ -23,10 +23,11 @@ local function paintJob(UI, job)
 		local colors = UI.colors
 		local padding = UI:Metric("padding")
 		local line = UI:Scale(TEXT_LINE)
-		local left = UI:Scale(STRIPE_WIDTH) + padding
+		local left = UI:Metric("accentWidth") + padding
+		local marker = height * MARKER_LENGTH
 
-		UI:Box(0, 0, width, height, colors.surface)
-		UI:Box(0, 0, UI:Scale(STRIPE_WIDTH), height, job.color, 0)
+		UI:Card(0, 0, width, height, colors.raised, colors.border)
+		UI:Box(0, (height - marker) / 2, UI:Metric("accentWidth"), marker, job.color, UI:Metric("accentWidth") / 2)
 		UI:Text(job.name, "BodyBold", left, padding)
 		UI:Text(slotsText(job) .. "   " .. L("jobs.salary", Currency:FormatMajor(job.salary)), "Small", left, padding + line, colors.money)
 		UI:Text(job.description, "Small", left, padding + line * 2, colors.muted)
@@ -61,17 +62,15 @@ end
 local function addJob(UI, parent, job)
 	local padding = UI:Metric("padding")
 	local row = UI:Row(parent, UI:Scale(ROW_HEIGHT), false)
+	local inset = (row:GetTall() - UI:Metric("buttonHeight")) / 2
 
-	row:DockPadding(padding, padding, padding, padding)
+	row:DockPadding(padding, inset, padding, inset)
 	row.Paint = paintJob(UI, job)
 	addActions(UI, row, job)
 end
 
 local function addHeading(UI, parent, category)
-	local heading = UI:Label(parent, Jobs:CategoryName(category), "Heading", category.color)
-
-	heading:Dock(TOP)
-	heading:DockMargin(0, UI:Metric("gap"), 0, UI:Metric("gap"))
+	UI:CaptionLabel(parent, Jobs:CategoryName(category), category.color)
 end
 
 local function build(UI, parent)

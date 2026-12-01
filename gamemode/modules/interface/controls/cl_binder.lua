@@ -1,24 +1,25 @@
 local UI = DarkRP.UI
 
 local BINDER_WIDTH = 140
+local HOVER_SPEED = 14
+
+local stroke = Color(0, 0, 0, 0)
 
 local BINDER = {}
 
 function BINDER:Init()
 	self:SetSize(UI:Scale(BINDER_WIDTH), UI:Metric("buttonHeight"))
+	self.hover = 0
 end
 
 function BINDER:Paint(width, height)
 	local colors = UI.colors
 	local waiting = self.Trapping == true
 
-	UI:Box(0, 0, width, height, self:IsHovered() and colors.hover or colors.raised)
-
-	if waiting then
-		UI:Outline(0, 0, width, height, colors.accent)
-	end
-
-	UI:Text(self:GetText(), "BodyBold", width / 2, height / 2, waiting and colors.accentBright or colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	self.hover = UI:Approach(self.hover, self:IsHovered() and 1 or 0, HOVER_SPEED)
+	UI:Blend(stroke, self.hover, colors.border, colors.borderHover)
+	UI:Card(0, 0, width, height, colors.sunken, waiting and colors.accent or stroke)
+	UI:Text(self:GetText(), "Button", width / 2, height / 2, waiting and colors.accent or colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 
 	return true
 end

@@ -2,7 +2,7 @@ local MODULE = DarkRP.Modules:Get("interface")
 
 MODULE:Config("interface.accent", {
 	type = "color",
-	default = Color(200, 52, 52),
+	default = Color(74, 222, 128),
 	replicated = true,
 	category = "interface",
 	description = "Accent colour used across the interface.",

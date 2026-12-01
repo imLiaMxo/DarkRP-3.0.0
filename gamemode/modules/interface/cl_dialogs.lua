@@ -2,25 +2,25 @@ local UI = DarkRP.UI
 
 local L = DarkRP.L
 local DIALOG_WIDTH = 440
-local PROMPT_HEIGHT = 226
-local CONFIRM_HEIGHT = 210
-local CHOICE_BASE_HEIGHT = 86
+local PROMPT_HEIGHT = 216
+local CONFIRM_HEIGHT = 196
+local CHOICE_BASE_HEIGHT = 84
 local CHOICE_MAX_ROWS = 8
 local ALIGN_TOP_LEFT = 7
 
 local function addActions(frame, confirmLabel, onConfirm, variant)
-	frame:AddAction(confirmLabel, onConfirm, variant or "primary", "check")
-	frame:AddAction(L("interface.cancel"), function() frame:Close() end, "default", "close")
+	frame:AddAction(confirmLabel, onConfirm, variant or "solid")
+	frame:AddAction(L("interface.cancel"), function() frame:Close() end)
 end
 
 function UI:Prompt(options)
-	local frame = self:Frame(options.title, DIALOG_WIDTH, PROMPT_HEIGHT)
-	local label = self:Label(frame, options.label or "", "Body", self.colors.muted)
+	local frame = self:Frame(options.title, DIALOG_WIDTH, PROMPT_HEIGHT, options.frameIcon)
+	local label = self:Label(frame, options.label or "", "Small", self.colors.muted)
 
 	label:Dock(TOP)
 	label:DockMargin(0, 0, 0, self:Metric("gap"))
 
-	local entry = self:TextEntry(frame, options.placeholder, options.icon or "edit")
+	local entry = self:TextEntry(frame, options.placeholder, options.icon)
 
 	entry:Dock(TOP)
 	entry:SetNumeric(options.numeric == true)
@@ -42,7 +42,7 @@ function UI:Prompt(options)
 end
 
 function UI:Confirm(options)
-	local frame = self:Frame(options.title, DIALOG_WIDTH, CONFIRM_HEIGHT)
+	local frame = self:Frame(options.title, DIALOG_WIDTH, CONFIRM_HEIGHT, options.frameIcon)
 	local label = self:Label(frame, options.text or "", "Body", self.colors.muted)
 
 	label:Dock(FILL)
@@ -52,7 +52,7 @@ function UI:Confirm(options)
 	addActions(frame, options.confirmLabel or L("interface.confirm"), function()
 		frame:Close()
 		options.onConfirm()
-	end, options.danger and "danger" or "primary")
+	end, options.danger and "danger" or "solid")
 
 	return frame
 end
@@ -60,19 +60,16 @@ end
 function UI:Choose(options)
 	local rows = math.min(#options.choices, CHOICE_MAX_ROWS)
 	local rowHeight = self.metrics.rowHeight + self.metrics.gap / 2
-	local frame = self:Frame(options.title, DIALOG_WIDTH, CHOICE_BASE_HEIGHT + rows * rowHeight)
+	local frame = self:Frame(options.title, DIALOG_WIDTH, CHOICE_BASE_HEIGHT + rows * rowHeight, options.frameIcon)
 	local scroll = self:Scroll(frame)
 
 	scroll:Dock(FILL)
 
 	for _, choice in ipairs(options.choices) do
-		local row = self:ListRow(scroll, choice.label, choice.icon, function()
+		self:ActionRow(scroll, choice.label, choice.icon, function()
 			frame:Close()
 			options.onChoose(choice.value)
 		end)
-
-		row:DockMargin(0, 0, 0, self:Metric("gap") / 2)
-		row:SetChevron(true)
 	end
 
 	return frame

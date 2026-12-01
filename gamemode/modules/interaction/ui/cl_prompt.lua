@@ -71,7 +71,7 @@ local function draw(_, screenWidth, screenHeight)
 	local height = padding * 2 + headlineHeight + #lines * lineHeight
 	local textY = y + padding + headlineHeight
 
-	UI:Box(x, y, display.width + padding * 2, height, colors.background)
+	UI:Card(x, y, display.width + padding * 2, height, colors.background, colors.border)
 	UI:Text(display.headline, "BodyBold", x + padding, y + padding, colors.text)
 
 	for i = 1, #lines do

@@ -1,16 +1,20 @@
 local UI = DarkRP.UI
 
 local math = math
-local TRACK_HEIGHT = 5
-local KNOB_SIZE = 18
-local VALUE_WIDTH = 64
-local VALUE_GAP = 14
+local SLIDER_HEIGHT = 28
+local TRACK_HEIGHT = 6
+local KNOB_SIZE = 16
+local KNOB_GROWTH = 3
+local KNOB_RING = 2
+local VALUE_WIDTH = 56
+local VALUE_GAP = 12
+local HOVER_SPEED = 14
 local VALUE_FORMAT = "%s%s"
 
 local SLIDER = {}
 
 function SLIDER:Init()
-	self:SetTall(UI:Metric("buttonHeight"))
+	self:SetTall(UI:Scale(SLIDER_HEIGHT))
 	self:SetCursor("hand")
 	self.min = 0
 	self.max = 1
@@ -18,6 +22,7 @@ function SLIDER:Init()
 	self.value = 0
 	self.suffix = ""
 	self.label = "0"
+	self.hover = 0
 	self.dragging = false
 end
 
@@ -65,7 +70,7 @@ function SLIDER:SetValue(value, silent)
 end
 
 function SLIDER:TrackBounds(width)
-	local knob = UI:Scale(KNOB_SIZE)
+	local knob = UI:Scale(KNOB_SIZE) + UI:Scale(KNOB_GROWTH)
 	local start = knob / 2
 	local length = width - UI:Scale(VALUE_WIDTH) - UI:Scale(VALUE_GAP) - knob
 
@@ -109,17 +114,20 @@ function SLIDER:Paint(width, height)
 	local colors = UI.colors
 	local start, length = self:TrackBounds(width)
 	local track = UI:Scale(TRACK_HEIGHT)
-	local knob = UI:Scale(KNOB_SIZE)
 	local middle = height / 2
 	local filled = length * self:GetFraction()
 	local valueWidth = UI:Scale(VALUE_WIDTH)
-	local valueHeight = math.min(height, UI:Metric("buttonHeight"))
 
-	UI:Box(start, middle - track / 2, length, track, colors.raised, track / 2)
-	UI:Box(start, middle - track / 2, filled, track, colors.accent, track / 2)
-	UI:Circle(start + filled, middle, knob, self.dragging and colors.accentBright or colors.accent)
-	UI:Box(width - valueWidth, middle - valueHeight / 2, valueWidth, valueHeight, colors.raised)
-	UI:Text(self.label, "Body", width - valueWidth / 2, middle, colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	self.hover = UI:Approach(self.hover, (self.dragging or self:IsHovered()) and 1 or 0, HOVER_SPEED)
+
+	local knob = UI:Scale(KNOB_SIZE) + UI:Scale(KNOB_GROWTH) * self.hover
+
+	UI:Card(start, middle - track / 2, length, track, colors.sunken, colors.border, track / 2)
+	UI:Box(start, middle - track / 2, math.max(filled, track), track, colors.accent, track / 2)
+	UI:Circle(start + filled, middle, knob, colors.text)
+	UI:Ring(start + filled, middle, knob, colors.accent, UI:Scale(KNOB_RING))
+	UI:Card(width - valueWidth, 0, valueWidth, height, colors.sunken, colors.border)
+	UI:Text(self.label, "Button", width - valueWidth / 2, middle, colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 end
 
 vgui.Register("DarkRP.Slider", SLIDER, "Panel")

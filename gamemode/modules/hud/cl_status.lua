@@ -2,11 +2,12 @@ local HUD = DarkRP.HUD
 
 local UI = DarkRP.UI
 local RealTime = RealTime
-local STATUS_HEIGHT = 52
-local STATUS_INSET = 22
-local SEGMENT_GAP = 30
-local ICON_SIZE = 22
-local ICON_GAP = 10
+local STATUS_HEIGHT = 36
+local STATUS_INSET = 14
+local SEGMENT_GAP = 14
+local ICON_SIZE = 14
+local ICON_GAP = 8
+local DIVIDER_HEIGHT = 14
 local REFRESH_INTERVAL = 1
 local STATUS_ORDER = 20
 local STATUS_PREFERENCE = "hud.status"
@@ -32,10 +33,10 @@ local function refresh(now)
 	segments[1].text = string.format(COUNT_FORMAT, player.GetCount(), game.MaxPlayers())
 	segments[2].text = os.date(TIME_FORMAT)
 	segments[3].text = string.format(DATE_FORMAT, os.date(WEEKDAY_FORMAT), tonumber(os.date(DAY_FORMAT)), os.date(MONTH_FORMAT))
-	totalWidth = UI:Scale(STATUS_INSET) * 2 + UI:Scale(SEGMENT_GAP) * (#segments - 1)
+	totalWidth = UI:Scale(STATUS_INSET) * 2 + UI:Scale(SEGMENT_GAP) * 2 * (#segments - 1)
 
 	for _, segment in ipairs(segments) do
-		segment.width = iconSpace + UI:TextSize(segment.text, "Body")
+		segment.width = iconSpace + UI:TextSize(segment.text, "Section")
 		totalWidth = totalWidth + segment.width
 	end
 
@@ -50,18 +51,25 @@ local function drawStatus(_, screenWidth)
 	end
 
 	local colors = UI.colors
-	local padding = UI:Metric("padding")
+	local margin = UI:Metric("padding")
 	local height = UI:Scale(STATUS_HEIGHT)
 	local iconSize = UI:Scale(ICON_SIZE)
-	local x, y = screenWidth - totalWidth - padding, padding
+	local gap = UI:Scale(SEGMENT_GAP)
+	local dividerHeight = UI:Scale(DIVIDER_HEIGHT)
+	local x, y = screenWidth - totalWidth - margin, margin
+	local middle = y + height / 2
 	local cursor = x + UI:Scale(STATUS_INSET)
 
 	UI:Surface(x, y, totalWidth, height, colors.background)
 
-	for _, segment in ipairs(segments) do
-		UI:Icon(segment.icon, cursor, y + height / 2, iconSize, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-		UI:Text(segment.text, "Body", cursor + iconSize + UI:Scale(ICON_GAP), y + height / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-		cursor = cursor + segment.width + UI:Scale(SEGMENT_GAP)
+	for index, segment in ipairs(segments) do
+		if index > 1 then
+			UI:Hairline(cursor - gap, middle - dividerHeight / 2, dividerHeight, true)
+		end
+
+		UI:Icon(segment.icon, cursor, middle, iconSize, colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		UI:Text(segment.text, "Section", cursor + iconSize + UI:Scale(ICON_GAP), middle, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		cursor = cursor + segment.width + gap * 2
 	end
 end
 

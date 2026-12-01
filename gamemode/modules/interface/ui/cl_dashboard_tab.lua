@@ -6,14 +6,20 @@ local Vars = DarkRP.Vars
 local RealTime = RealTime
 local TAB_ID = "dashboard"
 local TAB_ORDER = 0
-local CARD_HEIGHT = 124
-local AVATAR_SIZE = 92
-local TILE_HEIGHT = 92
-local TILE_ICON_SIZE = 48
-local TILE_ICON_SCALE = 0.5
-local BADGE_RISE = 15
+local PROFILE_HEIGHT = 92
+local AVATAR_SIZE = 56
+local CARD_PADDING = 18
+local TILE_HEIGHT = 88
+local TILE_PADDING = 16
+local TILE_ICON_SIZE = 16
+local NAME_NUDGE = 4
+local GLOW_SCALE = 3
+local GLOW_ALPHA = 26
+local GLOW_OFFSET = 0.6
 local REFRESH_INTERVAL = 1
 local COUNT_FORMAT = "%d / %d"
+
+local glowColor = Color(0, 0, 0, 0)
 
 local function walletText()
 	local currency = Services:Get("Currency")
@@ -34,39 +40,45 @@ end
 local TILES = {
 	{icon = "users", label = "interface.dashboard_players", value = playersText},
 	{icon = "briefcase", label = "interface.dashboard_job", value = jobText},
-	{icon = "wallet", label = "interface.dashboard_wallet", value = walletText},
+	{icon = "wallet", label = "interface.dashboard_wallet", value = walletText, color = "money"},
 }
 
-local function addCard(parent)
+local function addProfile(parent)
 	local ply = LocalPlayer()
-	local padding = UI:Metric("padding")
-	local card = UI:Row(parent, UI:Scale(CARD_HEIGHT), "surface")
+	local padding = UI:Scale(CARD_PADDING)
+	local height = UI:Scale(PROFILE_HEIGHT)
 	local avatarSize = UI:Scale(AVATAR_SIZE)
-	local inset = (card:GetTall() - avatarSize) / 2
+	local card = UI:Row(parent, height, "surface")
 	local avatar = UI:Avatar(card, ply, avatarSize)
-	local welcome = L("interface.dashboard_welcome", ply:Nick())
-	local steamId = L("interface.steamid", ply:SteamID())
+	local welcome = string.upper(L("interface.dashboard_welcome"))
+	local steamId = ply:SteamID()
 
-	avatar:Dock(LEFT)
-	avatar:DockMargin(inset, inset, 0, inset)
-	card:DockMargin(0, 0, 0, padding)
-	card.Paint = function(_, width, height)
+	avatar:SetPos(padding, (height - avatarSize) / 2)
+	card:SetRadius(UI:Metric("radiusLarge"))
+	card:DockMargin(0, 0, 0, UI:Metric("padding"))
+	card.PaintOver = function(_, width)
 		local colors = UI.colors
-		local x = inset * 2 + avatarSize
-		local nameWidth = UI:TextSize(welcome, "Title")
+		local teamColor = team.GetColor(ply:Team())
+		local x = padding * 2 + avatarSize
+		local middle = height / 2
+		local glow = height * GLOW_SCALE
+		local job = string.upper(jobText())
+		local badgeWidth = UI:BadgeSize(job)
 
-		UI:Box(0, 0, width, height, colors.surface)
-		UI:Text(welcome, "Title", x, height / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
-		UI:Badge(jobText(), "Small", x + nameWidth + padding, height / 2 - UI:Scale(BADGE_RISE), colors.raised, colors.text)
-		UI:Text(steamId, "Body", x, height / 2 + UI:Metric("gap") / 2, colors.muted)
+		UI:Glow(width - glow * GLOW_OFFSET, middle - glow / 2, glow, glow, UI:Tint(glowColor, teamColor, GLOW_ALPHA))
+		UI:Caption(welcome, x, middle - UI:Scale(NAME_NUDGE), colors.faint, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+		UI:Text(ply:Nick(), "Title", x, middle - UI:Scale(NAME_NUDGE), colors.text)
+		UI:Badge(job, width - padding - badgeWidth, middle - UI:Metric("gap") - UI:Scale(NAME_NUDGE), teamColor)
+		UI:Text(steamId, "Small", width - padding, middle + UI:Metric("gap"), colors.muted, TEXT_ALIGN_RIGHT)
 	end
 end
 
 local function addTile(parent, tile)
 	local panel = UI:Panel(parent, "surface")
-	local label = L(tile.label)
+	local label = string.upper(L(tile.label))
 	local value, refreshAt = "", 0
 
+	panel:SetRadius(UI:Metric("radiusLarge"))
 	panel.Think = function()
 		local now = RealTime()
 		if now < refreshAt then return end
@@ -75,17 +87,13 @@ local function addTile(parent, tile)
 		value = tile.value()
 	end
 
-	panel.Paint = function(_, width, height)
+	panel.PaintOver = function(_, width, height)
 		local colors = UI.colors
-		local padding = UI:Metric("padding")
-		local disc = UI:Scale(TILE_ICON_SIZE)
-		local x = padding * 2 + disc
+		local padding = UI:Scale(TILE_PADDING)
 
-		UI:Box(0, 0, width, height, colors.surface)
-		UI:Circle(padding + disc / 2, height / 2, disc, colors.accent)
-		UI:Icon(tile.icon, padding + disc / 2, height / 2, disc * TILE_ICON_SCALE, colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-		UI:Text(label, "Small", x, height / 2, colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
-		UI:Text(value, "Heading", x, height / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		UI:Caption(label, padding, padding)
+		UI:Icon(tile.icon, width - padding, padding, UI:Scale(TILE_ICON_SIZE), colors.faint, TEXT_ALIGN_RIGHT)
+		UI:Text(value, "Title", padding, height - padding, tile.color and colors[tile.color] or colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 	end
 
 	return panel
@@ -112,28 +120,21 @@ local function addTiles(parent)
 end
 
 local function addShortcuts(parent)
-	local heading = UI:Row(parent, UI:Metric("rowHeight"))
-	local scroll = UI:Scroll(parent)
-	local title = L("interface.dashboard_shortcuts")
+	local section = UI:Section(parent, L("interface.dashboard_shortcuts"), "lightning")
+	local scroll = UI:Scroll(section)
 
-	heading.Paint = function(_, _, height)
-		UI:Heading(title, 0, 0, height)
-	end
-
+	section:Dock(FILL)
 	scroll:Dock(FILL)
 
 	for _, definition in ipairs(UI.Menu:VisibleTabs()) do
 		if definition.id ~= TAB_ID then
-			local row = UI:ListRow(scroll, L(definition.title), definition.icon, function() UI.Menu:Select(definition.id) end)
-
-			row:SetChevron(true)
-			row:DockMargin(0, 0, 0, UI:Metric("gap") / 2)
+			UI:ActionRow(scroll, L(definition.title), definition.icon, function() UI.Menu:Select(definition.id) end)
 		end
 	end
 end
 
 local function build(parent)
-	addCard(parent)
+	addProfile(parent)
 	addTiles(parent)
 	addShortcuts(parent)
 end

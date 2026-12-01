@@ -5,7 +5,8 @@ local L = DarkRP.L
 local Lang = DarkRP.Lang
 local Net = DarkRP.Net
 local TAB_ORDER = 800
-local ROW_HEIGHT = 58
+local ROW_HEIGHT = 52
+local ROW_NUDGE = 1
 local HELP_BIND = "gm_showhelp"
 
 local commands = {}
@@ -23,28 +24,27 @@ local function populate()
 	listPanel:Clear()
 
 	for _, command in ipairs(commands) do
-		local row = UI:Row(listPanel, UI:Scale(ROW_HEIGHT), "surface")
+		local row = UI:Row(listPanel, UI:Scale(ROW_HEIGHT), "raised")
 		local usage, description = command.usage, describe(command)
 
-		row.Paint = function(_, width, height)
+		row:DockMargin(0, 0, 0, UI:Metric("gap") / 2)
+		row.PaintOver = function(_, _, height)
+			local colors = UI.colors
 			local padding = UI:Metric("padding")
-			local iconSize = UI:Metric("iconSize")
-			local x = padding * 2 + iconSize
+			local middle = height / 2 + UI:Scale(ROW_NUDGE)
 
-			UI:Box(0, 0, width, height, UI.colors.surface)
-			UI:Icon("terminal", padding, height / 2, iconSize, UI.colors.accentBright, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-			UI:Text(usage, "BodyBold", x, height / 2, UI.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
-			UI:Text(description, "Small", x, height / 2, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			UI:Text(usage, "BodyBold", padding, middle, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+			UI:Text(description, "Small", padding, middle, colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 		end
 	end
 end
 
 local function build(parent)
-	local hint = UI:Label(parent, L("interface.commands_hint"), "Body", UI.colors.muted)
+	local section = UI:Section(parent, L("interface.commands_tab"), "terminal")
 
-	hint:Dock(TOP)
-	hint:DockMargin(0, 0, 0, UI:Metric("padding"))
-	listPanel = UI:Scroll(parent)
+	section:Dock(FILL)
+	section:SetInfo(L("interface.commands_hint"))
+	listPanel = UI:Scroll(section)
 	listPanel:Dock(FILL)
 	populate()
 	Net:SendToServer("core/commands-request")

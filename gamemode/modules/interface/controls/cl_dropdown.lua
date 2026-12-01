@@ -1,9 +1,13 @@
 local UI = DarkRP.UI
 
-local TEXT_INSET = 12
-local ICON_GAP = 10
-local CHEVRON_SCALE = 0.7
+local TEXT_INSET = 10
+local ICON_RATIO = 0.42
+local ICON_GAP = 8
+local CHEVRON_RATIO = 0.34
 local MENU_GAP = 4
+local HOVER_SPEED = 14
+
+local stroke = Color(0, 0, 0, 0)
 
 local DROPDOWN = {}
 
@@ -12,6 +16,7 @@ function DROPDOWN:Init()
 	self:SetTall(UI:Metric("buttonHeight"))
 	self.choices = {}
 	self.placeholder = ""
+	self.hover = 0
 end
 
 function DROPDOWN:AddChoice(label, value, selected, icon)
@@ -73,6 +78,7 @@ function DROPDOWN:OpenMenu()
 	for index, choice in ipairs(self.choices) do
 		local row = menu:AddOption(choice.label, function() self:ChooseOptionID(index) end, choice.icon)
 
+		row:SetCheckable(true)
 		row:SetActive(index == self.selected)
 	end
 
@@ -94,20 +100,23 @@ end
 function DROPDOWN:Paint(width, height)
 	local colors = UI.colors
 	local choice = self.choices[self.selected]
-	local iconSize = UI:Metric("iconSize")
+	local open = self:IsMenuOpen()
 	local x = UI:Scale(TEXT_INSET)
 	local middle = height / 2
-	local lit = self:IsHovered() or self:IsMenuOpen()
 
-	UI:Box(0, 0, width, height, lit and colors.hover or colors.raised)
+	self.hover = UI:Approach(self.hover, self:IsHovered() and 1 or 0, HOVER_SPEED)
+	UI:Blend(stroke, self.hover, colors.border, colors.borderHover)
+	UI:Card(0, 0, width, height, colors.sunken, open and colors.accent or stroke)
 
 	if choice and choice.icon then
-		UI:Icon(choice.icon, x, middle, iconSize, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-		x = x + iconSize + UI:Scale(ICON_GAP)
+		local size = height * ICON_RATIO
+
+		UI:Icon(choice.icon, x, middle, size, colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		x = x + size + UI:Scale(ICON_GAP)
 	end
 
-	UI:Text(choice and choice.label or self.placeholder, "Body", x, middle, choice and colors.text or colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-	UI:Icon("chevron_down", width - UI:Scale(TEXT_INSET), middle, iconSize * CHEVRON_SCALE, colors.text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+	UI:Text(choice and choice.label or self.placeholder, "Body", x, middle, choice and colors.text or colors.faint, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	UI:Icon(open and "chevron_up" or "chevron_down", width - UI:Scale(TEXT_INSET), middle, height * CHEVRON_RATIO, colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 
 	return true
 end

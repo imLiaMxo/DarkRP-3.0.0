@@ -122,6 +122,7 @@ MODULE:Phrases("en", {
 	["preferences.category.inventory"] = "Inventory",
 	["preferences.category.controls"] = "Controls",
 	["preferences.language"] = "Language",
+	["preferences.blur"] = "Blur the world behind windows",
 	["preferences.reset"] = "Reset to defaults",
 	["preferences.on"] = "On",
 	["preferences.off"] = "Off",
@@ -140,3 +141,10 @@ MODULE:On("Loaded", "define-language", function()
 		label = "preferences.language",
 	})
 end)
+
+Preferences:Define("interface.blur", {
+	type = "boolean",
+	default = true,
+	category = "interface",
+	label = "preferences.blur",
+})

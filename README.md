@@ -6,7 +6,7 @@ It is DarkRP, not an RPG framework. There are no characters, attributes, skills,
 
 ## Status
 
-This is the base. Every module is implemented and covered by an automated harness that runs the real gamemode code for both realms against a mock Garry's Mod API, on SQLite and on a real MariaDB server. It has **not yet been run inside a real Garry's Mod server**, so expect a shake-down pass. The interface is deliberately plain; it is functional and waiting for a design.
+This is the base. Every module is implemented and covered by an automated harness that runs the real gamemode code for both realms against a mock Garry's Mod API, on SQLite and on a real MariaDB server. It has **not yet been run inside a real Garry's Mod server**, so expect a shake-down pass. The interface is drawn entirely in Lua with shader-based rounded shapes, blur and shadows (RNDX); no HTML panels are used anywhere. See [Interface](docs/interface.md).
 
 ## Install
 
@@ -37,6 +37,7 @@ gamemode/
     sh_*.lua sv_*.lua cl_*.lua
     ui/                     panels
     entities/, weapons/     scripted entities owned by the module
+content/materials/darkrp/   interface icons
 extras/darkrpmodification/  the addon you edit
 templates/module/           copy this to start a module
 examples/                   small standalone addons
@@ -86,5 +87,8 @@ Money is stored in sub units (pence, cents) as integers and accepted in main uni
 - [Architecture](docs/architecture.md)
 - [Writing modules](docs/writing-modules.md)
 - [Services](docs/services.md)
+- [Interface](docs/interface.md)
 - [Migrating from DarkRP 2](docs/migrating-from-darkrp-2.md)
 - Reference: [configuration](docs/reference/config.md), [permissions](docs/reference/permissions.md), [commands](docs/reference/commands.md), [events](docs/reference/events.md), [modules](docs/reference/modules.md)
+
+Bundled third-party work is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

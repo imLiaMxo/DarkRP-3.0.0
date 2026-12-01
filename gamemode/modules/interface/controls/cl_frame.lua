@@ -105,7 +105,7 @@ function FRAME:Paint(width, height)
 	local colors = UI.colors
 	local radius = UI:Metric("radius")
 
-	UI:Surface(0, 0, width, height, colors.background)
+	UI:Surface(0, 0, width, height, colors.background, nil, true)
 	self:PaintHeader(width, UI:Metric("headerHeight"))
 
 	if not IsValid(self.footer) then return end

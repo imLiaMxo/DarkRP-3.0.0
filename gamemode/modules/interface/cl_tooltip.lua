@@ -12,12 +12,12 @@ local LINE_BREAK = "\n"
 local current = {since = 0, lines = {}}
 
 function UI:Tooltip(panel, title, text)
-	panel.tooltip = {title = title, text = text}
+	panel.darkrpTooltip = {title = title, text = text}
 end
 
 local function sourceOf(panel)
 	while IsValid(panel) do
-		if panel.tooltip then return panel end
+		if panel.darkrpTooltip then return panel end
 
 		panel = panel:GetParent()
 	end
@@ -26,7 +26,7 @@ local function sourceOf(panel)
 end
 
 local function resolve(panel)
-	local title, text = panel.tooltip.title, panel.tooltip.text
+	local title, text = panel.darkrpTooltip.title, panel.darkrpTooltip.text
 
 	if isfunction(title) then
 		title, text = title(panel)

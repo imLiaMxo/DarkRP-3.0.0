@@ -12,7 +12,10 @@ local STATUS_ORDER = 20
 local STATUS_PREFERENCE = "hud.status"
 local COUNT_FORMAT = "%d / %d"
 local TIME_FORMAT = "%H:%M"
-local DATE_FORMAT = "%a, %d %b"
+local DATE_FORMAT = "%s, %d %s"
+local WEEKDAY_FORMAT = "%a"
+local DAY_FORMAT = "%d"
+local MONTH_FORMAT = "%b"
 
 local segments = {
 	{icon = "users", text = ""},
@@ -28,7 +31,7 @@ local function refresh(now)
 
 	segments[1].text = string.format(COUNT_FORMAT, player.GetCount(), game.MaxPlayers())
 	segments[2].text = os.date(TIME_FORMAT)
-	segments[3].text = os.date(DATE_FORMAT)
+	segments[3].text = string.format(DATE_FORMAT, os.date(WEEKDAY_FORMAT), tonumber(os.date(DAY_FORMAT)), os.date(MONTH_FORMAT))
 	totalWidth = UI:Scale(STATUS_INSET) * 2 + UI:Scale(SEGMENT_GAP) * (#segments - 1)
 
 	for _, segment in ipairs(segments) do

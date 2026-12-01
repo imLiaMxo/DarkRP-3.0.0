@@ -48,8 +48,6 @@ function ENTRY:Init()
 	inner.OnChange = function() self:Relay("OnChange") end
 	inner.OnEnter = function(_, text) self:Relay("OnEnter", text) end
 	inner.OnValueChange = function(_, text) self:Relay("OnValueChange", text) end
-	inner.OnGetFocus = function() self:Relay("OnGetFocus") end
-	inner.OnLoseFocus = function() self:Relay("OnLoseFocus") end
 	self:ApplyInsets()
 end
 

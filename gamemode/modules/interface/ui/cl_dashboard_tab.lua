@@ -3,20 +3,22 @@ local UI = DarkRP.UI
 local L = DarkRP.L
 local Services = DarkRP.Services
 local Vars = DarkRP.Vars
+local RealTime = RealTime
 local TAB_ID = "dashboard"
 local TAB_ORDER = 0
 local CARD_HEIGHT = 124
 local AVATAR_SIZE = 92
 local TILE_HEIGHT = 92
-local BADGE_RISE = 15
 local TILE_ICON_SIZE = 48
 local TILE_ICON_SCALE = 0.5
+local BADGE_RISE = 15
+local REFRESH_INTERVAL = 1
 local COUNT_FORMAT = "%d / %d"
 
 local function walletText()
 	local currency = Services:Get("Currency")
 	local money = Vars:Get(LocalPlayer(), "money")
-	if not currency or not money then return nil end
+	if not currency or not money then return "" end
 
 	return currency:Format(money)
 end
@@ -42,6 +44,8 @@ local function addCard(parent)
 	local avatarSize = UI:Scale(AVATAR_SIZE)
 	local inset = (card:GetTall() - avatarSize) / 2
 	local avatar = UI:Avatar(card, ply, avatarSize)
+	local welcome = L("interface.dashboard_welcome", ply:Nick())
+	local steamId = L("interface.steamid", ply:SteamID())
 
 	avatar:Dock(LEFT)
 	avatar:DockMargin(inset, inset, 0, inset)
@@ -49,19 +53,27 @@ local function addCard(parent)
 	card.Paint = function(_, width, height)
 		local colors = UI.colors
 		local x = inset * 2 + avatarSize
-		local welcome = L("interface.dashboard_welcome", ply:Nick())
 		local nameWidth = UI:TextSize(welcome, "Title")
 
 		UI:Box(0, 0, width, height, colors.surface)
 		UI:Text(welcome, "Title", x, height / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 		UI:Badge(jobText(), "Small", x + nameWidth + padding, height / 2 - UI:Scale(BADGE_RISE), colors.raised, colors.text)
-		UI:Text(L("interface.steamid", ply:SteamID()), "Body", x, height / 2 + UI:Metric("gap") / 2, colors.muted)
+		UI:Text(steamId, "Body", x, height / 2 + UI:Metric("gap") / 2, colors.muted)
 	end
 end
 
 local function addTile(parent, tile)
 	local panel = UI:Panel(parent, "surface")
 	local label = L(tile.label)
+	local value, refreshAt = "", 0
+
+	panel.Think = function()
+		local now = RealTime()
+		if now < refreshAt then return end
+
+		refreshAt = now + REFRESH_INTERVAL
+		value = tile.value()
+	end
 
 	panel.Paint = function(_, width, height)
 		local colors = UI.colors
@@ -73,7 +85,7 @@ local function addTile(parent, tile)
 		UI:Circle(padding + disc / 2, height / 2, disc, colors.accent)
 		UI:Icon(tile.icon, padding + disc / 2, height / 2, disc * TILE_ICON_SCALE, colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 		UI:Text(label, "Small", x, height / 2, colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
-		UI:Text(tile.value() or "", "Heading", x, height / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		UI:Text(value, "Heading", x, height / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 	end
 
 	return panel
@@ -102,9 +114,10 @@ end
 local function addShortcuts(parent)
 	local heading = UI:Row(parent, UI:Metric("rowHeight"))
 	local scroll = UI:Scroll(parent)
+	local title = L("interface.dashboard_shortcuts")
 
 	heading.Paint = function(_, _, height)
-		UI:Heading(L("interface.dashboard_shortcuts"), 0, 0, height)
+		UI:Heading(title, 0, 0, height)
 	end
 
 	scroll:Dock(FILL)

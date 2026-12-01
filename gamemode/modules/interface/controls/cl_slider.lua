@@ -17,6 +17,7 @@ function SLIDER:Init()
 	self.decimals = 0
 	self.value = 0
 	self.suffix = ""
+	self.label = "0"
 	self.dragging = false
 end
 
@@ -32,6 +33,11 @@ end
 
 function SLIDER:SetSuffix(suffix)
 	self.suffix = suffix
+	self:UpdateLabel()
+end
+
+function SLIDER:UpdateLabel()
+	self.label = string.format(VALUE_FORMAT, self.value, self.suffix)
 end
 
 function SLIDER:GetValue()
@@ -51,6 +57,7 @@ function SLIDER:SetValue(value, silent)
 	if value == self.value then return end
 
 	self.value = value
+	self:UpdateLabel()
 
 	if silent or not self.OnValueChanged then return end
 
@@ -107,13 +114,12 @@ function SLIDER:Paint(width, height)
 	local filled = length * self:GetFraction()
 	local valueWidth = UI:Scale(VALUE_WIDTH)
 	local valueHeight = math.min(height, UI:Metric("buttonHeight"))
-	local label = string.format(VALUE_FORMAT, self.value, self.suffix)
 
 	UI:Box(start, middle - track / 2, length, track, colors.raised, track / 2)
 	UI:Box(start, middle - track / 2, filled, track, colors.accent, track / 2)
 	UI:Circle(start + filled, middle, knob, self.dragging and colors.accentBright or colors.accent)
 	UI:Box(width - valueWidth, middle - valueHeight / 2, valueWidth, valueHeight, colors.raised)
-	UI:Text(label, "Body", width - valueWidth / 2, middle, colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	UI:Text(self.label, "Body", width - valueWidth / 2, middle, colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 end
 
 vgui.Register("DarkRP.Slider", SLIDER, "Panel")

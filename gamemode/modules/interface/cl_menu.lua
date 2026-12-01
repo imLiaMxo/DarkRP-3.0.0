@@ -38,7 +38,7 @@ function SHELL:Paint(width, height)
 	local sidebar = UI:Scale(SIDEBAR_WIDTH)
 	local header = UI:Metric("headerHeight")
 
-	UI:Surface(0, 0, width, height, colors.background)
+	UI:Surface(0, 0, width, height, colors.background, nil, true)
 	UI:BoxEx(0, 0, sidebar, height, colors.sunken, radius, 0, radius, 0)
 	UI:BoxEx(sidebar, 0, width - sidebar, header, colors.surface, 0, radius, 0, 0)
 	UI:Heading(self.heading or "", sidebar + UI:Metric("padding"), 0, header)

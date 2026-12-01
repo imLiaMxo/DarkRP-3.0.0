@@ -22,7 +22,7 @@ local FONTS = {
 }
 
 local COLORS = {
-	background = Color(26, 27, 30, 250),
+	background = Color(26, 27, 30, 244),
 	surface = Color(34, 35, 39, 255),
 	sunken = Color(20, 21, 23, 255),
 	raised = Color(45, 46, 51, 255),

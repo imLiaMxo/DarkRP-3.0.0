@@ -12,10 +12,19 @@ local BADGE_PADDING_Y = 3
 local ACCENT_BAR_HEIGHT = 0.42
 local ACCENT_GAP = 12
 
-local blurEnabled = true
+local blurAllowed = true
+local blurWanted = true
 
 local function shader()
 	return UI.RNDX
+end
+
+function UI:SetBlur(enabled)
+	blurWanted = enabled ~= false
+end
+
+function UI:IsBlurEnabled()
+	return blurAllowed and blurWanted
 end
 
 function UI:Rect(x, y, width, height, color)
@@ -86,15 +95,19 @@ end
 
 function UI:Blur(x, y, width, height, radius)
 	local rndx = shader()
-	if not rndx or not blurEnabled then return end
+	if not rndx or not blurAllowed or not blurWanted then return end
 
 	radius = radius or self:Metric("radius")
 	rndx.DrawBlur(x, y, width, height, nil, radius, radius, radius, radius)
 end
 
-function UI:Surface(x, y, width, height, color, radius)
+function UI:Surface(x, y, width, height, color, radius, blur)
 	self:Shadow(x, y, width, height, radius)
-	self:Blur(x, y, width, height, radius)
+
+	if blur then
+		self:Blur(x, y, width, height, radius)
+	end
+
 	self:Box(x, y, width, height, color or self.colors.background, radius)
 end
 
@@ -189,5 +202,5 @@ function UI:Wrap(text, font, maxWidth)
 end
 
 Config:Bind("interface.blur", "interface/blur", function(enabled)
-	blurEnabled = enabled
+	blurAllowed = enabled
 end)

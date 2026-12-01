@@ -24,6 +24,7 @@ local FULL_ARMOR = 100
 local VITALS_ORDER = 10
 
 local avatar
+local shownMoney, shownText
 
 local function avatarOf(ply)
 	if IsValid(avatar) then return avatar end
@@ -40,7 +41,12 @@ local function moneyText(ply)
 	local money = Vars:Get(ply, "money")
 	if not currency or not money then return nil end
 
-	return currency:Format(money)
+	if money ~= shownMoney then
+		shownMoney = money
+		shownText = currency:Format(money)
+	end
+
+	return shownText
 end
 
 local function drawStat(icon, value, x, y, color)

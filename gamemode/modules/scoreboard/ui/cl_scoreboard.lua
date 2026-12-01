@@ -120,16 +120,16 @@ local function populate(list)
 	end
 end
 
-local function paintBoard(_, width, height)
+local function paintBoard(panel, width, height)
 	local colors = UI.colors
 	local radius = UI:Metric("radius")
 	local padding = UI:Metric("padding")
 	local header = UI:Scale(HEADER_HEIGHT)
 	local iconSize = UI:Metric("iconSize") * COUNT_ICON_SCALE
-	local count = L("scoreboard.players", player.GetCount(), game.MaxPlayers())
+	local count = panel.countLabel
 	local countWidth = UI:TextSize(count, "Body")
 
-	UI:Surface(0, 0, width, height, colors.background)
+	UI:Surface(0, 0, width, height, colors.background, nil, true)
 	UI:BoxEx(0, 0, width, header, colors.surface, radius, radius, 0, 0)
 	UI:Heading(Config:Get("interface.serverName"), padding, 0, header, "Title")
 	UI:Text(count, "Body", width - padding, header / 2, colors.text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
@@ -148,11 +148,13 @@ local function create()
 	panel.list = UI:Scroll(panel)
 	panel.list:Dock(FILL)
 	panel.nextRefresh = 0
+	panel.countLabel = ""
 
 	panel.Think = function(control)
 		if control.nextRefresh > RealTime() then return end
 
 		control.nextRefresh = RealTime() + REFRESH_INTERVAL
+		control.countLabel = L("scoreboard.players", player.GetCount(), game.MaxPlayers())
 		populate(control.list)
 	end
 

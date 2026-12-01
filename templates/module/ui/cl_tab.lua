@@ -15,6 +15,7 @@ end
 
 UI.Menu:RegisterTab("example", {
 	title = "example.tab",
+	icon = "star",
 	order = TAB_ORDER,
 	build = build,
 })

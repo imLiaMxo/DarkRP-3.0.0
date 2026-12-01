@@ -51,6 +51,15 @@ local function titleOf(toast, style)
 	return toast.heading
 end
 
+local function repeatOf(toast)
+	if toast.repeatCount ~= toast.count then
+		toast.repeatCount = toast.count
+		toast.repeatLabel = L("notifications.repeat", toast.count)
+	end
+
+	return toast.repeatLabel
+end
+
 local function linesOf(toast, width)
 	if toast.wrapped == toast.text then return toast.lines end
 
@@ -93,7 +102,7 @@ local function drawToast(toast, x, y, width, height, lines, now)
 	end
 
 	if toast.count > 1 and toast.type ~= "money" then
-		UI:Text(L("notifications.repeat", toast.count), "BodyBold", left + width - padding, y + UI:Scale(TITLE_OFFSET), colors.muted, TEXT_ALIGN_RIGHT)
+		UI:Text(repeatOf(toast), "BodyBold", left + width - padding, y + UI:Scale(TITLE_OFFSET), colors.muted, TEXT_ALIGN_RIGHT)
 	end
 
 	UI:Rect(left, y + height - UI:Scale(TIMER_HEIGHT), width * remaining, UI:Scale(TIMER_HEIGHT), accent)

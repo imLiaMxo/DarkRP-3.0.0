@@ -184,7 +184,7 @@ DarkRP.Config:Bind("bounties.minimum", "bounties/minimum", function(value) minim
 | `DarkRP.Ownership` | `GetOwner(entity)`, `SetOwner`, `GetEntities(steamId)` |
 | `DarkRP.World` | `RegisterPlaceable(class, {name})`, `Persist(entity)`, `Forget(entity)` |
 | `DarkRP.Audit` | `Log(category, action, {actor, target, data})`, `Query(filter, callback)` |
-| `DarkRP.UI`, `DarkRP.HUD` | Client: `UI:Frame`, `UI:Prompt`, `UI.Menu:RegisterTab`, `HUD:Register`, `HUD:RegisterOverhead` |
+| `DarkRP.UI`, `DarkRP.HUD` | Client: `UI:Frame`, `UI:Prompt`, `UI.Menu:RegisterTab`, `HUD:Register`, `HUD:RegisterOverhead`. See [Interface](interface.md) |
 | `DarkRP.Dev` | `Print(ply, lines)` for long console output |
 
 The full list of events is in the [event reference](reference/events.md).

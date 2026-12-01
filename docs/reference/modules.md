@@ -11,7 +11,7 @@
 | `economy` | 1.0.0 | permissions, playerdata | audit, interface, notifications, world | Currency, accounts, the transaction ledger, taxes, prices and recurring payments. |
 | `hud` | 1.0.0 | interface | preferences | Element based heads-up display and overhead player information. |
 | `interaction` | 1.0.0 | interface, permissions, playerdata | economy, hud, notifications, preferences | Central registry of context-sensitive actions for whatever the player is looking at. |
-| `interface` | 1.0.0 |  |  | Theme, fonts, shared controls, dialogs and the main menu shell. |
+| `interface` | 2.0.0 |  |  | Theme, fonts, icons, shader drawing, shared controls, dialogs and the main menu shell. |
 | `inventory` | 1.0.0 | economy, permissions, playerdata | audit, interface, notifications, preferences, world | Server-authoritative items, slot inventories, equipment, containers and storage. |
 | `jobs` | 1.0.0 | economy, permissions, playerdata | hud, interface, inventory, notifications, voting | Job registry, job changes, loadouts, salaries, licences and demotion votes. |
 | `legacy` | 1.0.0 | economy, permissions, playerdata | chat, inventory, jobs, market, notifications, police, property, voting | Keeps DarkRP 2.x addons, darkrpmodification content and player data working, with deprecation warnings. |

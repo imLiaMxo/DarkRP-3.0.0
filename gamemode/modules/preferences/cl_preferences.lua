@@ -9,6 +9,7 @@ local DATA_FILE = "darkrp/preferences.json"
 local SAVE_DELAY = 1
 local LANGUAGE_KEY = "general.language"
 local LANGUAGE_CONVAR = "gmod_language"
+local BLUR_KEY = "interface.blur"
 
 Preferences.values = Preferences.values or util.JSONToTable(file.Read(DATA_FILE, "DATA") or "") or {}
 
@@ -74,3 +75,10 @@ end)
 
 MODULE:On("Loaded", "apply-language", applyLanguage, -10)
 Preferences:Watch(LANGUAGE_KEY, "preferences/language", applyLanguage)
+
+local function applyBlur()
+	DarkRP.UI:SetBlur(Preferences:Get(BLUR_KEY))
+end
+
+MODULE:On("Loaded", "apply-blur", applyBlur)
+Preferences:Watch(BLUR_KEY, "preferences/blur", applyBlur)

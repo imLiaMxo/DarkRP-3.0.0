@@ -58,8 +58,18 @@ function DarkRP.createDemoteGroup(name, teams)
 	Legacy.demoteGroups[name] = teams
 end
 
+function DarkRP.addHitmanTeam(teamIndex)
+	local jobs = Legacy:Service("Jobs")
+	local job = jobs and jobs:GetByTeam(teamIndex)
+
+	Legacy:Deprecated("DarkRP.addHitmanTeam", "the hitman job flag")
+
+	if job then
+		job.flags.hitman = true
+	end
+end
+
 Legacy:Stub("createAgenda", "agendas are not part of this gamemode")
-Legacy:Stub("addHitmanTeam", "the hit menu is not part of this gamemode")
 Legacy:Stub("removeAgenda", "agendas are not part of this gamemode")
 Legacy:Stub("removeGroupChat", "remove the group with DarkRP.Chat:RemoveGroup")
 Legacy:Stub("removeEntityGroup", "door groups are registered with DarkRP.Property:RegisterGroup")

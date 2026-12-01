@@ -1,0 +1,26 @@
+return {
+	id = "chat",
+	name = "Chat",
+	version = "1.0.0",
+	api = ">=3.0.0",
+	author = "DarkRP",
+	description = "Proximity chat, whispering, yelling, radio channels, groups, private messages and adverts.",
+	dependencies = {playerdata = ">=1.0.0", permissions = ">=1.0.0"},
+	optional = {
+		jobs = ">=1.0.0",
+		economy = ">=1.0.0",
+		preferences = ">=1.0.0",
+		notifications = ">=1.0.0",
+		audit = ">=1.0.0",
+	},
+	files = {
+		"sh_config.lua",
+		"sh_phrases.lua",
+		"sh_chat.lua",
+		"sh_radio.lua",
+		"sh_channels.lua",
+		"sh_preferences.lua",
+		"sv_chat.lua",
+		"sv_spam.lua",
+	},
+}

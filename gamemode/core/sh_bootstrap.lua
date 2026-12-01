@@ -18,6 +18,7 @@ local CORE_FILES = {
 	"foundation/sh_profiler.lua",
 	"foundation/sh_events.lua",
 	"foundation/sh_services.lua",
+	"foundation/sh_compat.lua",
 	"net/sh_codecs.lua",
 	"net/sh_net.lua",
 	"net/sv_net.lua",

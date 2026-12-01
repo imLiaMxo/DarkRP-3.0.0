@@ -18,6 +18,7 @@ MODULE:Phrases("en", {
 	["interface.dashboard_players"] = "Players online",
 	["interface.dashboard_job"] = "Current job",
 	["interface.dashboard_wallet"] = "Wallet",
+	["interface.dashboard_playtime"] = "Playtime",
 	["interface.dashboard_shortcuts"] = "Shortcuts",
 	["interface.steamid"] = "SteamID: %s",
 })

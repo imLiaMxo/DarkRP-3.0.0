@@ -9,4 +9,6 @@ MODULE:Phrases("en", {
 	["players.name_changed"] = "Your name is now %s.",
 	["players.name_reset"] = "Your name has been reset.",
 	["players.name_announce"] = "%s is now known as %s.",
+	["players.playtime"] = "%s has played for %s.",
+	["players.playtime_label"] = "Playtime",
 })

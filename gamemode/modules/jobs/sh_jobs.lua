@@ -7,6 +7,7 @@ local Config = DarkRP.Config
 local Defaults = DarkRP.Defaults
 local Lang = DarkRP.Lang
 local Vars = DarkRP.Vars
+local Util = DarkRP.Util
 local DEFAULT_COLOR = Color(110, 190, 120)
 local DEFAULT_MODEL = "models/player/group01/male_02.mdl"
 local DEFAULT_CATEGORY = "citizens"
@@ -22,6 +23,16 @@ Jobs.MAX_MODELS = 2 ^ MODEL_BITS - 1
 
 MODULE:Var("salary", {codec = Net.Money, private = true, default = 0})
 MODULE:Var("license", {codec = Net.Bool, default = false})
+
+MODULE:Permission("jobs.playtime.bypass", {
+	description = "Join jobs without the playtime they require.",
+	default = "admin",
+})
+
+MODULE:Permission("jobs.spawns", {
+	description = "Set where each job spawns on the map.",
+	default = "superadmin",
+})
 
 MODULE:Permission("jobs.manage", {
 	description = "Force players into jobs and ban or unban them from jobs.",
@@ -137,6 +148,7 @@ function Jobs:Register(id, definition)
 	job.sortOrder = job.sortOrder or DEFAULT_SORT
 	job.flags = job.flags or {}
 	job.radio = asList(job.radio)
+	job.playtime = job.playtime and Util.ParseDuration(job.playtime) or nil
 
 	if #job.models == 0 then
 		job.models[1] = DEFAULT_MODEL
@@ -205,6 +217,12 @@ function Jobs:GetAll()
 	self.sorted = list
 
 	return list
+end
+
+function Jobs:MissingPlaytime(ply, job)
+	if not job.playtime or job.playtime <= 0 then return 0 end
+
+	return math.max(job.playtime - DarkRP.PlayerData:GetPlaytime(ply), 0)
 end
 
 function Jobs:GetDefault()

@@ -34,6 +34,7 @@ local NODES = {
 	{"admin.god", "Toggle god mode.", "admin"},
 	{"admin.cloak", "Toggle invisibility.", "admin"},
 	{"admin.setname", "Force a roleplay name on a player.", "admin"},
+	{"admin.playtime", "Change the recorded playtime of a player.", "superadmin"},
 	{"admin.investigate", "View the identity and punishments of any player.", "moderator"},
 	{"admin.inspect.access", "Inspect the job, groups and permissions of a player.", "admin"},
 	{"admin.inspect.economy", "Inspect the accounts and transactions of a player.", "admin"},

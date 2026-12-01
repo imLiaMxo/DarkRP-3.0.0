@@ -2,6 +2,7 @@ local Jobs = DarkRP.Jobs
 
 local L = DarkRP.L
 local Currency = DarkRP.Currency
+local Util = DarkRP.Util
 local TAB_ORDER = 10
 local ROW_HEIGHT = 84
 local MARKER_LENGTH = 0.5
@@ -19,6 +20,8 @@ local function slotsText(job)
 end
 
 local function paintJob(UI, job)
+	local requirement = job.playtime and L("jobs.requires_playtime", Util.FormatDuration(job.playtime))
+
 	return function(_, width, height)
 		local colors = UI.colors
 		local padding = UI:Metric("padding")
@@ -29,7 +32,13 @@ local function paintJob(UI, job)
 		UI:Card(0, 0, width, height, colors.raised, colors.border)
 		UI:Box(0, (height - marker) / 2, UI:Metric("accentWidth"), marker, job.color, UI:Metric("accentWidth") / 2)
 		UI:Text(job.name, "BodyBold", left, padding)
-		UI:Text(slotsText(job) .. "   " .. L("jobs.salary", Currency:FormatMajor(job.salary)), "Small", left, padding + line, colors.money)
+		local detailWidth = UI:Text(slotsText(job) .. "   " .. L("jobs.salary", Currency:FormatMajor(job.salary)), "Small", left, padding + line, colors.money)
+
+		if requirement then
+			local unmet = Jobs:MissingPlaytime(LocalPlayer(), job) > 0
+
+			UI:Text(requirement, "Small", left + detailWidth + padding, padding + line, unmet and colors.warning or colors.faint)
+		end
 		UI:Text(job.description, "Small", left, padding + line * 2, colors.muted)
 	end
 end

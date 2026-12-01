@@ -66,6 +66,12 @@ function Jobs:CanBecome(ply, job, options)
 	if self:IsFull(job) then return false, "jobs.full" end
 	if not meetsRequirement(job, self.byTeam[ply:Team()]) then return false, "jobs.requires", requirementNames(job) end
 
+	local missing = self:MissingPlaytime(ply, job)
+
+	if missing > 0 and not Permissions:Has(ply, "jobs.playtime.bypass") then
+		return false, "jobs.playtime_required", Util.FormatDuration(missing)
+	end
+
 	if not options.skipCooldown and state.nextChange > CurTime() then
 		return false, "jobs.cooldown", Util.FormatDuration(math.ceil(state.nextChange - CurTime()))
 	end

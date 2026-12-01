@@ -33,6 +33,13 @@ local function jobText()
 	return team.GetName(LocalPlayer():Team())
 end
 
+local function playtimeText()
+	local playerData = Services:Get("PlayerData")
+	if not playerData then return "" end
+
+	return DarkRP.Util.FormatDuration(playerData:GetPlaytime(LocalPlayer()))
+end
+
 local function playersText()
 	return string.format(COUNT_FORMAT, player.GetCount(), game.MaxPlayers())
 end
@@ -41,6 +48,7 @@ local TILES = {
 	{icon = "users", label = "interface.dashboard_players", value = playersText},
 	{icon = "briefcase", label = "interface.dashboard_job", value = jobText},
 	{icon = "wallet", label = "interface.dashboard_wallet", value = walletText, color = "money"},
+	{icon = "clock", label = "interface.dashboard_playtime", value = playtimeText},
 }
 
 local function addProfile(parent)

@@ -2,6 +2,7 @@ local MODULE = DarkRP.Modules:Get("admin")
 
 MODULE:Phrases("en", {
 	["admin.tab"] = "Admin",
+	["admin.playtime_set"] = "%s now has %s of playtime.",
 	["admin.no_reason"] = "No reason given",
 	["admin.permanent"] = "permanently",
 	["admin.for_duration"] = "for %s",

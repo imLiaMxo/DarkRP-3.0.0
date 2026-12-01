@@ -5,5 +5,4 @@
 	"category"	"rp"
 	"maps"		"^rp_"
 	"menusystem"	"1"
-	"workshopid"	""
 }

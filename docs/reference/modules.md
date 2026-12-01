@@ -1,0 +1,61 @@
+# Module reference
+
+| Module | Version | Requires | Optional | Description |
+| --- | --- | --- | --- | --- |
+| `admin` | 1.0.0 | audit, interface, permissions, playerdata | economy, hud, interaction, inventory, jobs, notifications, sandbox, world | Punishments with history, moderation commands, spectating, investigation and audit viewing. |
+| `audit` | 1.0.0 |  |  | Append-only trail of administrative, economic and security events. |
+| `business` | 1.0.0 | economy, permissions, playerdata | interaction, interface, inventory, jobs, notifications, world | Player owned businesses with a bank account, staff, wages and stocked shop counters. |
+| `chat` | 1.0.0 | permissions, playerdata | audit, economy, jobs, notifications, preferences | Proximity chat, whispering, yelling, radio channels, groups, private messages and adverts. |
+| `crafting` | 1.0.0 | inventory, playerdata | economy, interface, jobs, notifications, world | Recipes that turn items into other items, by hand or at a workbench. |
+| `devtools` | 1.0.0 | interface, permissions | audit, economy, notifications, playerdata | Console commands, live log streaming, profiling reports and state dumps for developers. |
+| `economy` | 1.0.0 | permissions, playerdata | audit, interface, notifications, world | Currency, accounts, the transaction ledger, taxes, prices and recurring payments. |
+| `hud` | 1.0.0 | interface | preferences | Element based heads-up display and overhead player information. |
+| `interaction` | 1.0.0 | interface, permissions, playerdata | economy, hud, notifications, preferences | Central registry of context-sensitive actions for whatever the player is looking at. |
+| `interface` | 1.0.0 |  |  | Theme, fonts, shared controls, dialogs and the main menu shell. |
+| `inventory` | 1.0.0 | economy, permissions, playerdata | audit, interface, notifications, preferences, world | Server-authoritative items, slot inventories, equipment, containers and storage. |
+| `jobs` | 1.0.0 | economy, permissions, playerdata | hud, interface, inventory, notifications, voting | Job registry, job changes, loadouts, salaries, licences and demotion votes. |
+| `legacy` | 1.0.0 | economy, permissions, playerdata | chat, inventory, jobs, market, notifications, police, property, voting | Keeps DarkRP 2.x addons, darkrpmodification content and player data working, with deprecation warnings. |
+| `market` | 1.0.0 | economy, permissions, playerdata | interface, inventory, jobs, notifications, property, sandbox | The shop catalogue: entities, shipments, items, ammunition and vehicles, plus money printers. |
+| `notifications` | 1.0.0 | interface | preferences | Grouped, de-duplicated toast notifications. |
+| `permissions` | 1.0.0 | playerdata |  | Hierarchical permission groups, individual grants and temporary access. |
+| `playerdata` | 1.0.0 |  |  | Loads, caches and persists per-player data and identity. |
+| `police` | 1.0.0 | economy, permissions, playerdata | hud, interaction, interface, inventory, jobs, notifications, property | Arrests, wanted status, warrants, fines, searches, laws and lockdowns. |
+| `preferences` | 1.0.0 | interface, playerdata |  | Per-player settings that persist across sessions and servers sharing a database. |
+| `property` | 1.0.0 | economy, permissions, playerdata | hud, interaction, interface, jobs, notifications | Ownable doors and vehicles, co-owners, door groups, keys and property tax. |
+| `sandbox` | 1.0.0 | permissions, playerdata | economy, hud, interface, notifications, world | Spawn permissions, entity ownership, touch protection and cleanup for the Sandbox base. |
+| `scoreboard` | 1.0.0 | interface, permissions |  | Player list grouped by job with rank, ping and quick actions. |
+| `trading` | 1.0.0 | economy, inventory, playerdata | audit, interaction, interface, notifications | Secure item and money trades between two nearby players. |
+| `voice` | 1.0.0 | permissions, playerdata | chat, hud, interface, jobs, preferences | Range based proximity voice with whisper, talk and shout modes and radio voice. |
+| `voting` | 1.0.0 | playerdata | interface, notifications, preferences | Reusable yes or no votes with server side validation. |
+| `world` | 1.0.0 | permissions |  | Places entities that persist per map across restarts. |
+
+## Services
+
+| Service | Version | Provided by |
+| --- | --- | --- |
+| `DarkRP.Admin` | 1.0.0 | admin |
+| `DarkRP.Audit` | 1.0.0 | audit |
+| `DarkRP.Business` | 1.0.0 | business |
+| `DarkRP.Chat` | 1.0.0 | chat |
+| `DarkRP.Crafting` | 1.0.0 | crafting |
+| `DarkRP.Currency` | 1.0.0 | economy |
+| `DarkRP.Dev` | 1.0.0 | devtools |
+| `DarkRP.Economy` | 1.0.0 | economy |
+| `DarkRP.Interactions` | 1.0.0 | interaction |
+| `DarkRP.Inventory` | 1.0.0 | inventory |
+| `DarkRP.Items` | 1.0.0 | inventory |
+| `DarkRP.Jobs` | 1.0.0 | jobs |
+| `DarkRP.Legacy` | 1.0.0 | legacy |
+| `DarkRP.Market` | 1.0.0 | market |
+| `DarkRP.Notify` | 1.0.0 | notifications |
+| `DarkRP.Ownership` | 1.0.0 | sandbox |
+| `DarkRP.Permissions` | 1.0.0 | permissions |
+| `DarkRP.PlayerData` | 1.0.0 | playerdata |
+| `DarkRP.Police` | 1.0.0 | police |
+| `DarkRP.Preferences` | 1.0.0 | preferences |
+| `DarkRP.Property` | 1.0.0 | property |
+| `DarkRP.Sandbox` | 1.0.0 | sandbox |
+| `DarkRP.Trading` | 1.0.0 | trading |
+| `DarkRP.Voice` | 1.0.0 | voice |
+| `DarkRP.Votes` | 1.0.0 | voting |
+| `DarkRP.World` | 1.0.0 | world |

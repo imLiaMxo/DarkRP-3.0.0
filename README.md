@@ -41,7 +41,7 @@ content/materials/darkrp/   interface icons and gradients
 extras/darkrpmodification/  the addon you edit
 templates/module/           copy this to start a module
 examples/                   small standalone addons
-docs/                       guides and generated reference
+docs/                       the wiki: guides, reference and the site that renders them
 ```
 
 ## What is in the box
@@ -83,12 +83,11 @@ Money is stored in sub units (pence, cents) as integers and accepted in main uni
 
 ## Documentation
 
-- [Getting started](docs/getting-started.md)
-- [Architecture](docs/architecture.md)
-- [Writing modules](docs/writing-modules.md)
-- [Services](docs/services.md)
-- [Interface](docs/interface.md)
-- [Migrating from DarkRP 2](docs/migrating-from-darkrp-2.md)
-- Reference: [configuration](docs/reference/config.md), [permissions](docs/reference/permissions.md), [commands](docs/reference/commands.md), [events](docs/reference/events.md), [modules](docs/reference/modules.md)
+The [wiki](docs/README.md) covers everything: adding jobs, shop entries, entities and shipments, writing modules, and a reference for every hook, function, command and config key. It is plain Markdown in `docs/`, and `docs/index.html` turns it into a searchable site styled like the in-game interface. Enable GitHub Pages for the `docs` folder, or run `python -m http.server` inside it.
+
+- Start: [Getting started](docs/getting-started.md), [Configuration](docs/guides/configuration.md), [Architecture](docs/architecture.md)
+- Adding content: [Jobs](docs/guides/jobs.md), [Shop entries](docs/guides/shop.md), [Entities](docs/guides/entities.md), [Shipments](docs/guides/shipments.md), [Items and crafting](docs/guides/items.md), [Doors](docs/guides/doors.md), [Chat](docs/guides/chat.md), [Interactions](docs/guides/interactions.md), [Language](docs/guides/language.md)
+- Development: [Writing modules](docs/writing-modules.md), [Hooks and events](docs/guides/hooks.md), [Services](docs/services.md), [Interface](docs/interface.md), [Developer tools](docs/guides/developer-tools.md), [Migrating from DarkRP 2](docs/migrating-from-darkrp-2.md)
+- Reference: [functions](docs/reference/functions.md), [events](docs/reference/events.md), [configuration](docs/reference/config.md), [commands](docs/reference/commands.md), [permissions](docs/reference/permissions.md), [modules](docs/reference/modules.md)
 
 Bundled third-party work is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

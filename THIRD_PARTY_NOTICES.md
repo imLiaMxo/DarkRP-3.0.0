@@ -11,7 +11,7 @@ Bundled as `gamemode/modules/interface/cl_rndx.lua`, adapted to publish itself a
 
 ## Bootstrap Icons
 
-The icons in `content/materials/darkrp/icons/` are rasterised from Bootstrap Icons 1.11.3.
+The icons in `content/materials/darkrp/icons/` are rasterised from Bootstrap Icons 1.11.3, and the wiki (`docs/wiki/wiki.js`) embeds a few of them as SVG.
 Source: https://github.com/twbs/icons
 
 The MIT License (MIT)

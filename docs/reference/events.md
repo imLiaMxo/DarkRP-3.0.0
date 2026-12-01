@@ -1,219 +1,219 @@
 # Event reference
 
-Listen with `DarkRP.Events:On(event, id, callback)` or, inside a module, `MODULE:On(event, id, callback)`.
+Listen with `DarkRP.Events:On(event, id, callback)` or, inside a module, `MODULE:On(event, id, callback)`. The [hooks guide](../guides/hooks.md) explains the three kinds with examples.
 
 - **notification** events are fired with `Emit`; return values are ignored.
 - **query** events are fired with `Query`; the first listener that returns a value decides. Return `false, "phrase.key"` to block.
 - **filter** events are fired with `Reduce`; return a replacement for the first argument to change it.
 
-Generated from the source. The arguments of each event are listed in the report of the module that fires it and in the code next to the call.
+Generated from the source. The arguments are named after what the code passes at the place the event is fired.
 
-| Event | Kind | Fired by |
-| --- | --- | --- |
-| `AccountBalanceChanged` | notification | economy (server) |
-| `AccountClosed` | notification | economy (server) |
-| `AccountOpened` | notification | economy (server) |
-| `AdminAuditUpdated` | notification | admin (client) |
-| `AdminEntityInfo` | notification | admin (client) |
-| `AdminReportUpdated` | notification | admin (client) |
-| `AdminSearchUpdated` | notification | admin (client) |
-| `Audit` | notification | admin (server), business (server), chat (server), economy (server), inventory (server), jobs (server), legacy (server), permissions (server), police (server), property (server), sandbox (server), trading (server), world (server) |
-| `AuditLogged` | notification | audit (server) |
-| `BusinessClosed` | notification | business (server) |
-| `BusinessCreated` | notification | business (server) |
-| `BusinessLoaded` | notification | business (server) |
-| `BusinessSale` | notification | business (server) |
-| `BusinessShopPlaced` | notification | business (server) |
-| `BusinessShopReceived` | notification | business (client) |
-| `CanPlayerArrest` | query | police (server) |
-| `CanPlayerBeWanted` | query | police (server) |
-| `CanPlayerBuy` | query | market (server) |
-| `CanPlayerBuyDoor` | query | property (server) |
-| `CanPlayerBuyFromBusiness` | query | business (server) |
-| `CanPlayerChangeJob` | query | jobs (server) |
-| `CanPlayerChangeName` | query | playerdata (server) |
-| `CanPlayerChat` | query | chat (server) |
-| `CanPlayerCraft` | query | crafting (server) |
-| `CanPlayerDemote` | query | jobs (server) |
-| `CanPlayerDropItem` | query | inventory (server) |
-| `CanPlayerDropMoney` | query | economy (server) |
-| `CanPlayerHearChat` | query | chat (server) |
-| `CanPlayerHoldItem` | query | inventory (server) |
-| `CanPlayerInteract` | query | interaction (server) |
-| `CanPlayerLockpick` | query | property (server) |
-| `CanPlayerMoveItem` | query | inventory (server) |
-| `CanPlayerOpenContainer` | query | inventory (server) |
-| `CanPlayerPay` | query | economy (server) |
-| `CanPlayerPickUpItem` | query | inventory (server) |
-| `CanPlayerReceiveSalary` | query | jobs (server) |
-| `CanPlayerSpawn` | query | sandbox (server) |
-| `CanPlayerSpeak` | query | voice (server) |
-| `CanPlayerTouch` | query | sandbox (server) |
-| `CanPlayerUseItem` | query | inventory (server) |
-| `CanPlayerUseTool` | query | sandbox (server) |
-| `CanPlayersTrade` | query | trading (server) |
-| `CanPunishPlayer` | query | admin (server) |
-| `CanRunCommand` | query | core (server) |
-| `CanStartVote` | query | voting (server) |
-| `CanTransact` | query | economy (server) |
-| `ChatMessageDisplayed` | notification | chat (client) |
-| `ChatSystemDisplayed` | notification | chat (client) |
-| `CommandRun` | notification | core (server) |
-| `ConfigChanged` | notification | core (shared) |
-| `ConfigLoaded` | notification | core (shared) |
-| `ConfigReloaded` | notification | core (shared) |
-| `CraftingMenuRequested` | notification | crafting (client) |
-| `CraftingProgressChanged` | notification | crafting (client) |
-| `DatabaseError` | notification | core (server) |
-| `DatabaseReady` | notification | core (server) |
-| `DatabaseWritesLost` | notification | core (server) |
-| `DevOutput` | notification | devtools (server) |
-| `EconomyAccountsChanged` | notification | economy (client) |
-| `EconomyBankRequested` | notification | economy (client) |
-| `EconomyOrdersChanged` | notification | economy (client) |
-| `EconomyReady` | notification | economy (server) |
-| `EconomyStatementReceived` | notification | economy (client) |
-| `EntityOwnerChanged` | notification | sandbox (server) |
-| `FilterChatText` | filter | chat (server), police (server), property (server) |
-| `InteractionFocusChanged` | notification | interaction (client) |
-| `InteractionFocusRefreshed` | notification | interaction (client) |
-| `InteractionKindRegistered` | notification | interaction (shared) |
-| `InteractionRegistered` | notification | interaction (shared) |
-| `InteractionRemoved` | notification | interaction (shared) |
-| `InterfaceRescaled` | notification | interface (client) |
-| `InventoryClosed` | notification | inventory (server) |
-| `InventoryMenuRequested` | notification | inventory (client) |
-| `InventoryOpened` | notification | inventory (server) |
-| `InventoryViewChanged` | notification | inventory (client) |
-| `InventoryViewClosed` | notification | inventory (client) |
-| `InventoryViewOpened` | notification | inventory (client) |
-| `ItemAdded` | notification | inventory (server) |
-| `ItemBroke` | notification | inventory (server) |
-| `ItemChanged` | notification | inventory (server) |
-| `ItemDestroyed` | notification | inventory (server) |
-| `ItemMoved` | notification | inventory (server) |
-| `ItemRegistered` | notification | inventory (shared) |
-| `ItemRemoved` | notification | inventory (server) |
-| `ItemsGiven` | notification | inventory (server) |
-| `ItemsTaken` | notification | inventory (server) |
-| `JobRegistered` | notification | jobs (shared) |
-| `JobRemoved` | notification | jobs (shared) |
-| `LawsChanged` | notification | police (client), police (server) |
-| `LegacyVarChanged` | notification | legacy (server) |
-| `Loaded` | notification | core (shared) |
-| `LockdownEnded` | notification | police (server) |
-| `LockdownStarted` | notification | police (server) |
-| `MarketEntryRegistered` | notification | market (shared) |
-| `ModifyJobModel` | filter | jobs (server) |
-| `ModifySalary` | filter | jobs (server) |
-| `ModuleLoaded` | notification | core (shared) |
-| `ModuleReloaded` | notification | core (shared) |
-| `ModuleUnloaded` | notification | core (shared) |
-| `ModuleUnloading` | notification | core (shared) |
-| `ModulesLoaded` | notification | core (shared) |
-| `NetViolation` | notification | core (server) |
-| `NetViolationKick` | notification | core (server) |
-| `NotificationPushed` | notification | notifications (client) |
-| `PaydayFinished` | notification | jobs (server) |
-| `PermissionGroupsChanged` | notification | permissions (client) |
-| `PermissionsChanged` | notification | permissions (client) |
-| `PlayerAccessExpired` | notification | permissions (server) |
-| `PlayerAppliedToBusiness` | notification | business (server) |
-| `PlayerArrested` | notification | police (server) |
-| `PlayerBoughtAmmo` | notification | market (server) |
-| `PlayerBoughtDoor` | notification | property (server) |
-| `PlayerBoughtEntity` | notification | market (server) |
-| `PlayerBoughtItem` | notification | market (server) |
-| `PlayerBoughtShipment` | notification | market (server) |
-| `PlayerBoughtVehicle` | notification | market (server) |
-| `PlayerCancelledCrafting` | notification | crafting (server) |
-| `PlayerChangedJob` | notification | jobs (server) |
-| `PlayerChat` | query | core (server) |
-| `PlayerChatFlooded` | notification | chat (server) |
-| `PlayerChatted` | notification | chat (server) |
-| `PlayerClientReady` | notification | core (server) |
-| `PlayerCollectedPrinter` | notification | market (server) |
-| `PlayerConfiscated` | notification | police (server) |
-| `PlayerCraftedItem` | notification | crafting (server) |
-| `PlayerDataFailed` | notification | playerdata (server) |
-| `PlayerDataLoaded` | notification | playerdata (server) |
-| `PlayerDataLoading` | notification | playerdata (server) |
-| `PlayerDataUnloaded` | notification | playerdata (server) |
-| `PlayerDataUnloading` | notification | playerdata (server) |
-| `PlayerDemoted` | notification | jobs (server) |
-| `PlayerDroppedItem` | notification | inventory (server) |
-| `PlayerDroppedMoney` | notification | economy (server) |
-| `PlayerEarnedMoney` | notification | economy (server) |
-| `PlayerEntitiesCleaned` | notification | sandbox (server) |
-| `PlayerEquippedItem` | notification | inventory (server) |
-| `PlayerFailedLockpick` | notification | property (server) |
-| `PlayerFined` | notification | police (server) |
-| `PlayerFired` | notification | business (server) |
-| `PlayerForeclosed` | notification | property (server) |
-| `PlayerGroupChanged` | notification | permissions (server) |
-| `PlayerHired` | notification | business (server) |
-| `PlayerInteracted` | notification | interaction (server) |
-| `PlayerJobBanned` | notification | jobs (server) |
-| `PlayerJobLoadout` | notification | jobs (server) |
-| `PlayerJobUnbanned` | notification | jobs (server) |
-| `PlayerLicenseChanged` | notification | jobs (server) |
-| `PlayerLockpicked` | notification | property (server) |
-| `PlayerLostJobOnDeath` | notification | jobs (server) |
-| `PlayerNameChanged` | notification | playerdata (server) |
-| `PlayerOpenedShipment` | notification | market (server) |
-| `PlayerPaidFine` | notification | police (server) |
-| `PlayerPaidPlayer` | notification | economy (server) |
-| `PlayerPaidPropertyTax` | notification | property (server) |
-| `PlayerPayday` | notification | jobs (server) |
-| `PlayerPickedUpItem` | notification | inventory (server) |
-| `PlayerPickedUpMoney` | notification | economy (server) |
-| `PlayerPunished` | notification | admin (server) |
-| `PlayerPurchased` | notification | market (server) |
-| `PlayerRadioVoiceChanged` | notification | voice (server) |
-| `PlayerRammedDoor` | notification | police (server) |
-| `PlayerReady` | notification | playerdata (server) |
-| `PlayerReceivedSalary` | notification | economy (server) |
-| `PlayerRefusedFine` | notification | police (server) |
-| `PlayerReleased` | notification | police (server) |
-| `PlayerSearched` | notification | police (server) |
-| `PlayerSharedDoor` | notification | property (server) |
-| `PlayerSoldDoor` | notification | property (server) |
-| `PlayerSpentMoney` | notification | economy (server) |
-| `PlayerStartedCrafting` | notification | crafting (server) |
-| `PlayerStartedLockpick` | notification | property (server) |
-| `PlayerStartedSpectating` | notification | admin (server) |
-| `PlayerStoppedSpectating` | notification | admin (server) |
-| `PlayerUnequippedItem` | notification | inventory (server) |
-| `PlayerUnwanted` | notification | police (server) |
-| `PlayerUsedItem` | notification | inventory (server) |
-| `PlayerVoiceModeChanged` | notification | voice (server) |
-| `PlayerWanted` | notification | police (server) |
-| `PlayerWarrantExpired` | notification | police (server) |
-| `PlayerWarranted` | notification | police (server) |
-| `PoliceSearchResult` | notification | police (client) |
-| `PrinterDestroyed` | notification | market (server) |
-| `PrinterOverheated` | notification | market (server) |
-| `ProfileOpened` | notification | interaction (client) |
-| `PropertyChanged` | notification | property (client) |
-| `PropertySettingsLoaded` | notification | property (server) |
-| `PunishmentRevoked` | notification | admin (server) |
-| `RecipeRegistered` | notification | crafting (shared) |
-| `ServerShutdown` | notification | core (server) |
-| `ServiceProvided` | notification | core (shared) |
-| `ServiceRemoved` | notification | core (shared) |
-| `ShouldCleanupEntity` | query | sandbox (server) |
-| `ShouldDisplayChat` | query | chat (client) |
-| `TaxRateChanged` | notification | economy (server) |
-| `TradeCancelled` | notification | trading (server) |
-| `TradeCompleted` | notification | trading (server) |
-| `TradeEnded` | notification | trading (client) |
-| `TradeRequested` | notification | trading (client) |
-| `TradeStarted` | notification | trading (server) |
-| `TransactionPosted` | notification | economy (server) |
-| `VoteAnswered` | notification | voting (client) |
-| `VoteCast` | notification | voting (server) |
-| `VoteFinished` | notification | voting (client), voting (server) |
-| `VoteStarted` | notification | voting (client), voting (server) |
-| `WorldEntityPersisted` | notification | world (server) |
-| `WorldEntityRestored` | notification | world (server) |
-| `WorldLoaded` | notification | world (server) |
+| Event | Kind | Arguments | Fired by |
+| --- | --- | --- | --- |
+| `AccountBalanceChanged` | notification | `account` | economy (server) |
+| `AccountClosed` | notification | `account` | economy (server) |
+| `AccountOpened` | notification | `account` | economy (server) |
+| `AdminAuditUpdated` | notification |  | admin (client) |
+| `AdminEntityInfo` | notification | `data` | admin (client) |
+| `AdminReportUpdated` | notification | `steamId, field` | admin (client) |
+| `AdminSearchUpdated` | notification |  | admin (client) |
+| `Audit` | notification | `category, action, details` | admin (server), business (server), chat (server), economy (server), inventory (server), jobs (server), legacy (server), permissions (server), police (server), property (server), sandbox (server), trading (server), world (server) |
+| `AuditLogged` | notification | `entry` | audit (server) |
+| `BusinessClosed` | notification | `business, actor` | business (server) |
+| `BusinessCreated` | notification | `business, ply` | business (server) |
+| `BusinessLoaded` | notification | `business` | business (server) |
+| `BusinessSale` | notification | `business, buyer, itemId, receipt` | business (server) |
+| `BusinessShopPlaced` | notification | `business, shop, ply` | business (server) |
+| `BusinessShopReceived` | notification | `data` | business (client) |
+| `CanPlayerArrest` | query | `officer, target` | police (server) |
+| `CanPlayerBeWanted` | query | `target, officer, cause` | police (server) |
+| `CanPlayerBuy` | query | `ply, entry` | market (server) |
+| `CanPlayerBuyDoor` | query | `ply, entity` | property (server) |
+| `CanPlayerBuyFromBusiness` | query | `buyer, business, itemId` | business (server) |
+| `CanPlayerChangeJob` | query | `ply, job` | jobs (server) |
+| `CanPlayerChangeName` | query | `ply, name` | playerdata (server) |
+| `CanPlayerChat` | query | `ply, id, text` | chat (server) |
+| `CanPlayerCraft` | query | `ply, recipe, station` | crafting (server) |
+| `CanPlayerDemote` | query | `actor, target, reason` | jobs (server) |
+| `CanPlayerDropItem` | query | `ply, item, amount` | inventory (server) |
+| `CanPlayerDropMoney` | query | `ply, amount` | economy (server) |
+| `CanPlayerHearChat` | query | `listener, speaker, channelId` | chat (server) |
+| `CanPlayerHoldItem` | query | `holder, definition, inventory` | inventory (server) |
+| `CanPlayerInteract` | query | `ply, definition, target` | interaction (server) |
+| `CanPlayerLockpick` | query | `owner, door` | property (server) |
+| `CanPlayerMoveItem` | query | `ply, item, source, destination, destinationSlot` | inventory (server) |
+| `CanPlayerOpenContainer` | query | `ply, entity, inventory` | inventory (server) |
+| `CanPlayerPay` | query | `sender, receiver, amount` | economy (server) |
+| `CanPlayerPickUpItem` | query | `ply, item, entity` | inventory (server) |
+| `CanPlayerReceiveSalary` | query | `ply, amount, job` | jobs (server) |
+| `CanPlayerSpawn` | query | `ply, kind, identifier` | sandbox (server) |
+| `CanPlayerSpeak` | query | `ply` | voice (server) |
+| `CanPlayerTouch` | query | `ply, entity, action` | sandbox (server) |
+| `CanPlayerUseItem` | query | `ply, item, definition` | inventory (server) |
+| `CanPlayerUseTool` | query | `ply, tool` | sandbox (server) |
+| `CanPlayersTrade` | query | `a, b` | trading (server) |
+| `CanPunishPlayer` | query | `punishment, actor` | admin (server) |
+| `CanRunCommand` | query | `ply, definition` | core (server) |
+| `CanStartVote` | query | `options` | voting (server) |
+| `CanTransact` | query | `entry` | economy (server) |
+| `ChatMessageDisplayed` | notification | `message` | chat (client) |
+| `ChatSystemDisplayed` | notification | `text` | chat (client) |
+| `CommandRun` | notification | `ply, definition, args, raw` | core (server) |
+| `ConfigChanged` | notification | `key, value, previous, options` | core (shared) |
+| `ConfigLoaded` | notification |  | core (shared) |
+| `ConfigReloaded` | notification |  | core (shared) |
+| `CraftingMenuRequested` | notification | `value, station` | crafting (client) |
+| `CraftingProgressChanged` | notification | `active, completed` | crafting (client) |
+| `DatabaseError` | notification | `message, statement` | core (server) |
+| `DatabaseReady` | notification |  | core (server) |
+| `DatabaseWritesLost` | notification | `ops, message` | core (server) |
+| `DevOutput` | notification | `ply, lines` | devtools (server) |
+| `EconomyAccountsChanged` | notification |  | economy (client) |
+| `EconomyBankRequested` | notification |  | economy (client) |
+| `EconomyOrdersChanged` | notification |  | economy (client) |
+| `EconomyReady` | notification |  | economy (server) |
+| `EconomyStatementReceived` | notification | `accountId, lines` | economy (client) |
+| `EntityOwnerChanged` | notification | `entity, steamId` | sandbox (server) |
+| `FilterChatText` | filter | `text, ply, channelId` | chat (server), police (server), property (server) |
+| `InteractionFocusChanged` | notification | `target, available` | interaction (client) |
+| `InteractionFocusRefreshed` | notification | `target, available` | interaction (client) |
+| `InteractionKindRegistered` | notification | `kind` | interaction (shared) |
+| `InteractionRegistered` | notification | `definition` | interaction (shared) |
+| `InteractionRemoved` | notification | `definition` | interaction (shared) |
+| `InterfaceRescaled` | notification | `screenWidth, screenHeight` | interface (client) |
+| `InventoryClosed` | notification | `ply, inventory` | inventory (server) |
+| `InventoryMenuRequested` | notification |  | inventory (client) |
+| `InventoryOpened` | notification | `ply, inventory` | inventory (server) |
+| `InventoryViewChanged` | notification | `view, slot` | inventory (client) |
+| `InventoryViewClosed` | notification | `view` | inventory (client) |
+| `InventoryViewOpened` | notification | `view` | inventory (client) |
+| `ItemAdded` | notification | `inventory, item` | inventory (server) |
+| `ItemBroke` | notification | `item, holder` | inventory (server) |
+| `ItemChanged` | notification | `inventory, item` | inventory (server) |
+| `ItemDestroyed` | notification | `item` | inventory (server) |
+| `ItemMoved` | notification | `ply, moved, source, destination` | inventory (server) |
+| `ItemRegistered` | notification | `definition` | inventory (shared) |
+| `ItemRemoved` | notification | `inventory, item, slot` | inventory (server) |
+| `ItemsGiven` | notification | `inventory, definition, amount, options` | inventory (server) |
+| `ItemsTaken` | notification | `target, itemId, amount, value` | inventory (server) |
+| `JobRegistered` | notification | `job` | jobs (shared) |
+| `JobRemoved` | notification | `job` | jobs (shared) |
+| `LawsChanged` | notification | `laws, actor` | police (client), police (server) |
+| `LegacyVarChanged` | notification | `ply, name, value` | legacy (server) |
+| `Loaded` | notification |  | core (shared) |
+| `LockdownEnded` | notification | `actor` | police (server) |
+| `LockdownStarted` | notification | `actor` | police (server) |
+| `MarketEntryRegistered` | notification | `definition` | market (shared) |
+| `ModifyJobModel` | filter | `model, ply, job` | jobs (server) |
+| `ModifySalary` | filter | `salary, ply, job` | jobs (server) |
+| `ModuleLoaded` | notification | `id, module` | core (shared) |
+| `ModuleReloaded` | notification | `id, module` | core (shared) |
+| `ModuleUnloaded` | notification | `id, module` | core (shared) |
+| `ModuleUnloading` | notification | `id, module` | core (shared) |
+| `ModulesLoaded` | notification |  | core (shared) |
+| `NetViolation` | notification | `ply, name, reason, score` | core (server) |
+| `NetViolationKick` | notification | `ply, name, reason` | core (server) |
+| `NotificationPushed` | notification | `toast` | notifications (client) |
+| `PaydayFinished` | notification |  | jobs (server) |
+| `PermissionGroupsChanged` | notification |  | permissions (client) |
+| `PermissionsChanged` | notification |  | permissions (client) |
+| `PlayerAccessExpired` | notification | `ply` | permissions (server) |
+| `PlayerAppliedToBusiness` | notification | `ply, business` | business (server) |
+| `PlayerArrested` | notification | `target, officer, length, cause` | police (server) |
+| `PlayerBoughtAmmo` | notification | `ply, entry` | market (server) |
+| `PlayerBoughtDoor` | notification | `ply, entity, total` | property (server) |
+| `PlayerBoughtEntity` | notification | `ply, entry, entity` | market (server) |
+| `PlayerBoughtItem` | notification | `ply, entry, item` | market (server) |
+| `PlayerBoughtShipment` | notification | `ply, entry, shipment` | market (server) |
+| `PlayerBoughtVehicle` | notification | `ply, entry, vehicle` | market (server) |
+| `PlayerCancelledCrafting` | notification | `ply, recipe, problem` | crafting (server) |
+| `PlayerChangedJob` | notification | `ply, previous, job` | jobs (server) |
+| `PlayerChat` | query | `ply, text, teamOnly` | core (server) |
+| `PlayerChatFlooded` | notification | `ply, duration` | chat (server) |
+| `PlayerChatted` | notification | `speaker, id, text, recipients, context` | chat (server) |
+| `PlayerClientReady` | notification | `ply` | core (server) |
+| `PlayerCollectedPrinter` | notification | `activator, entity, major` | market (server) |
+| `PlayerConfiscated` | notification | `officer, target, removed` | police (server) |
+| `PlayerCraftedItem` | notification | `ply, recipe, produced` | crafting (server) |
+| `PlayerDataFailed` | notification | `ply, steamId, reason` | playerdata (server) |
+| `PlayerDataLoaded` | notification | `ply, steamId` | playerdata (server) |
+| `PlayerDataLoading` | notification | `ply, steamId` | playerdata (server) |
+| `PlayerDataUnloaded` | notification | `steamId` | playerdata (server) |
+| `PlayerDataUnloading` | notification | `ply, steamId` | playerdata (server) |
+| `PlayerDemoted` | notification | `target, actor, reason, job` | jobs (server) |
+| `PlayerDroppedItem` | notification | `ply, dropped, entity` | inventory (server) |
+| `PlayerDroppedMoney` | notification | `ply, amount, money` | economy (server) |
+| `PlayerEarnedMoney` | notification | `receiver, amount, entry` | economy (server) |
+| `PlayerEntitiesCleaned` | notification | `steamId, affected, mode` | sandbox (server) |
+| `PlayerEquippedItem` | notification | `holder, item, definition` | inventory (server) |
+| `PlayerFailedLockpick` | notification | `owner, door` | property (server) |
+| `PlayerFined` | notification | `officer, target, amount, cause` | police (server) |
+| `PlayerFired` | notification | `steamId, business, actor` | business (server) |
+| `PlayerForeclosed` | notification | `ply, value` | property (server) |
+| `PlayerGroupChanged` | notification | `ply, primary, previous` | permissions (server) |
+| `PlayerHired` | notification | `target, business, actor` | business (server) |
+| `PlayerInteracted` | notification | `ply, definition, target, value` | interaction (server) |
+| `PlayerJobBanned` | notification | `steamId, job, expires, actor` | jobs (server) |
+| `PlayerJobLoadout` | notification | `ply, job` | jobs (server) |
+| `PlayerJobUnbanned` | notification | `steamId, job, actor` | jobs (server) |
+| `PlayerLicenseChanged` | notification | `ply, granted, actor` | jobs (server) |
+| `PlayerLockpicked` | notification | `owner, door` | property (server) |
+| `PlayerLostJobOnDeath` | notification | `victim, job` | jobs (server) |
+| `PlayerNameChanged` | notification | `ply, previous, nick` | playerdata (server) |
+| `PlayerOpenedShipment` | notification | `activator, entity, entry` | market (server) |
+| `PlayerPaidFine` | notification | `target, officer, major` | police (server) |
+| `PlayerPaidPlayer` | notification | `sender, receiver, amount, entry` | economy (server) |
+| `PlayerPaidPropertyTax` | notification | `ply, major` | property (server) |
+| `PlayerPayday` | notification | `ply, 0, job, 0` | jobs (server) |
+| `PlayerPickedUpItem` | notification | `ply, definition, amount, entity` | inventory (server) |
+| `PlayerPickedUpMoney` | notification | `activator, major, entity` | economy (server) |
+| `PlayerPunished` | notification | `punishment, ply` | admin (server) |
+| `PlayerPurchased` | notification | `ply, entry, receipt, result` | market (server) |
+| `PlayerRadioVoiceChanged` | notification | `ply, enabled` | voice (server) |
+| `PlayerRammedDoor` | notification | `owner, door` | police (server) |
+| `PlayerReady` | notification | `ply` | playerdata (server) |
+| `PlayerReceivedSalary` | notification | `ply, major, major` | economy (server) |
+| `PlayerRefusedFine` | notification | `target, officer, major` | police (server) |
+| `PlayerReleased` | notification | `target, officer` | police (server) |
+| `PlayerSearched` | notification | `officer, target, result` | police (server) |
+| `PlayerSharedDoor` | notification | `owner, entity, target` | property (server) |
+| `PlayerSoldDoor` | notification | `ply, entity, major` | property (server) |
+| `PlayerSpentMoney` | notification | `sender, amount, entry` | economy (server) |
+| `PlayerStartedCrafting` | notification | `ply, recipe, station` | crafting (server) |
+| `PlayerStartedLockpick` | notification | `owner, door` | property (server) |
+| `PlayerStartedSpectating` | notification | `ply, target` | admin (server) |
+| `PlayerStoppedSpectating` | notification | `ply` | admin (server) |
+| `PlayerUnequippedItem` | notification | `holder, item, definition` | inventory (server) |
+| `PlayerUnwanted` | notification | `target, officer` | police (server) |
+| `PlayerUsedItem` | notification | `ply, item, definition` | inventory (server) |
+| `PlayerVoiceModeChanged` | notification | `ply, value` | voice (server) |
+| `PlayerWanted` | notification | `target, officer, cause` | police (server) |
+| `PlayerWarrantExpired` | notification | `target` | police (server) |
+| `PlayerWarranted` | notification | `target, officer, reason` | police (server) |
+| `PoliceSearchResult` | notification | `entity, licensed, weapons, items` | police (client) |
+| `PrinterDestroyed` | notification | `entity, attacker` | market (server) |
+| `PrinterOverheated` | notification | `entity` | market (server) |
+| `ProfileOpened` | notification | `target, frame` | interaction (client) |
+| `PropertyChanged` | notification | `index` | property (client) |
+| `PropertySettingsLoaded` | notification |  | property (server) |
+| `PunishmentRevoked` | notification | `punishment, actor` | admin (server) |
+| `RecipeRegistered` | notification | `definition` | crafting (shared) |
+| `ServerShutdown` | notification |  | core (server) |
+| `ServiceProvided` | notification | `name, service` | core (shared) |
+| `ServiceRemoved` | notification | `name` | core (shared) |
+| `ShouldCleanupEntity` | query | `entity, steamId` | sandbox (server) |
+| `ShouldDisplayChat` | query | `message` | chat (client) |
+| `TaxRateChanged` | notification | `id, percent, actor` | economy (server) |
+| `TradeCancelled` | notification | `a, b, session` | trading (server) |
+| `TradeCompleted` | notification | `a, b, summary` | trading (server) |
+| `TradeEnded` | notification | `completed` | trading (client) |
+| `TradeRequested` | notification | `entity` | trading (client) |
+| `TradeStarted` | notification | `a, b, session` | trading (server) |
+| `TransactionPosted` | notification | `entry` | economy (server) |
+| `VoteAnswered` | notification | `vote` | voting (client) |
+| `VoteCast` | notification | `vote, ply, answer` | voting (server) |
+| `VoteFinished` | notification | `vote, result, yes, no` | voting (client), voting (server) |
+| `VoteStarted` | notification | `vote` | voting (client), voting (server) |
+| `WorldEntityPersisted` | notification | `entity` | world (server) |
+| `WorldEntityRestored` | notification | `entity` | world (server) |
+| `WorldLoaded` | notification |  | world (server) |

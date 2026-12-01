@@ -258,6 +258,8 @@ function Commands:RouteChat(ply, text)
 end
 
 hook.Add("PlayerSay", "darkrp/core/route-chat", Profiler:Wrap("hook", "PlayerSay > darkrp/core/route-chat", function(ply, text, teamOnly)
+	text = Util.CleanUtf8(text)
+
 	if Commands:RouteChat(ply, text) then return "" end
 
 	local replacement = Events:Query("PlayerChat", ply, text, teamOnly)
@@ -275,7 +277,7 @@ concommand.Add(CONSOLE_COMMAND, function(ply, _, arguments, argumentString)
 
 	local rest = string.Trim(string.sub(argumentString, #name + 1))
 
-	Commands:Run(ply, name, rest)
+	Commands:Run(ply, name, Util.CleanUtf8(rest))
 end)
 
 Commands:Register("help", {

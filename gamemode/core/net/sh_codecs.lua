@@ -7,7 +7,8 @@ Net.internIds = Net.internIds or {}
 Net.internNames = Net.internNames or {}
 
 local INVALID = Net.INVALID
-local IsFinite = DarkRP.Util.IsFinite
+local Util = DarkRP.Util
+local IsFinite = Util.IsFinite
 local MAX_BITS = 32
 local HASH_BITS = 32
 local ENTITY_INDEX_BITS = 13
@@ -94,7 +95,7 @@ function Net.String(maxLength)
 			local value = net.ReadString()
 			if #value > maxLength then return INVALID end
 
-			return value
+			return SERVER and Util.CleanUtf8(value) or value
 		end,
 	}
 	stringCodecs[maxLength] = codec

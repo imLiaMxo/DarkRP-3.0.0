@@ -6,6 +6,14 @@ local DURATION_UNITS = {s = 1, m = 60, h = 3600, d = 86400, w = 604800, y = 3153
 local DURATION_ORDER = {"y", "w", "d", "h", "m", "s"}
 local DURATION_PATTERN = "(%d+%.?%d*)(%a?)"
 local DEFAULT_DURATION_UNIT = "m"
+local MAX_DURATION = 3153600000
+local NON_SPACE_PATTERN = "%S"
+local HIGH_BYTE_PATTERN = "[\128-\255]"
+local UTF8_SEQUENCE_PATTERN = "[%z\1-\127\194-\244][\128-\191]*"
+local ASCII_LIMIT = 128
+local TWO_BYTE_LIMIT = 224
+local THREE_BYTE_LIMIT = 240
+local SECOND_BYTE_BOUNDS = {[224] = {160, 191}, [237] = {128, 159}, [240] = {144, 191}, [244] = {128, 143}}
 local MAX_DURATION_PARTS = 2
 local STEAMID64_PATTERN = "^%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d$"
 local STEAMID_PATTERN = "^STEAM_%d:%d:%d+$"
@@ -35,13 +43,20 @@ function Util.SteamId64(identity)
 	if IsValid(identity) and identity:IsPlayer() then return identity:SteamID64() end
 end
 
+local function validDuration(seconds)
+	if not Util.IsFinite(seconds) or seconds < 0 or seconds > MAX_DURATION then return false end
+
+	return seconds == 0 or seconds >= 1
+end
+
 function Util.ParseDuration(text)
-	if isnumber(text) then return text end
+	if isnumber(text) then return validDuration(text) and text or nil end
 	if not isstring(text) then return end
 
+	local lowered = string.lower(text)
 	local total, matched = 0, false
 
-	for amount, unit in string.gmatch(string.lower(text), DURATION_PATTERN) do
+	for amount, unit in string.gmatch(lowered, DURATION_PATTERN) do
 		local scale = DURATION_UNITS[unit == "" and DEFAULT_DURATION_UNIT or unit]
 		if not scale then return end
 
@@ -49,9 +64,47 @@ function Util.ParseDuration(text)
 		matched = true
 	end
 
-	if not matched then return end
+	local leftover = string.gsub(lowered, DURATION_PATTERN, "")
+
+	if not matched or string.find(leftover, NON_SPACE_PATTERN) or not validDuration(total) then return end
 
 	return math.floor(total)
+end
+
+local function sequenceLength(lead)
+	if lead < ASCII_LIMIT then return 1 end
+	if lead < TWO_BYTE_LIMIT then return 2 end
+	if lead < THREE_BYTE_LIMIT then return 3 end
+
+	return 4
+end
+
+local function wholeSequence(sequence)
+	local lead = string.byte(sequence, 1)
+	local length = sequenceLength(lead)
+	local bounds = SECOND_BYTE_BOUNDS[lead]
+
+	if #sequence < length then return nil end
+
+	if bounds then
+		local second = string.byte(sequence, 2)
+
+		if second < bounds[1] or second > bounds[2] then return nil end
+	end
+
+	return #sequence == length and sequence or string.sub(sequence, 1, length)
+end
+
+function Util.CleanUtf8(text)
+	if not string.find(text, HIGH_BYTE_PATTERN) then return text end
+
+	local kept = {}
+
+	for sequence in string.gmatch(text, UTF8_SEQUENCE_PATTERN) do
+		kept[#kept + 1] = wholeSequence(sequence)
+	end
+
+	return table.concat(kept)
 end
 
 function Util.FormatDuration(seconds)
@@ -74,20 +127,24 @@ function Util.FormatDuration(seconds)
 end
 
 local function findByName(needle)
-	local partial
+	local exact, partial
+	local exactCount, partialCount = 0, 0
 
 	for _, ply in player.Iterator() do
 		local nick = string.lower(ply:Nick())
 		local steamName = ply.SteamName and string.lower(ply:SteamName()) or nick
 
-		if nick == needle or steamName == needle then return ply end
-
-		local contains = string.find(nick, needle, 1, true) or string.find(steamName, needle, 1, true)
-
-		if contains and partial then return nil, "ambiguous" end
-		if contains then partial = ply end
+		if nick == needle or steamName == needle then
+			exact = ply
+			exactCount = exactCount + 1
+		elseif string.find(nick, needle, 1, true) or string.find(steamName, needle, 1, true) then
+			partial = ply
+			partialCount = partialCount + 1
+		end
 	end
 
+	if exactCount == 1 then return exact end
+	if exactCount > 1 or partialCount > 1 then return nil, "ambiguous" end
 	if partial then return partial end
 
 	return nil, "none"

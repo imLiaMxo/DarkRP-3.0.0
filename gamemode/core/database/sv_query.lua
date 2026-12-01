@@ -80,6 +80,16 @@ function Database:Where(where, params)
 	return " WHERE " .. table.concat(clauses, " AND ")
 end
 
+function Database:Scoped(where, params)
+	local clause = self:Where(where, params)
+
+	if clause == "" then
+		error("refusing to change every row: the condition is empty, usually because a value in it was nil", 3)
+	end
+
+	return clause
+end
+
 function Database:Decode(tableName, rows)
 	local definition = self.tables[tableName]
 	if not definition then return rows end
@@ -217,7 +227,7 @@ function Database:UpdateSql(tableName, values, where)
 		params[#params + 1] = encode(definition.byName[name], value)
 	end
 
-	local query = "UPDATE " .. tableName .. " SET " .. table.concat(assignments, ", ") .. self:Where(where, params)
+	local query = "UPDATE " .. tableName .. " SET " .. table.concat(assignments, ", ") .. self:Scoped(where, params)
 
 	return self:Format(query, params)
 end
@@ -230,7 +240,7 @@ end
 
 function Database:DeleteSql(tableName, where)
 	local params = {}
-	local query = "DELETE FROM " .. tableName .. self:Where(where, params)
+	local query = "DELETE FROM " .. tableName .. self:Scoped(where, params)
 
 	return self:Format(query, params)
 end

@@ -2,11 +2,16 @@ local Database = DarkRP.Database
 
 local Log = DarkRP.Log
 local Events = DarkRP.Events
+local Util = DarkRP.Util
 local FLUSH_TIMER = "darkrp/core/database-flush"
 local UPSERT_CHUNK = 100
 local MAX_RETRIES = 3
 local DEFAULT_INTERVAL = 5
 local DEFAULT_THRESHOLD = 250
+local OUTAGE_STREAK = 5
+local MAX_BACKLOG = 20000
+local MAX_DRAIN_PASSES = 50
+local VALUE_FIELDS = {"row", "values", "where", "params"}
 
 Database.queue = Database.queue or {ops = {}, index = {}, live = 0}
 Database.flushing = Database.flushing or false
@@ -46,8 +51,26 @@ local function coversPrimary(definition, where)
 	return count == #definition.primary
 end
 
+local function assertStorable(values)
+	for column, value in pairs(values) do
+		if isnumber(value) and not Util.IsFinite(value) then
+			error(string.format("a non-finite number was queued for '%s'", tostring(column)), 0)
+		end
+	end
+end
+
+local function validate(op)
+	for _, field in ipairs(VALUE_FIELDS) do
+		if istable(op[field]) then
+			assertStorable(op[field])
+		end
+	end
+end
+
 function Database:Enqueue(op, key)
 	local queue = self.queue
+
+	validate(op)
 
 	if key then
 		local previous = queue.index[key]
@@ -104,6 +127,24 @@ local function compileOp(self, op)
 	if op.kind == "update" then return self:UpdateSql(op.table, op.values, op.where) end
 
 	return self:Format(op.query, op.params)
+end
+
+local function compileSingle(self, op)
+	if op.kind == "upsert" then return self:UpsertSql(op.table, {op.row}) end
+
+	return compileOp(self, op)
+end
+
+local function liveOps(ops)
+	local live = {}
+
+	for i = 1, #ops do
+		if not ops[i].dead then
+			live[#live + 1] = ops[i]
+		end
+	end
+
+	return live
 end
 
 function Database:Compile(ops)
@@ -206,8 +247,15 @@ function Database:Flush(done)
 	self.queue = {ops = {}, index = {}, live = 0}
 	self.flushing = true
 
-	local statements = self:Compile(ops)
+	local built, statements = pcall(self.Compile, self, ops)
 	local stats = self.stats
+
+	if not built then
+		Log:Error("database", "a write batch could not be built and is being saved one write at a time: %s", tostring(statements))
+		self:Salvage(ops)
+
+		return
+	end
 
 	if #statements == 0 then
 		self:AfterFlush()
@@ -218,7 +266,6 @@ function Database:Flush(done)
 	self:Transaction(statements, function()
 		stats.flushes = stats.flushes + 1
 		stats.written = stats.written + #statements
-		self.flushFailures = 0
 		self:AfterFlush()
 	end, function(message)
 		self:FlushFailed(ops, message)
@@ -240,20 +287,107 @@ function Database:AfterFlush()
 	finishFlush(self)
 end
 
-function Database:FlushFailed(ops, message)
-	self.flushFailures = (self.flushFailures or 0) + 1
+function Database:DropWrite(op, message)
+	Log:Error("database", "dropping a queued %s on %s: %s", op.kind, tostring(op.table or "a raw query"), tostring(message))
+	Events:Emit("DatabaseWritesLost", {op}, message)
+end
 
-	if self.flushFailures > MAX_RETRIES then
-		Log:Error("database", "dropping %d queued write(s) after repeated failures: %s", #ops, tostring(message))
-		Events:Emit("DatabaseWritesLost", ops, message)
-		self.flushFailures = 0
-	else
-		Log:Warn("database", "write batch failed and will be retried: %s", tostring(message))
-		self:Requeue(ops)
+function Database:KeepForRetry(retry, streak)
+	for i = 1, #streak do
+		streak[i].attempts = streak[i].attempts - 1
 	end
 
-	self.flushAgain = false
-	finishFlush(self)
+	local overflow = math.min(#retry + self.queue.live - MAX_BACKLOG, #retry)
+
+	if overflow <= 0 then
+		self:Requeue(retry)
+
+		return
+	end
+
+	local lost, kept = {}, {}
+
+	for i = 1, #retry do
+		local bucket = i <= overflow and lost or kept
+
+		bucket[#bucket + 1] = retry[i]
+	end
+
+	Log:Error("database", "the write backlog is full; dropping the %d oldest queued write(s)", overflow)
+	Events:Emit("DatabaseWritesLost", lost, "backlog full")
+	self:Requeue(kept)
+end
+
+function Database:Salvage(ops)
+	local pending, retry, streak = liveOps(ops), {}, {}
+	local index = 0
+	local advance
+
+	local function failed(op, message)
+		op.attempts = (op.attempts or 0) + 1
+		streak[#streak + 1] = op
+
+		if op.attempts > MAX_RETRIES then
+			self:DropWrite(op, message)
+		else
+			retry[#retry + 1] = op
+		end
+	end
+
+	local function attempt(op)
+		local built, statement = pcall(compileSingle, self, op)
+
+		if not built then
+			self:DropWrite(op, statement)
+
+			return true
+		end
+
+		local settled, inline = false, true
+
+		local function resume()
+			settled = true
+
+			if not inline then
+				advance()
+			end
+		end
+
+		self:Execute(statement, function()
+			streak = {}
+			resume()
+		end, function(message)
+			failed(op, message)
+			resume()
+		end)
+
+		inline = false
+
+		return settled
+	end
+
+	advance = function()
+		while index < #pending and #streak < OUTAGE_STREAK do
+			index = index + 1
+
+			if not attempt(pending[index]) then return end
+		end
+
+		for i = index + 1, #pending do
+			retry[#retry + 1] = pending[i]
+		end
+
+		self:KeepForRetry(retry, #streak >= OUTAGE_STREAK and streak or {})
+		self.flushAgain = false
+		finishFlush(self)
+	end
+
+	advance()
+end
+
+function Database:FlushFailed(ops, message)
+	Log:Warn("database", "a write batch failed and is being saved one write at a time: %s", tostring(message))
+	self:Salvage(ops)
 end
 
 function Database:SetFlushInterval(seconds)
@@ -264,6 +398,10 @@ end
 Database:SetFlushInterval(Database.flushInterval)
 
 Events:On("ServerShutdown", "core/flush-database", function()
-	Database:Flush()
-	Database:Wait()
+	for _ = 1, MAX_DRAIN_PASSES do
+		if Database:PendingWrites() == 0 and not Database.flushing then break end
+
+		Database:Flush()
+		Database:Wait()
+	end
 end, {priority = -100})

@@ -114,6 +114,14 @@ function PlayerData:Set(ply, key, value)
 	return true
 end
 
+function PlayerData:GetStored(steamId, key, callback)
+	Database:First(DATA_TABLE, {where = {steamid = steamId, data_key = key}}, function(row)
+		local decoded = row and util.JSONToTable(row.value)
+
+		callback(decoded and decoded.value)
+	end, function() callback(nil) end)
+end
+
 function PlayerData:GetProfile(ply)
 	local session = self.sessions[ply]
 

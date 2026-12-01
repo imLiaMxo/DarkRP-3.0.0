@@ -11,6 +11,7 @@ local Util = DarkRP.Util
 local MAX_DEPTH = Permissions.MAX_DEPTH
 local PERMANENT = 0
 local RESYNC_DELAY = 0.1
+local NATIVE_GROUP_KEY = "native_group"
 
 Permissions.records = Permissions.records or {}
 
@@ -173,13 +174,24 @@ function Permissions:Refresh(ply)
 	end
 end
 
-local function nativeWeight(steamId)
-	if not Config:Get("permissions.trustNativeGroups") then return 0 end
-
-	local entry = util.GetUserGroups()[util.SteamIDFrom64(steamId)]
-	local group = entry and Permissions.groups[entry.group]
+local function weightOfGroup(groupId)
+	local group = groupId and Permissions.groups[groupId]
 
 	return group and group.weight or 0
+end
+
+local function nativeWeight(steamId, callback)
+	if not Config:Get("permissions.trustNativeGroups") then
+		callback(0)
+
+		return
+	end
+
+	local listed = util.GetUserGroups()[util.SteamIDFrom64(steamId)]
+
+	PlayerData:GetStored(steamId, NATIVE_GROUP_KEY, function(remembered)
+		callback(math.max(weightOfGroup(listed and listed.group), weightOfGroup(remembered)))
+	end)
 end
 
 function Permissions:StoredWeight(record)
@@ -214,7 +226,15 @@ function Permissions:WeightOf(identity, callback)
 
 	Database:Flush(function()
 		self:LoadRecord(steamId, function(record)
-			callback(not record.failed and math.max(self:StoredWeight(record), nativeWeight(steamId)) or nil)
+			if record.failed then
+				callback(nil)
+
+				return
+			end
+
+			nativeWeight(steamId, function(native)
+				callback(math.max(self:StoredWeight(record), native))
+			end)
 		end)
 	end)
 end
@@ -240,6 +260,15 @@ function Permissions:Outranks(actor, identity, callback)
 		callback(own > weight or (own == weight and Config:Get("permissions.equalRankTargeting") == true))
 	end)
 end
+
+MODULE:On("PlayerDataLoaded", "remember-native-group", function(ply)
+	local native = ply:IsListenServerHost() and "superadmin" or ply:GetUserGroup()
+	local known = Permissions.groups[native] and native or nil
+
+	if PlayerData:Get(ply, NATIVE_GROUP_KEY) ~= known then
+		PlayerData:Set(ply, NATIVE_GROUP_KEY, known)
+	end
+end)
 
 function Permissions:InvalidateAll()
 	MODULE:Timer("resync", RESYNC_DELAY, 1, function()

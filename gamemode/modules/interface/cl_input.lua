@@ -10,6 +10,13 @@ function UI:OnBind(bind, id, callback)
 	self.bindActions[bind][id] = callback
 end
 
+function UI:RemoveBind(bind, id)
+	local actions = self.bindActions[bind]
+	if not actions then return end
+
+	actions[id] = nil
+end
+
 function UI:OnKey(id, resolve, callback)
 	self.keyActions[id] = {resolve = resolve, callback = callback}
 end

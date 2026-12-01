@@ -12,6 +12,7 @@ Profiler.active = Profiler.active or false
 Profiler.records = Profiler.records or {}
 Profiler.spikeThreshold = Profiler.spikeThreshold or DEFAULT_SPIKE
 Profiler.startedAt = Profiler.startedAt or 0
+Profiler.stoppedAt = Profiler.stoppedAt or 0
 
 function Profiler:Record(category, name, elapsed)
 	local key = category .. "|" .. name
@@ -54,14 +55,28 @@ function Profiler:Measure(category, name, callback, ...)
 	return finish(category, name, SysTime(), callback(...))
 end
 
-function Profiler:Start()
+function Profiler:Reset()
 	self.records = {}
 	self.startedAt = SysTime()
+	self.stoppedAt = 0
+end
+
+function Profiler:Start()
+	self:Reset()
 	self.active = true
 end
 
 function Profiler:Stop()
+	if not self.active then return end
+
 	self.active = false
+	self.stoppedAt = SysTime()
+end
+
+function Profiler:Elapsed()
+	local finishedAt = self.active and SysTime() or self.stoppedAt
+
+	return math.max(finishedAt - self.startedAt, 0)
 end
 
 function Profiler:IsActive()

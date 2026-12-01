@@ -33,6 +33,8 @@ function Net:Define(name, definition)
 	definition.to = definition.to or "client"
 	definition.buffer = {}
 	definition.handler = previous and previous.handler
+	definition.sequence = previous and previous.sequence
+	definition.bucket = previous and previous.bucket
 
 	if definition.cooldown then
 		definition.burst = 1

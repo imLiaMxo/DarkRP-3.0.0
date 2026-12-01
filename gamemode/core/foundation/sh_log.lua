@@ -38,6 +38,10 @@ function Log:SetLevel(level, category)
 	return true
 end
 
+function Log:ClearLevel(category)
+	self.categoryLevels[category] = nil
+end
+
 function Log:IsEnabled(level, category)
 	return level >= (self.categoryLevels[category] or self.level)
 end

@@ -79,6 +79,10 @@ function Commands:Shortcut(prefix, name)
 	self.shortcuts[prefix] = name
 end
 
+function Commands:RemoveShortcut(prefix)
+	self.shortcuts[prefix] = nil
+end
+
 function Commands:Find(name)
 	name = string.lower(name)
 
@@ -253,12 +257,12 @@ function Commands:RouteChat(ply, text)
 	return true
 end
 
-hook.Add("PlayerSay", "darkrp/core/route-chat", function(ply, text, teamOnly)
+hook.Add("PlayerSay", "darkrp/core/route-chat", Profiler:Wrap("hook", "PlayerSay > darkrp/core/route-chat", function(ply, text, teamOnly)
 	if Commands:RouteChat(ply, text) then return "" end
 
 	local replacement = Events:Query("PlayerChat", ply, text, teamOnly)
 	if replacement ~= nil then return replacement end
-end)
+end))
 
 concommand.Add(CONSOLE_COMMAND, function(ply, _, arguments, argumentString)
 	local name = arguments[1]

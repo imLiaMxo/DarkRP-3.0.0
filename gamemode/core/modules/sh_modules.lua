@@ -43,6 +43,7 @@ Modules.booted = Modules.booted or false
 
 Net:Define("core/module-reload", {fields = {Net.String(MODULE_ID_LENGTH)}})
 Net:Define("core/config-reload", {})
+Net:Define("core/module-state", {fields = {Net.String(MODULE_ID_LENGTH), Net.Bool}})
 
 function Modules:Get(id)
 	local module = self.registry[id]
@@ -440,6 +441,7 @@ function Modules:ReloadConfig()
 	GM = GM or GAMEMODE
 	self:LoadConfig()
 	GM = previous
+	Events:Emit("ConfigReloaded")
 
 	if SERVER then
 		Net:Broadcast("core/config-reload")
@@ -455,6 +457,10 @@ function Modules:Boot()
 
 	for _, id in ipairs(self.order) do
 		self:Load(id)
+	end
+
+	if self.PublishInactive then
+		self:PublishInactive()
 	end
 
 	Events:Emit("ModulesLoaded")

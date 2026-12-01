@@ -42,6 +42,24 @@ local function loadClass(kind, folder, class)
 	kind.register(definition, class)
 end
 
+local function publishIfPresent(path)
+	if not file.Exists(path, "LUA") then return end
+
+	AddCSLuaFile(path)
+end
+
+function Modules:PublishScripted(module)
+	for _, kind in ipairs(SCRIPTED_KINDS) do
+		local basePath = module.path .. kind.folder
+		local _, folders = file.Find(basePath .. "*", "LUA")
+
+		for _, class in ipairs(folders or {}) do
+			publishIfPresent(basePath .. class .. "/" .. SHARED_FILE)
+			publishIfPresent(basePath .. class .. "/" .. CLIENT_FILE)
+		end
+	end
+end
+
 function Modules:LoadScripted(module)
 	module.scripted = {}
 

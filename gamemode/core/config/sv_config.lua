@@ -67,3 +67,9 @@ end)
 Events:On("DatabaseReady", "core/load-config", function()
 	Config:LoadPersisted()
 end)
+
+Events:On("ConfigReloaded", "core/reapply-persisted", function()
+	if not DarkRP.Database:IsReady() then return end
+
+	Config:LoadPersisted()
+end)

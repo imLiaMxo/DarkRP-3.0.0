@@ -116,7 +116,7 @@ function Admin:SpectateCandidates(ply)
 	local candidates = {}
 
 	for _, other in player.Iterator() do
-		if other ~= ply and not self.spectators[other] then
+		if other ~= ply and not self.spectators[other] and Permissions:CanTarget(ply, other) then
 			candidates[#candidates + 1] = other
 		end
 	end
@@ -140,6 +140,7 @@ function Admin:CycleSpectateTarget(ply, direction)
 
 	session.target = candidates[(current - 1 + direction) % #candidates + 1]
 	self:ApplySpectate(ply, session)
+	self:Log("spectate", ply, session.target:SteamID64())
 
 	return true
 end

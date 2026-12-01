@@ -27,6 +27,10 @@ function Police:IsOfficer(ply)
 	return hasFlag(ply, "police") or Permissions:Has(ply, "police.officer")
 end
 
+function Police:CanRelease(ply)
+	return self:IsOfficer(ply) or hasFlag(ply, "jailbreak")
+end
+
 function Police:IsMayor(ply)
 	return hasFlag(ply, "mayor")
 end

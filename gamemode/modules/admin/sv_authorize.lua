@@ -136,11 +136,11 @@ local function liftCommand(name, kind, description)
 		permission = LIFT_NODES[kind],
 		args = {{name = "target", type = "steamid"}},
 		run = function(actor, args)
-			Admin:Lift(args.target, kind, actor, function(count)
+			Admin:Lift(args.target, kind, actor, function(count, refused)
 				local targetName = Admin:NameOf(args.target)
 
 				if count == 0 then
-					Commands:Reply(actor, "error", "admin.nothing_to_lift", targetName)
+					Commands:Reply(actor, "error", (refused or 0) > 0 and "admin.outranked" or "admin.nothing_to_lift", targetName)
 
 					return
 				end

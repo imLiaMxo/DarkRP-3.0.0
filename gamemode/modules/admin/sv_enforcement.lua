@@ -121,9 +121,21 @@ function Admin:Release(punishment)
 
 	local held = self.restrictions[steamId]
 
-	if RESTRICTIONS[kind] and held and held[kind] and held[kind].id == punishment.id then
-		self:DropRestriction(steamId, kind, true)
-	end
+	if not RESTRICTIONS[kind] or not held or not held[kind] or held[kind].id ~= punishment.id then return end
+
+	self:SelectActive(steamId, kind, function(punishments)
+		local strongest
+
+		for _, other in ipairs(punishments or {}) do
+			strongest = self:Stronger(strongest, other)
+		end
+
+		if strongest then
+			held[kind] = strongest
+		else
+			self:DropRestriction(steamId, kind, true)
+		end
+	end)
 end
 
 function Admin:ApplyWarningThresholds(steamId)

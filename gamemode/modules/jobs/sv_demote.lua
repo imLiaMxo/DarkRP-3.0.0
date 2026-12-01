@@ -85,7 +85,7 @@ function Jobs:StartDemoteVote(actor, target, reason)
 		id = VOTE_PREFIX .. target:SteamID64(),
 		question = "jobs.demote_question",
 		args = {target:Nick(), job.name, reason},
-		exclude = {target},
+		exclude = {target, actor},
 		initiator = actor,
 		duration = Config:Get("jobs.demoteDuration"),
 		data = {kind = "demote", job = job.id},

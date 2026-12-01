@@ -16,6 +16,8 @@ MODULE:Phrases("en", {
 	["police.wanted_set"] = "%s is now wanted: %s",
 	["police.wanted_cleared"] = "%s is no longer wanted.",
 	["police.already_wanted"] = "They are already wanted.",
+	["police.already_warranted"] = "There is already a search warrant for them.",
+	["police.slow_down"] = "Wait a moment before filing another request.",
 	["police.not_wanted"] = "They are not wanted.",
 	["police.reason_required"] = "Give a reason.",
 	["police.warrant_issued"] = "A search warrant was issued for %s: %s",

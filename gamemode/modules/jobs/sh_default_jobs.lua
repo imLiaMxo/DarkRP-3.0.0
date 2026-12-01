@@ -175,6 +175,6 @@ Jobs:Register("mobboss", {
 	salary = 60,
 	category = "criminals",
 	sortOrder = 20,
-	flags = {criminal = true, hitman = true},
+	flags = {criminal = true, hitman = true, jailbreak = true},
 	radio = {"gang"},
 })

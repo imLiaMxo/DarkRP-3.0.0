@@ -24,7 +24,7 @@ Net:Define("hitman/request", {
 	sequenced = true,
 	alive = true,
 	cooldown = REQUEST_COOLDOWN,
-	fields = {Net.Player, Net.Player},
+	fields = {Net.Player, Net.Player, Net.Money},
 })
 
 function Hitman:IsHitman(ply)

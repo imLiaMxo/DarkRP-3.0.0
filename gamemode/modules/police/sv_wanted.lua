@@ -5,7 +5,9 @@ local Vars = DarkRP.Vars
 local Events = DarkRP.Events
 local Config = DarkRP.Config
 local Commands = DarkRP.Commands
+local Util = DarkRP.Util
 local WARRANT_VOTE_DURATION = 30
+local REQUEST_COOLDOWN = 5
 
 local function wantedTimer(ply)
 	return "wanted-" .. ply:SteamID64()
@@ -78,6 +80,8 @@ function Police:RevokeWarrant(target)
 	return true
 end
 
+Police.requestCooldown = Police.requestCooldown or Util.Cooldown(REQUEST_COOLDOWN)
+
 function Police:FindMayor()
 	for _, ply in player.Iterator() do
 		if self:IsMayor(ply) then return ply end
@@ -89,6 +93,8 @@ function Police:RequestWarrant(officer, target, reason)
 
 	if not self:IsOfficer(officer) then return false, "police.not_officer" end
 	if cause == "" then return false, "police.reason_required" end
+	if self:HasWarrant(target) then return false, "police.already_warranted" end
+	if not self.requestCooldown:Try(officer) then return false, "police.slow_down" end
 
 	local votes = DarkRP.Services:Get("Votes")
 	local mayor = Config:Get("police.warrantNeedsMayor") and self:FindMayor()
@@ -99,7 +105,7 @@ function Police:RequestWarrant(officer, target, reason)
 		return true, "issued"
 	end
 
-	votes:Start({
+	local vote, problem = votes:Start({
 		id = "warrant-" .. target:SteamID64(),
 		question = "police.warrant_question",
 		args = {target:Nick(), cause},
@@ -116,6 +122,8 @@ function Police:RequestWarrant(officer, target, reason)
 			end
 		end,
 	})
+
+	if not vote then return false, problem end
 
 	return true, "requested"
 end

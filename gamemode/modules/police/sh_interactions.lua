@@ -29,7 +29,7 @@ local function register(interactions)
 		target = "player",
 		order = RELEASE_ORDER,
 		cooldown = ACTION_COOLDOWN,
-		filter = function(ply, target) return isOfficer(ply) and Police:IsArrested(target) end,
+		filter = function(ply, target) return Police:CanRelease(ply) and Police:IsArrested(target) end,
 		action = function(ply, target) Police:RequestRelease(ply, target) end,
 	})
 

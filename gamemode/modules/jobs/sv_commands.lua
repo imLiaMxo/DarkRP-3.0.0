@@ -20,10 +20,14 @@ local function describe(steamId)
 	return ply and ply:Nick() or steamId
 end
 
-local function outranked(actor, steamId)
-	local target = PlayerData:GetOnline(steamId)
-
-	return target ~= nil and not Permissions:CanTarget(actor, target)
+local function whenOutranking(actor, steamId, proceed)
+	Permissions:Outranks(actor, steamId, function(allowed)
+		if allowed then
+			proceed()
+		else
+			Commands:Reply(actor, "error", "permissions.outranked")
+		end
+	end)
 end
 
 local function removeJobCommands(jobId)
@@ -104,25 +108,21 @@ MODULE:Command("jobban", {
 		{name = "reason", type = "text", optional = true},
 	},
 	run = function(actor, args)
-		if outranked(actor, args.target) then
-			Commands:Reply(actor, "error", "permissions.outranked")
+		whenOutranking(actor, args.target, function()
+			local ok, problem, detail = Jobs:Ban(args.target, args.job.id, {
+				duration = args.duration,
+				reason = args.reason,
+				actor = actor,
+			})
 
-			return
-		end
+			if not ok then
+				Commands:Reply(actor, "error", problem, detail)
 
-		local ok, problem, detail = Jobs:Ban(args.target, args.job.id, {
-			duration = args.duration,
-			reason = args.reason,
-			actor = actor,
-		})
+				return
+			end
 
-		if not ok then
-			Commands:Reply(actor, "error", problem, detail)
-
-			return
-		end
-
-		Commands:Reply(actor, "success", "jobs.ban_added", describe(args.target), args.job.name, durationSuffix(args.duration))
+			Commands:Reply(actor, "success", "jobs.ban_added", describe(args.target), args.job.name, durationSuffix(args.duration))
+		end)
 	end,
 })
 
@@ -132,15 +132,17 @@ MODULE:Command("jobunban", {
 	audit = true,
 	args = {{name = "target", type = "steamid"}, {name = "job", type = "job"}},
 	run = function(actor, args)
-		local ok, problem, detail = Jobs:Unban(args.target, args.job.id, {actor = actor})
+		whenOutranking(actor, args.target, function()
+			local ok, problem, detail = Jobs:Unban(args.target, args.job.id, {actor = actor})
 
-		if not ok then
-			Commands:Reply(actor, "error", problem, detail)
+			if not ok then
+				Commands:Reply(actor, "error", problem, detail)
 
-			return
-		end
+				return
+			end
 
-		Commands:Reply(actor, "success", "jobs.ban_removed", describe(args.target), args.job.name)
+			Commands:Reply(actor, "success", "jobs.ban_removed", describe(args.target), args.job.name)
+		end)
 	end,
 })
 

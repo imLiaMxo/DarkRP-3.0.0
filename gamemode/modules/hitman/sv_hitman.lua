@@ -13,11 +13,13 @@ local VOTE_PREFIX = "hitman/"
 local TIMER_PREFIX = "contract-"
 local REASON_PREFIX = "hitman.reason."
 local ACCEPT_RATIO = 0.5
+local OFFER_COOLDOWN = 15
 
 Hitman.contracts = Hitman.contracts or {}
 Hitman.pending = Hitman.pending or {}
 Hitman.customerReady = Hitman.customerReady or {}
 Hitman.targetReady = Hitman.targetReady or {}
+Hitman.offerCooldown = Hitman.offerCooldown or Util.Cooldown(OFFER_COOLDOWN)
 
 local function remaining(readyAt)
 	return Util.FormatDuration(math.ceil(readyAt - CurTime()))
@@ -77,7 +79,19 @@ function Hitman:CheckLimits(customer, hitman, target)
 	return true
 end
 
-function Hitman:CanRequest(customer, hitman, target)
+function Hitman:IsCustomer(ply)
+	for _, offer in pairs(self.pending) do
+		if offer.customer == ply then return true end
+	end
+
+	for _, contract in pairs(self.contracts) do
+		if contract.customer == ply then return true end
+	end
+
+	return false
+end
+
+function Hitman:CanRequest(customer, hitman, target, quoted)
 	local ok, problem, first, second = self:CheckParties(customer, hitman, target)
 	if not ok then return false, problem, first, second end
 
@@ -85,7 +99,11 @@ function Hitman:CanRequest(customer, hitman, target)
 	if not ok then return false, problem, first, second end
 
 	local price = self:GetPrice(hitman)
+	local waiting = self.offerCooldown:Remaining(customer)
 
+	if self:IsCustomer(customer) then return false, "hitman.customer_busy" end
+	if waiting > 0 then return false, "hitman.customer_cooldown", remaining(CurTime() + waiting) end
+	if quoted and quoted ~= Currency:ToMinor(price) then return false, "hitman.price_changed", hitman:Nick(), Currency:FormatMajor(price) end
 	if not Economy:CanAfford(customer, price) then return false, "economy.insufficient_funds" end
 
 	local allowed, reason = Events:Query("CanRequestHit", customer, hitman, target, price)
@@ -94,13 +112,14 @@ function Hitman:CanRequest(customer, hitman, target)
 	return true, price
 end
 
-function Hitman:Request(customer, hitman, target)
-	local ok, price, first, second = self:CanRequest(customer, hitman, target)
+function Hitman:Request(customer, hitman, target, quoted)
+	local ok, price, first, second = self:CanRequest(customer, hitman, target, quoted)
 	if not ok then return false, price, first, second end
 
 	local id = hitman:SteamID64()
 	local votes = DarkRP.Services:Get("Votes")
 
+	self.offerCooldown:Try(customer)
 	self.pending[id] = {customer = customer, hitman = hitman, target = target, price = price}
 	Events:Emit("HitRequested", customer, hitman, target, price)
 
@@ -252,8 +271,8 @@ function Hitman:FailWhere(role, ply, reason)
 	end
 end
 
-function Hitman:Ask(customer, hitman, target)
-	local ok, phrase, first, second = self:Request(customer, hitman, target)
+function Hitman:Ask(customer, hitman, target, quoted)
+	local ok, phrase, first, second = self:Request(customer, hitman, target, quoted)
 
 	if not ok then
 		Commands:Reply(customer, "error", phrase, first, second)
@@ -264,8 +283,8 @@ function Hitman:Ask(customer, hitman, target)
 	return ok
 end
 
-MODULE:Receive("hitman/request", function(ply, hitman, target)
-	Hitman:Ask(ply, hitman, target)
+MODULE:Receive("hitman/request", function(ply, hitman, target, quoted)
+	Hitman:Ask(ply, hitman, target, quoted)
 end)
 
 MODULE:Hook("PlayerDeath", "resolve-contracts", function(victim, _, attacker)

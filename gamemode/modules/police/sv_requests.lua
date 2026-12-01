@@ -24,8 +24,8 @@ function Police:RequestArrest(officer, target, duration, reason)
 end
 
 function Police:RequestRelease(officer, target)
-	if not IsValid(target) or not target:IsPlayer() then return fail(officer, "core.invalid_target") end
-	if not self:IsOfficer(officer) then return fail(officer, "police.not_officer") end
+	if not IsValid(target) or not target:IsPlayer() or target == officer then return fail(officer, "core.invalid_target") end
+	if not self:CanRelease(officer) or self:IsArrested(officer) then return fail(officer, "police.not_officer") end
 	if not self:InRange(officer, target) then return fail(officer, "core.too_far") end
 
 	local ok, problem = self:Release(target, officer)
@@ -39,6 +39,7 @@ end
 
 function Police:RequestWanted(officer, target, reason)
 	if not self:IsOfficer(officer) then return fail(officer, "police.not_officer") end
+	if not self.requestCooldown:Try(officer) then return fail(officer, "police.slow_down") end
 
 	local ok, problem, cause = self:SetWanted(target, officer, reason)
 	if not ok then return fail(officer, problem) end

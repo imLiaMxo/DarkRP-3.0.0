@@ -11,12 +11,26 @@ local REASON_KEY = "arrest_reason"
 local MIN_DURATION = 1
 local STRIP_DELAY = 0
 
+local ARRESTED_QUERIES = {
+	"CanPlayerPay",
+	"CanPlayerBuy",
+	"CanPlayerBuyDoor",
+	"CanPlayerUseItem",
+	"CanPlayerDropItem",
+	"CanPlayerMoveItem",
+	"CanPlayerCraft",
+}
+
 local function timerId(ply)
 	return "release-" .. ply:SteamID64()
 end
 
 local function jail(ply)
 	local position = Police:GetJailPosition()
+
+	if ply:InVehicle() then
+		ply:ExitVehicle()
+	end
 
 	if position then
 		ply:SetPos(position)
@@ -138,6 +152,18 @@ MODULE:Hook("PlayerSpawnProp", "block-arrested-props", function(ply)
 	if Police:IsArrested(ply) then return false end
 end)
 
+MODULE:Hook("CanPlayerEnterVehicle", "block-arrested-vehicles", function(ply)
+	if Police:IsArrested(ply) then return false end
+end)
+
 MODULE:On("CanPlayerReceiveSalary", "withhold-arrested-salary", function(ply)
 	if Police:IsArrested(ply) then return false end
 end)
+
+local function refuseWhileArrested(ply)
+	if Police:IsArrested(ply) then return false, "police.under_arrest" end
+end
+
+for _, query in ipairs(ARRESTED_QUERIES) do
+	MODULE:On(query, "block-arrested", refuseWhileArrested)
+end

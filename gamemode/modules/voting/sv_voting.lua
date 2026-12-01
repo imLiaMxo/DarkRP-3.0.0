@@ -138,6 +138,7 @@ function Votes:Start(options)
 		passRatio = options.passRatio or Config:Get("voting.passRatio"),
 		minimumTurnout = options.minimumTurnout or Config:Get("voting.minimumTurnout"),
 		initiator = options.initiator,
+		cancelWithInitiator = options.cancelWithInitiator,
 		onResult = options.onResult,
 		data = options.data,
 	}

@@ -17,6 +17,8 @@ MODULE:Phrases("en", {
 	["hitman.customer_cooldown"] = "You can order another hit in %s.",
 	["hitman.target_cooldown"] = "%s cannot be targeted again for %s.",
 	["hitman.blocked"] = "That contract is not allowed.",
+	["hitman.customer_busy"] = "You already have a contract out.",
+	["hitman.price_changed"] = "%s now charges %s. Check the fee and order again.",
 	["hitman.offer_question"] = "%s offers %s to kill %s. Accept?",
 	["hitman.offer_sent"] = "Your offer has been put to %s.",
 	["hitman.offer_declined"] = "%s turned the contract down.",

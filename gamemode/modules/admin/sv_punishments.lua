@@ -6,6 +6,7 @@ local Events = DarkRP.Events
 local Config = DarkRP.Config
 local Lang = DarkRP.Lang
 local Util = DarkRP.Util
+local Permissions = DarkRP.Permissions
 local PlayerData = DarkRP.PlayerData
 local TABLE_NAME = "darkrp_punishments"
 local PERMANENT = 0
@@ -206,6 +207,36 @@ function Admin:ApplyRevocation(punishment, actor)
 	Events:Emit("PunishmentRevoked", punishment, actor)
 end
 
+function Admin:CanLift(actor, punishment, callback)
+	if not IsValid(actor) then
+		callback(true)
+
+		return
+	end
+
+	local own = actor:SteamID64()
+	local onSelf = own == punishment.steamId
+	local issuer = Util.SteamId64(punishment.actor)
+
+	if not issuer or issuer == own then
+		callback(not onSelf)
+
+		return
+	end
+
+	Permissions:WeightOf(issuer, function(weight)
+		if not IsValid(actor) or weight == nil then
+			callback(false)
+
+			return
+		end
+
+		local rank = Permissions:GetWeight(actor)
+
+		callback(rank > weight or (rank == weight and not onSelf))
+	end)
+end
+
 function Admin:Revoke(id, actor, callback)
 	callback = callback or function() end
 
@@ -222,8 +253,16 @@ function Admin:Revoke(id, actor, callback)
 			return
 		end
 
-		self:ApplyRevocation(punishment, actor)
-		callback(true, nil, punishment)
+		self:CanLift(actor, punishment, function(allowed)
+			if not allowed then
+				callback(false, "admin.outranked")
+
+				return
+			end
+
+			self:ApplyRevocation(punishment, actor)
+			callback(true, nil, punishment)
+		end)
 	end)
 end
 
@@ -259,12 +298,37 @@ function Admin:Lift(target, kind, actor, callback)
 	end
 
 	self:SelectActive(steamId, kind, function(punishments)
-		for _, punishment in ipairs(punishments or EMPTY) do
-			self:ApplyRevocation(punishment, actor)
+		self:LiftEach(punishments or EMPTY, actor, callback)
+	end)
+end
+
+function Admin:LiftEach(punishments, actor, callback)
+	local lifted, refused, index = 0, 0, 0
+
+	local function nextOne()
+		index = index + 1
+
+		local punishment = punishments[index]
+
+		if not punishment then
+			callback(lifted, refused)
+
+			return
 		end
 
-		callback(punishments and #punishments or 0)
-	end)
+		self:CanLift(actor, punishment, function(allowed)
+			if allowed then
+				self:ApplyRevocation(punishment, actor)
+				lifted = lifted + 1
+			else
+				refused = refused + 1
+			end
+
+			nextOne()
+		end)
+	end
+
+	nextOne()
 end
 
 function Admin:History(target, callback, limit)

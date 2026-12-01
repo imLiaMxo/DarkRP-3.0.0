@@ -26,18 +26,18 @@ end
 
 function Hitman:Confirm(hitman, target)
 	local interface = DarkRP.Services:Get("UI")
-	local price = Currency:FormatMajor(self:GetPrice(hitman))
+	local quoted = self:GetPrice(hitman)
 
 	interface:Confirm({
 		title = L("hitman.confirm_title"),
 		frameIcon = "crosshair",
-		text = L("hitman.confirm_text", price, hitman:Nick(), target:Nick()),
+		text = L("hitman.confirm_text", Currency:FormatMajor(quoted), hitman:Nick(), target:Nick()),
 		confirmLabel = L("hitman.confirm_button"),
 		danger = true,
 		onConfirm = function()
 			if not IsValid(hitman) or not IsValid(target) then return end
 
-			Net:SendToServer("hitman/request", hitman, target)
+			Net:SendToServer("hitman/request", hitman, target, Currency:ToMinor(quoted))
 		end,
 	})
 end

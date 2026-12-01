@@ -302,7 +302,7 @@
 		var line = lines[index];
 
 		return /^\s*$/.test(line) || /^(```|~~~)/.test(line) || /^#{1,4}\s/.test(line) || /^>\s?/.test(line) ||
-			/^\s*([-*+]|\d+\.)\s+/.test(line) || /^(-{3,}|\*{3,})\s*$/.test(line) || /^<!--/.test(line.trim());
+			/^\s*([-*+]|\d+\.)\s+/.test(line) || /^(-{3,}|\*{3,})\s*$/.test(line) || /^<(!--|div )/.test(line.trim());
 	}
 
 	function isTableStart(lines, index) {
@@ -380,7 +380,19 @@
 				index += 1;
 			} else if (/^\s*$/.test(line)) {
 				index += 1;
+			} else if (/^<div class="github-only">/.test(line.trim())) {
+				while (index < lines.length && lines[index].indexOf("</div>") === -1) {
+					index += 1;
+				}
+
+				index += 1;
 			} else if (/^<!--/.test(line.trim())) {
+				var tool = line.match(/tool:\s*([a-z-]+)/);
+
+				if (tool) {
+					html += '<div class="tool" data-tool="' + tool[1] + '"></div>';
+				}
+
 				cards = cards || /cards/.test(line);
 				index += 1;
 			} else if (heading) {
@@ -437,6 +449,157 @@
 		}
 
 		return html;
+	}
+
+	var CONVERTER_STORAGE = "darkrp-wiki-converter";
+	var CONVERTER_DELAY = 180;
+
+	var CONVERTER_EXAMPLE = [
+		"TEAM_FIREFIGHTER = DarkRP.createJob(\"Fire Fighter\", {",
+		"    color = Color(255, 80, 0, 255),",
+		"    model = {\"models/player/group03/male_01.mdl\", \"models/player/group03/male_02.mdl\"},",
+		"    description = [[Put out fires and rescue people.]],",
+		"    weapons = {\"door_ram\", \"pocket\"},",
+		"    command = \"firefighter\",",
+		"    max = 3,",
+		"    salary = 60,",
+		"    admin = 0,",
+		"    vote = false,",
+		"    hasLicense = false,",
+		"    category = \"Emergency Services\",",
+		"    customCheck = function(ply) return ply:Team() == TEAM_CITIZEN end,",
+		"    PlayerSpawn = function(ply) ply:SetArmor(50) end,",
+		"})",
+		"",
+		"GAMEMODE.CivilProtection = {",
+		"    [TEAM_POLICE] = true,",
+		"    [TEAM_CHIEF] = true,",
+		"    [TEAM_MAYOR] = true,",
+		"}",
+		"",
+		"DarkRP.createShipment(\"Desert eagle\", {",
+		"    model = \"models/weapons/w_pist_deagle.mdl\",",
+		"    entity = \"weapon_deagle2\",",
+		"    price = 215,",
+		"    amount = 10,",
+		"    separate = true,",
+		"    pricesep = 215,",
+		"    noship = false,",
+		"    allowed = {TEAM_GUN},",
+		"    category = \"Pistols\",",
+		"})",
+		"",
+		"DarkRP.createEntity(\"Drug lab\", {",
+		"    ent = \"drug_lab\",",
+		"    model = \"models/props_lab/crematorcase.mdl\",",
+		"    price = 400,",
+		"    max = 3,",
+		"    cmd = \"buydruglab\",",
+		"    allowed = {TEAM_GANG, TEAM_MOB},",
+		"})",
+		"",
+		"AddDoorGroup(\"Firemen only\", TEAM_FIREFIGHTER)",
+		"",
+		"GM.Config.startingmoney = 1000",
+		"GM.Config.maxdoors = 5"
+	].join("\n");
+
+	var NOTE_BADGES = { changed: "info", dropped: "danger", check: "warning" };
+
+	function stored(key) {
+		try {
+			return window.localStorage.getItem(key) || "";
+		} catch (error) {
+			return "";
+		}
+	}
+
+	function store(key, value) {
+		try {
+			window.localStorage.setItem(key, value);
+		} catch (error) {
+			return;
+		}
+	}
+
+	function noteText(text) {
+		return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+	}
+
+	function converterTool(root) {
+		root.innerHTML = '<div class="converter"><div class="converter-pane"><div class="tool-bar"><span class="tool-caption">DarkRP 2 code</span>' +
+			'<span class="tool-actions"><button class="button" type="button" data-action="example">Load example</button>' +
+			'<button class="button ghost" type="button" data-action="clear">Clear</button></span></div>' +
+			'<textarea spellcheck="false" placeholder="Paste jobs.lua, shipments.lua, entities.lua, settings.lua or all of them"></textarea>' +
+			'<div class="tool-summary"></div><div class="converter-notes"></div></div><div class="converter-pane converter-output"></div></div>';
+
+		var input = root.querySelector("textarea");
+		var summary = root.querySelector(".tool-summary");
+		var notes = root.querySelector(".converter-notes");
+		var output = root.querySelector(".converter-output");
+		var timer = null;
+
+		function render() {
+			var source = input.value;
+			var result = window.DarkRPConverter.convert(source);
+			var counts = { changed: 0, dropped: 0, check: 0 };
+
+			store(CONVERTER_STORAGE, source);
+
+			result.notes.forEach(function (note) {
+				counts[note.level] += 1;
+			});
+
+			output.innerHTML = result.files.map(function (file) {
+				return '<div class="tool-bar"><span class="tool-caption">' + escapeHtml(file.path) + "</span></div>" + codeBlock(file.code.replace(/\n$/, ""), "lua");
+			}).join("") || '<div class="notice tool-empty">' + (source.trim() === "" ? "Converted files appear here as you type." : "Nothing in that looks like a DarkRP 2 definition.") + "</div>";
+
+			summary.textContent = result.files.length === 0 ? "" :
+				result.files.length + (result.files.length === 1 ? " file" : " files") + " · " + counts.check + " to check · " + counts.changed + " changed · " + counts.dropped + " dropped";
+
+			notes.innerHTML = result.notes.map(function (note) {
+				return '<div class="note"><span class="badge badge-' + NOTE_BADGES[note.level] + '">' + note.level + '</span><span class="note-line">' +
+					(note.line ? "line " + note.line : "") + '</span><span class="note-text">' + noteText(note.text) + "</span></div>";
+			}).join("");
+		}
+
+		input.addEventListener("input", function () {
+			clearTimeout(timer);
+			timer = setTimeout(render, CONVERTER_DELAY);
+		});
+
+		root.addEventListener("click", function (event) {
+			var button = event.target.closest("[data-action]");
+
+			if (!button) {
+				return;
+			}
+
+			input.value = button.getAttribute("data-action") === "example" ? CONVERTER_EXAMPLE : "";
+			input.focus();
+			input.setSelectionRange(0, 0);
+			input.scrollTop = 0;
+			render();
+		});
+
+		input.value = stored(CONVERTER_STORAGE);
+		render();
+	}
+
+	var TOOLS = { converter: converterTool };
+
+	function mountTools() {
+		var roots = elements.article.querySelectorAll(".tool");
+
+		elements.article.classList.toggle("wide", roots.length > 0);
+
+		roots.forEach(function (root) {
+			var tool = TOOLS[root.getAttribute("data-tool")];
+
+			if (tool) {
+				tool(root);
+			}
+		});
 	}
 
 	function parseSidebar(source) {
@@ -597,6 +760,8 @@
 
 			var title = elements.article.querySelector("h1");
 			var name = title ? title.textContent : page;
+
+			mountTools();
 
 			elements.subtitle.textContent = name;
 			document.title = name + " · " + SITE;

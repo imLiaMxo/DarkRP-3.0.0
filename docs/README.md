@@ -49,4 +49,4 @@ Everything here goes in `addons/darkrpmodification/lua/darkrp_customthings/`. No
 | Phrase | A translation key such as `jobs.become`. Text shown to players goes through phrases |
 | Main and sub units | Money is written in main units (`12.50`) and stored as whole sub units (`1250`) |
 
-Coming from DarkRP 2? Your existing `darkrpmodification` keeps working. See [Migrating from DarkRP 2](migrating-from-darkrp-2.md).
+Coming from DarkRP 2? Your existing `darkrpmodification` keeps working. See [Migrating from DarkRP 2](migrating-from-darkrp-2.md), and use the [converter](tools/converter.md) to turn old jobs, shipments and entities into the new form.

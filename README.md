@@ -87,7 +87,7 @@ The [wiki](docs/README.md) covers everything: adding jobs, shop entries, entitie
 
 - Start: [Getting started](docs/getting-started.md), [Configuration](docs/guides/configuration.md), [Architecture](docs/architecture.md)
 - Adding content: [Jobs](docs/guides/jobs.md), [Shop entries](docs/guides/shop.md), [Entities](docs/guides/entities.md), [Shipments](docs/guides/shipments.md), [Items and crafting](docs/guides/items.md), [Doors](docs/guides/doors.md), [Chat](docs/guides/chat.md), [Interactions](docs/guides/interactions.md), [Language](docs/guides/language.md)
-- Development: [Writing modules](docs/writing-modules.md), [Hooks and events](docs/guides/hooks.md), [Services](docs/services.md), [Interface](docs/interface.md), [Developer tools](docs/guides/developer-tools.md), [Migrating from DarkRP 2](docs/migrating-from-darkrp-2.md)
+- Development: [Writing modules](docs/writing-modules.md), [Hooks and events](docs/guides/hooks.md), [Services](docs/services.md), [Interface](docs/interface.md), [Developer tools](docs/guides/developer-tools.md), [Migrating from DarkRP 2](docs/migrating-from-darkrp-2.md), [DarkRP 2 converter](docs/tools/converter.md)
 - Reference: [functions](docs/reference/functions.md), [events](docs/reference/events.md), [configuration](docs/reference/config.md), [commands](docs/reference/commands.md), [permissions](docs/reference/permissions.md), [modules](docs/reference/modules.md)
 
 Bundled third-party work is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

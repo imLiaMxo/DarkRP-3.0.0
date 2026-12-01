@@ -85,6 +85,10 @@ Imported players do not receive the starting balance on top. The old tables are 
 
 Running it in game needs the permission `legacy.migrate`, which no group is given by default; only groups holding the `*` wildcard, such as `superadmin`, have it.
 
+## Converting your files
+
+The [DarkRP 2 converter](tools/converter.md) turns pasted jobs, shipments, entities, door groups and settings into the DarkRP 3 form and lists everything it changed or could not carry over. Use it when you are ready to stop relying on the compatibility layer.
+
 ## Turning the layer off
 
 Once `darkrp compat` stays empty, add `"legacy"` to `darkrp_config/modules.lua`. The `TEAM_` globals, `GM.Config` and the old functions disappear with it.

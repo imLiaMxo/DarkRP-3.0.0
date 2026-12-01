@@ -20,6 +20,7 @@
   - [Interface](../interface.md "palette")
   - [Developer tools](../guides/developer-tools.md "terminal")
   - [Migrating from DarkRP 2](../migrating-from-darkrp-2.md "refresh")
+  - [DarkRP 2 converter](../tools/converter.md "hammer")
 - Reference
   - [Functions](../reference/functions.md "braces")
   - [Events](../reference/events.md "broadcast")

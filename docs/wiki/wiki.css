@@ -709,6 +709,11 @@ tbody tr:hover {
 	background: rgba(192, 132, 252, 0.1);
 }
 
+.badge-danger {
+	color: var(--danger);
+	background: rgba(239, 68, 68, 0.1);
+}
+
 .badge-muted {
 	color: var(--muted);
 	background: rgba(148, 148, 156, 0.1);
@@ -798,6 +803,166 @@ tbody tr:hover {
 .card-link span {
 	color: var(--muted);
 	font-size: 13px;
+}
+
+.article.wide {
+	max-width: none;
+}
+
+.article.wide > :not(.tool) {
+	max-width: 880px;
+}
+
+.tool {
+	margin: 4px 0 24px;
+}
+
+.converter {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.converter-pane {
+	min-width: 0;
+}
+
+.tool-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 32px;
+	margin-bottom: 8px;
+}
+
+.converter-output .tool-bar:not(:first-child) {
+	margin-top: 4px;
+}
+
+.tool-caption {
+	color: var(--faint);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.tool-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.button {
+	height: 32px;
+	padding: 0 14px;
+	color: var(--text);
+	font: 700 13px var(--sans);
+	background: var(--raised);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	cursor: pointer;
+	transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.button:hover {
+	background: var(--hover);
+	border-color: var(--border-hover);
+}
+
+.button:active {
+	filter: brightness(0.85);
+}
+
+.button.ghost {
+	color: var(--muted);
+	background: transparent;
+	border-color: transparent;
+}
+
+.button.ghost:hover {
+	color: var(--text);
+	background: var(--hover);
+}
+
+.converter textarea {
+	display: block;
+	width: 100%;
+	min-height: 420px;
+	padding: 14px 16px;
+	color: #d6d6dc;
+	font: 500 13px/1.5 var(--mono);
+	tab-size: 4;
+	white-space: pre;
+	background: var(--sunken);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	outline: 0;
+	resize: vertical;
+	transition: border-color 0.14s;
+}
+
+.converter textarea:hover {
+	border-color: var(--border-hover);
+}
+
+.converter textarea:focus {
+	border-color: var(--accent);
+}
+
+.converter textarea::placeholder {
+	color: var(--faint);
+	font-family: var(--sans);
+}
+
+.tool-summary {
+	min-height: 20px;
+	margin: 10px 0 8px;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.note {
+	display: grid;
+	grid-template-columns: 84px 56px minmax(0, 1fr);
+	align-items: baseline;
+	padding: 8px 0;
+	font-size: 13px;
+	border-top: 1px solid var(--border);
+}
+
+.note .badge {
+	justify-self: start;
+}
+
+.note-line {
+	color: var(--faint);
+}
+
+.note-text {
+	color: #c9c9cf;
+}
+
+.note-text code {
+	padding: 0 5px;
+	font-size: 12px;
+	background: var(--raised);
+	border: 1px solid var(--border);
+	border-radius: 3px;
+}
+
+.tool-empty {
+	color: var(--muted);
+}
+
+@media (max-width: 1320px) {
+	.converter {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.converter textarea {
+		min-height: 300px;
+	}
 }
 
 .pager {

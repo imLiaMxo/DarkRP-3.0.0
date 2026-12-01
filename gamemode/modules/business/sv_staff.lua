@@ -40,6 +40,16 @@ function Business:Hire(business, actor, target)
 	return true
 end
 
+function Business:CloseStockFor(business, steamId)
+	local inventory = DarkRP.Services:Get("Inventory")
+	local stock = inventory and self:Stock(business)
+	local ply = PlayerData:GetOnline(steamId)
+
+	if stock and ply then
+		inventory:RemoveViewer(ply, stock)
+	end
+end
+
 function Business:Fire(business, actor, steamId)
 	if not business.staff[steamId] then return false, "business.not_staff" end
 
@@ -49,6 +59,7 @@ function Business:Fire(business, actor, steamId)
 
 	business.staff[steamId] = nil
 	Database:QueueDelete(STAFF_TABLE, {business_id = business.id, steamid = steamId})
+	self:CloseStockFor(business, steamId)
 	self:Publish(steamId)
 	Events:Emit("PlayerFired", steamId, business, actor)
 	Events:Emit("Audit", "business", "fired", {actor = actor, target = steamId, data = {business = business.name}})

@@ -168,11 +168,20 @@ function Economy:RunOrder(order)
 	local source = self.accounts[order.fromAccount]
 	if not source then return end
 
-	local options = {reason = "standing_order", source = "bank", actor = order.createdBy, meta = {order = Util.FormatId(order.id)}}
+	local options = {
+		reason = "standing_order",
+		source = "bank",
+		actor = order.createdBy,
+		tax = "transfer",
+		meta = {order = Util.FormatId(order.id)},
+	}
+
 	local destination = self.accounts[order.toAccount]
 
 	if destination then
-		self:SettleOrder(order, (self:TransferMinor(source, destination, order.amount, options)))
+		local payable = self:IsTransferable(destination.type)
+
+		self:SettleOrder(order, payable and (self:TransferMinor(source, destination, order.amount, options)) or false)
 
 		return
 	end
@@ -235,7 +244,9 @@ MODULE:Receive("economy/order-create", function(ply, accountId, number, amount, 
 	Database:First(Economy.ACCOUNTS_TABLE, {where = {id = targetId}}, function(row)
 		if not IsValid(ply) then return end
 
-		if not row and not Economy.accounts[targetId] then
+		local target = Economy.accounts[targetId] or row
+
+		if not target or not Economy:IsTransferable(target.type) then
 			Commands:Reply(ply, "error", "economy.invalid_account")
 
 			return

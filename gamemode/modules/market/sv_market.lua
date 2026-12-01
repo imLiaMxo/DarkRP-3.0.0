@@ -8,20 +8,21 @@ local Commands = DarkRP.Commands
 local Permissions = DarkRP.Permissions
 local REMOVE_HOOK = "darkrp-market-owned"
 
-Market.owned = Market.owned or setmetatable({}, {__mode = "k"})
+Market.owned = Market.owned or {}
 Market.deliveries = Market.deliveries or {}
 
 function Market:CountOwned(ply, entry)
-	local counts = self.owned[ply]
+	local counts = self.owned[ply:SteamID64()]
 
 	return counts and counts[entry.id] or 0
 end
 
 function Market:Track(ply, entry, entity)
-	local counts = self.owned[ply] or {}
+	local steamId = ply:SteamID64()
+	local counts = self.owned[steamId] or {}
 
 	counts[entry.id] = (counts[entry.id] or 0) + 1
-	self.owned[ply] = counts
+	self.owned[steamId] = counts
 
 	entity:CallOnRemove(REMOVE_HOOK, function()
 		counts[entry.id] = math.max((counts[entry.id] or 1) - 1, 0)
@@ -57,6 +58,7 @@ end
 function Market:Buy(ply, id)
 	local entry = self.entries[id]
 	if not entry then return false, "market.unknown", id end
+	if not ply:Alive() then return false, "core.must_be_alive" end
 
 	local ok, problem = self:CanBuy(ply, entry)
 	if not ok then return false, problem end

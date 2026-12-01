@@ -16,14 +16,31 @@ function Economy:LooseCashCount()
 	return table.Count(self.looseCash)
 end
 
+function Economy:LooseCashOf(steamId)
+	local count = 0
+
+	for money in pairs(self.looseCash) do
+		if IsValid(money) and money.dropper == steamId then
+			count = count + 1
+		end
+	end
+
+	return count
+end
+
 function Economy:SpawnMoney(position, minor, dropper)
 	local money = ents.Create(MONEY_CLASS)
+	local lifetime = Config:Get("economy.droppedMoneyLifetime")
 
 	money:SetPos(position)
 	money:Spawn()
 	money:Activate()
 	money:SetAmount(minor)
 	money.dropper = IsValid(dropper) and dropper:SteamID64() or nil
+
+	if lifetime > 0 then
+		SafeRemoveEntityDelayed(money, lifetime)
+	end
 
 	return money
 end
@@ -42,6 +59,7 @@ function Economy:DropMoney(ply, amount)
 	if minor < minimum then return false, "economy.drop_minimum", Currency:Format(minimum) end
 	if not ply:Alive() then return false, "core.must_be_alive" end
 	if self:LooseCashCount() >= Config:Get("economy.maxDroppedMoney") then return false, "economy.drop_limit" end
+	if self:LooseCashOf(ply:SteamID64()) >= Config:Get("economy.maxDroppedPerPlayer") then return false, "economy.drop_limit" end
 
 	local allowed, reason = Events:Query("CanPlayerDropMoney", ply, amount)
 	if allowed == false then return false, reason or "economy.blocked" end
@@ -71,7 +89,7 @@ MODULE:Hook("PlayerDeath", "drop-cash-on-death", function(victim)
 	if not wallet then return end
 
 	local share = math.floor(wallet.balance * percent / PERCENT)
-	if share <= 0 or Economy:LooseCashCount() >= Config:Get("economy.maxDroppedMoney") then return end
+	if share <= 0 then return end
 
 	local ok = Economy:Post({from = wallet, amount = share, reason = "dropped", source = "death", actor = victim})
 	if not ok then return end

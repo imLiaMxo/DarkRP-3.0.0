@@ -135,6 +135,7 @@ function Economy:Pay(sender, receiver, amount, options)
 	options = options or EMPTY
 
 	if sender == receiver then return false, "economy.self_payment" end
+	if not sender:Alive() then return false, "core.must_be_alive" end
 	if not PlayerData:IsLoaded(receiver) then return false, "economy.target_not_ready" end
 
 	local allowed, reason = Events:Query("CanPlayerPay", sender, receiver, amount)

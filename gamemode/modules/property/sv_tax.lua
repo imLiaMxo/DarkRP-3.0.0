@@ -32,7 +32,7 @@ function Property:TaxPlayer(ply)
 
 	if #owned == 0 or tax <= 0 then return end
 
-	local ok = Economy:Post({
+	local ok, problem = Economy:Post({
 		from = Economy:GetWallet(ply),
 		to = Economy:GetSystemAccount(),
 		amount = tax,
@@ -41,11 +41,11 @@ function Property:TaxPlayer(ply)
 		actor = ply,
 	})
 
-	if not ok then
+	if not ok and problem == "economy.insufficient_funds" then
 		self:Foreclose(ply, owned)
-
-		return
 	end
+
+	if not ok then return end
 
 	Commands:Reply(ply, "info", "property.tax_paid", Currency:Format(tax))
 	Events:Emit("PlayerPaidPropertyTax", ply, Currency:ToMajor(tax))

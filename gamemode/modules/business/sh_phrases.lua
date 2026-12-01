@@ -8,6 +8,7 @@ MODULE:Phrases("en", {
 	["business.name_taken"] = "That business name is taken.",
 	["business.created"] = "You registered %s.",
 	["business.closed"] = "%s has been closed.",
+	["business.owner_absent"] = "The owner must be online to receive the balance before the business can close.",
 	["business.stock_not_empty"] = "Empty the stock room and remove the shop counters before closing.",
 	["business.not_staff"] = "You do not work there.",
 	["business.not_manager"] = "Only the owner or a manager can do that.",

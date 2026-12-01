@@ -252,8 +252,10 @@ function Business:Create(ply, name, callback)
 	Database:First(BUSINESS_TABLE, {where = {name = cleaned}}, function(existing)
 		if not IsValid(ply) then return end
 
-		if existing or self:OwnedBy(ply:SteamID64()) then
-			callback(false, existing and "business.name_taken" or "business.already_owner")
+		local taken = existing ~= nil or self:NameInUse(cleaned)
+
+		if taken or self:OwnedBy(ply:SteamID64()) then
+			callback(false, taken and "business.name_taken" or "business.already_owner")
 
 			return
 		end
@@ -275,6 +277,35 @@ function Business:Create(ply, name, callback)
 	end, function() callback(false, "core.failed") end)
 end
 
+function Business:NameInUse(name)
+	local wanted = string.lower(name)
+
+	for _, business in pairs(self.list) do
+		if string.lower(business.name) == wanted then return true end
+	end
+
+	return false
+end
+
+function Business:PayOut(business, actor)
+	local account = self:Account(business)
+	if not account or account.balance <= 0 then return true end
+
+	local owner = PlayerData:GetOnline(business.owner)
+	local wallet = owner and Economy:GetWallet(owner)
+
+	if not wallet then return false, "business.owner_absent" end
+
+	return Economy:Post({
+		from = account,
+		to = wallet,
+		amount = account.balance,
+		reason = "business_closed",
+		source = "business_system",
+		actor = actor,
+	})
+end
+
 function Business:Close(business, actor)
 	local stock = self:Stock(business)
 	local inventory = DarkRP.Services:Get("Inventory")
@@ -282,21 +313,12 @@ function Business:Close(business, actor)
 
 	if occupied or self:CountShops(business) > 0 then return false, "business.stock_not_empty" end
 
+	local paid, problem = self:PayOut(business, actor)
+	if not paid then return false, problem end
+
 	local account = self:Account(business)
-	local owner = PlayerData:GetOnline(business.owner)
 
-	if account and account.balance > 0 and owner then
-		Economy:Post({
-			from = account,
-			to = Economy:GetWallet(owner),
-			amount = account.balance,
-			reason = "business_closed",
-			source = "business_system",
-			actor = actor,
-		})
-	end
-
-	if account and account.balance == 0 then
+	if account then
 		Economy:DeleteAccount(account)
 	end
 

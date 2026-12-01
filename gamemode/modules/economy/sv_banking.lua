@@ -62,9 +62,19 @@ local function isTransferable(accountType)
 	return definition ~= nil and definition.transferable == true
 end
 
+function Economy:IsTransferable(accountType)
+	return isTransferable(accountType)
+end
+
 function Economy:TransferOffline(source, accountId, minor, options, callback)
 	options = options or EMPTY
 
+	Database:Flush(function()
+		self:TransferStored(source, accountId, minor, options, callback)
+	end)
+end
+
+function Economy:TransferStored(source, accountId, minor, options, callback)
 	Database:First(self.ACCOUNTS_TABLE, {where = {id = accountId}}, function(row)
 		if not row or row.frozen or not isTransferable(row.type) then
 			callback(false, "economy.invalid_account")

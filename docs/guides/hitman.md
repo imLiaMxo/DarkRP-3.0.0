@@ -12,6 +12,10 @@ The Mob Boss is a hitman out of the box. The `hitman` module can be disabled lik
 4. On acceptance the fee leaves the customer's wallet. The hitman sees the target, the reward and the time left on their HUD. Nobody else can see the contract.
 5. The hitman kills the target and is paid.
 
+![The contract card on the hitman's HUD](../images/hitman-contract.png)
+
+*A software render of the Lua interface, not an in-game capture.*
+
 The contract fails, and the customer is refunded, when:
 
 - time runs out (`hitman.duration`)

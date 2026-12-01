@@ -161,7 +161,7 @@ Keys marked *client* are replicated to players.
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `interface.accent` | color | `Color(200, 52, 52)` | Accent colour used across the interface. *(client)* |
+| `interface.accent` | color | `Color(74, 222, 128)` | Accent colour used across the interface. *(client)* |
 | `interface.blur` | boolean | `true` | Blur the world behind windows. *(client)* |
 | `interface.downloadIcons` | boolean | `true` | Send the interface icons to clients. Turn off when they are shipped through the Workshop. |
 | `interface.serverName` | string | `"DarkRP"` | Name shown at the top of the main menu. *(client)* |

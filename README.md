@@ -37,7 +37,7 @@ gamemode/
     sh_*.lua sv_*.lua cl_*.lua
     ui/                     panels
     entities/, weapons/     scripted entities owned by the module
-content/materials/darkrp/   interface icons
+content/materials/darkrp/   interface icons and gradients
 extras/darkrpmodification/  the addon you edit
 templates/module/           copy this to start a module
 examples/                   small standalone addons

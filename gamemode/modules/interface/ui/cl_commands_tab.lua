@@ -3,13 +3,12 @@ local UI = DarkRP.UI
 
 local L = DarkRP.L
 local Lang = DarkRP.Lang
-local Net = DarkRP.Net
+local CommandList = DarkRP.CommandList
 local TAB_ORDER = 800
 local ROW_HEIGHT = 52
 local ROW_NUDGE = 1
 local HELP_BIND = "gm_showhelp"
 
-local commands = {}
 local listPanel
 
 local function describe(command)
@@ -23,7 +22,7 @@ local function populate()
 
 	listPanel:Clear()
 
-	for _, command in ipairs(commands) do
+	for _, command in ipairs(CommandList:Get()) do
 		local row = UI:Row(listPanel, UI:Scale(ROW_HEIGHT), "raised")
 		local usage, description = command.usage, describe(command)
 
@@ -47,13 +46,10 @@ local function build(parent)
 	listPanel = UI:Scroll(section)
 	listPanel:Dock(FILL)
 	populate()
-	Net:SendToServer("core/commands-request")
+	CommandList:Request()
 end
 
-MODULE:Receive("core/commands", function(list)
-	commands = list
-	populate()
-end)
+MODULE:On("CommandsReceived", "refresh-commands-tab", populate)
 
 UI.Menu:RegisterTab("commands", {
 	title = "interface.commands_tab",

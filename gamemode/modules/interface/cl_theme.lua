@@ -127,15 +127,25 @@ function UI:SetAccent(color)
 	shift(colors.accentDim, color, dim)
 end
 
+function UI:CreateFont(name, font)
+	surface.CreateFont(FONT_PREFIX .. name, {
+		font = font.family or FONT_FAMILY,
+		size = self:Scale(font.size),
+		weight = font.weight,
+		italic = font.italic == true,
+		extended = true,
+		antialias = true,
+	})
+end
+
+function UI:RegisterFont(name, font)
+	FONTS[name] = font
+	self:CreateFont(name, font)
+end
+
 function UI:RebuildFonts()
 	for name, font in pairs(FONTS) do
-		surface.CreateFont(FONT_PREFIX .. name, {
-			font = FONT_FAMILY,
-			size = self:Scale(font.size),
-			weight = font.weight,
-			extended = true,
-			antialias = true,
-		})
+		self:CreateFont(name, font)
 	end
 end
 

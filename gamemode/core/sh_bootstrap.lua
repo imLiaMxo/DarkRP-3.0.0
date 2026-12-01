@@ -41,6 +41,7 @@ local CORE_FILES = {
 	"commands/sh_messages.lua",
 	"commands/sv_commands.lua",
 	"commands/sv_types.lua",
+	"commands/cl_command_list.lua",
 	"modules/sh_defaults.lua",
 	"modules/sh_module.lua",
 	"modules/sh_entities.lua",

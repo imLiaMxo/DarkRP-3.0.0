@@ -12,6 +12,8 @@ local COLOR_GROUP = Color(130, 215, 235)
 local COLOR_BROADCAST = Color(255, 110, 110)
 local COLOR_STAFF = Color(255, 95, 95)
 
+Chat.shortcuts = {["//"] = "ooc", [".//"] = "looc"}
+
 local function isStaff(ply)
 	return DarkRP.Permissions:Has(ply, "chat.staff")
 end
@@ -60,6 +62,7 @@ Chat:RegisterChannel("ooc", {
 	name = "chat.channel.ooc",
 	color = COLOR_OOC,
 	prefix = "chat.prefix.ooc",
+	tab = "ooc",
 	enabled = "chat.ooc.enabled",
 	cooldown = "chat.ooc.cooldown",
 	preference = "chat.show.ooc",
@@ -71,6 +74,7 @@ Chat:RegisterChannel("looc", {
 	name = "chat.channel.looc",
 	color = COLOR_LOOC,
 	prefix = "chat.prefix.looc",
+	tab = "ooc",
 	range = "chat.range.talk",
 	allowDead = true,
 	commands = {"looc"},
@@ -93,6 +97,8 @@ Chat:RegisterChannel("pm", {
 	name = "chat.channel.pm",
 	color = COLOR_PM,
 	style = "direct",
+	tab = "pm",
+	inputCommands = {"pm", "msg", "tell", "reply", "re"},
 	allowDead = true,
 	canSpeak = function(ply, context)
 		if not IsValid(context.target) then return false, "core.invalid_target" end
@@ -113,6 +119,8 @@ Chat:RegisterChannel("radio", {
 	color = COLOR_RADIO,
 	style = "labelled",
 	prefix = "chat.prefix.radio",
+	tab = "group",
+	inputCommands = {"r", "radio"},
 	requiresAlive = true,
 	describe = function(label)
 		return "chat.prefix.radio", Chat:RadioName(label), Chat:RadioColor(label)
@@ -133,6 +141,8 @@ Chat:RegisterChannel("group", {
 	color = COLOR_GROUP,
 	style = "labelled",
 	prefix = "chat.prefix.group",
+	tab = "group",
+	inputCommands = {"g", "group"},
 	describe = function(label)
 		if label == "" then return "chat.prefix.team" end
 
@@ -161,6 +171,7 @@ Chat:RegisterChannel("staff", {
 	name = "chat.channel.staff",
 	color = COLOR_STAFF,
 	prefix = "chat.prefix.staff",
+	tab = "staff",
 	allowDead = true,
 	audit = true,
 	cooldown = function(ply)

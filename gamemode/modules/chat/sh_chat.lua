@@ -8,14 +8,20 @@ local LABEL_LENGTH = 32
 local SYSTEM_LENGTH = 384
 local ARGUMENT_LENGTH = 128
 local MAX_ARGUMENTS = 8
+local FLAG_BITS = 4
+local FLAG_EVERYONE = 1
+local SAY_COOLDOWN = 0.1
 local DEFAULT_COLOR = Color(235, 235, 235)
 local DEFAULT_STYLE = "say"
+local CHARACTER_PATTERN = "[%z\1-\127\194-\244][\128-\191]*"
 
 Chat.channels = Chat.channels or {}
 Chat.channelOrder = Chat.channelOrder or {}
 Chat.MAX_TEXT_LENGTH = MAX_TEXT_LENGTH
 Chat.LABEL_LENGTH = LABEL_LENGTH
 Chat.MAX_ARGUMENTS = MAX_ARGUMENTS
+Chat.FLAG_EVERYONE = FLAG_EVERYONE
+Chat.EVERYONE = "@everyone"
 
 MODULE:Permission("chat.staff", {
 	description = "Read and answer the staff channel.",
@@ -24,6 +30,11 @@ MODULE:Permission("chat.staff", {
 
 MODULE:Permission("chat.broadcast", {
 	description = "Send server-wide broadcasts without being the mayor.",
+	default = "admin",
+})
+
+MODULE:Permission("chat.mention_everyone", {
+	description = "Alert every player at once with @everyone.",
 	default = "admin",
 })
 
@@ -39,7 +50,15 @@ Net:Define("chat/message", {
 		Net.PlayerIndex,
 		Net.String(LABEL_LENGTH),
 		Net.String(MAX_TEXT_LENGTH),
+		Net.UInt(FLAG_BITS),
 	},
+})
+
+Net:Define("chat/say", {
+	to = "server",
+	sequenced = true,
+	cooldown = SAY_COOLDOWN,
+	fields = {Net.String(MAX_TEXT_LENGTH), Net.Bool},
 })
 
 Net:Define("chat/system", {
@@ -67,6 +86,22 @@ function Chat:RegisterChannel(id, definition)
 	end
 
 	return definition
+end
+
+function Chat:Truncate(text, limit)
+	if #text <= limit then return text end
+
+	local kept, length = {}, 0
+
+	for character in string.gmatch(text, CHARACTER_PATTERN) do
+		length = length + #character
+
+		if length > limit then break end
+
+		kept[#kept + 1] = character
+	end
+
+	return table.concat(kept)
 end
 
 function Chat:GetChannel(id)

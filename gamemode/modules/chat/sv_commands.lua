@@ -35,8 +35,9 @@ for _, channel in ipairs(Chat:GetChannels()) do
 	registerChannelCommand(channel)
 end
 
-Commands:Shortcut("//", "ooc")
-Commands:Shortcut(".//", "looc")
+for prefix, channelId in pairs(Chat.shortcuts) do
+	Commands:Shortcut(prefix, channelId)
+end
 
 MODULE:Command("pm", {
 	aliases = {"msg", "tell"},
@@ -129,6 +130,8 @@ MODULE:Command("g", {
 
 MODULE:OnUnload(function()
 	Chat.OnChannelRegistered = nil
-	Commands:Shortcut("//", nil)
-	Commands:Shortcut(".//", nil)
+
+	for prefix in pairs(Chat.shortcuts) do
+		Commands:RemoveShortcut(prefix)
+	end
 end)

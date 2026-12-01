@@ -18,6 +18,7 @@ define("maxLength", {
 	default = 256,
 	min = MIN_TEXT_LENGTH,
 	max = MAX_TEXT_LENGTH,
+	replicated = true,
 	description = "Longest chat message accepted. Longer messages are cut off.",
 })
 
@@ -38,3 +39,7 @@ define("floodWindow", {type = "duration", default = 5, min = 1, description = "S
 define("floodMute", {type = "duration", default = 10, min = 1, description = "Seconds a player is silenced after flooding."})
 define("repeatLimit", {type = "integer", default = 3, min = 1, description = "Identical messages allowed in a row."})
 define("repeatWindow", {type = "duration", default = 10, min = 1, description = "Seconds after which a repeated message is allowed again."})
+define("formatting", {type = "boolean", default = true, replicated = true, description = "Render bold, italic, underline, strikethrough and code in chat."})
+define("links", {type = "boolean", default = true, replicated = true, description = "Make web addresses in chat clickable."})
+define("mentions", {type = "boolean", default = true, replicated = true, description = "Highlight and alert players who are mentioned with @name."})
+define("tags", {type = "boolean", default = true, replicated = true, description = "Show name tags such as the staff rank in front of names."})

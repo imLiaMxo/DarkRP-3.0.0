@@ -22,6 +22,7 @@ local PARTIAL_TAIL_PATTERN = table.concat({
 })
 local CONSOLE_NAME = "Console"
 local NO_INDEX = 0
+local NO_FLAGS = 0
 local EMPTY = {}
 
 Chat.cooldowns = Chat.cooldowns or {}
@@ -190,11 +191,20 @@ function Chat:Record(channel, speaker, text)
 	Events:Emit("Audit", "chat", channel.id, {actor = speaker, data = {text = text}})
 end
 
+function Chat:FlagsOf(speaker, text)
+	if not string.find(string.lower(text), self.EVERYONE, 1, true) then return NO_FLAGS end
+	if IsValid(speaker) and not Permissions:Has(speaker, "chat.mention_everyone") then return NO_FLAGS end
+
+	return self.FLAG_EVERYONE
+end
+
 function Chat:Deliver(channel, speaker, text, context)
 	local recipients = self:RecipientsOf(speaker, channel, context)
 
 	if #recipients > 0 then
-		Net:Send("chat/message", recipients, channel.id, indexOf(speaker), indexOf(context.target), context.label or "", text)
+		local flags = self:FlagsOf(speaker, text)
+
+		Net:Send("chat/message", recipients, channel.id, indexOf(speaker), indexOf(context.target), context.label or "", text, flags)
 	end
 
 	if channel.sent then
@@ -289,6 +299,21 @@ end
 function Chat:SpeakGroup(ply, text)
 	return self:Speak(ply, "group", text, {label = self:PrimaryGroup(ply) or ""})
 end
+
+function Chat:Say(ply, text, teamOnly)
+	local replacement = hook.Run("PlayerSay", ply, text, teamOnly)
+	if not isstring(replacement) or replacement == "" then return end
+
+	if teamOnly then
+		self:SpeakGroup(ply, replacement)
+	else
+		self:Speak(ply, "local", replacement)
+	end
+end
+
+MODULE:Receive("chat/say", function(ply, text, teamOnly)
+	Chat:Say(ply, text, teamOnly)
+end)
 
 MODULE:On("PlayerChat", "route-speech", function(ply, text, teamOnly)
 	if teamOnly then

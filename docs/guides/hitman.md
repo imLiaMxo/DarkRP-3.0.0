@@ -24,7 +24,7 @@ The contract fails, and the customer is refunded, when:
 - the customer leaves
 - the hitman gives it up with `/abandonhit`, or staff cancel it
 
-A hitman holds one contract at a time. A customer waits `hitman.customerCooldown` seconds between contracts, and the same player cannot be targeted again for `hitman.targetCooldown` seconds.
+A hitman holds one contract at a time, and so does a customer. A customer waits `hitman.customerCooldown` seconds between contracts, and the same player cannot be targeted again for `hitman.targetCooldown` seconds. If the hitman changes their fee while the customer is confirming, the order is refused and the customer is shown the new fee.
 
 ## Commands
 

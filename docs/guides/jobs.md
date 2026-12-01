@@ -67,6 +67,7 @@ Flags are how the rest of the gamemode recognises a job without knowing its id. 
 | `criminal` | Shares the criminal group chat. Sees criminal-only shop entries |
 | `dealer` | Sees dealer-only shop entries such as weapon shipments |
 | `hitman` | Can be hired to kill. See [Hitman](hitman.md) |
+| `jailbreak` | Can release arrested players with the unarrest baton. The Mob Boss has it |
 | `medic`, `hobo` | Carried by the built-in jobs so addons and the legacy `ply:isMedic()` style checks can recognise them |
 
 Invent your own and test for them anywhere:

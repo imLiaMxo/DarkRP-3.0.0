@@ -168,6 +168,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Database:Delete(tableName, where, onSuccess, onError)` | Server | `gamemode/core/database/sv_query.lua` |
 | `Database:DeleteSql(tableName, where)` | Server | `gamemode/core/database/sv_query.lua` |
 | `Database:Dialect()` | Server | `gamemode/core/database/sv_database.lua` |
+| `Database:DropWrite(op, message)` | Server | `gamemode/core/database/sv_batch.lua` |
 | `Database:Enqueue(op, key)` | Server | `gamemode/core/database/sv_batch.lua` |
 | `Database:Execute(statement, onSuccess, onError)` | Server | `gamemode/core/database/sv_database.lua` |
 | `Database:ExistingColumns(tableName, callback)` | Server | `gamemode/core/database/sv_schema.lua` |
@@ -181,6 +182,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Database:Insert(tableName, row, onSuccess, onError)` | Server | `gamemode/core/database/sv_query.lua` |
 | `Database:InsertSql(tableName, row)` | Server | `gamemode/core/database/sv_query.lua` |
 | `Database:IsReady()` | Server | `gamemode/core/database/sv_database.lua` |
+| `Database:KeepForRetry(retry, streak)` | Server | `gamemode/core/database/sv_batch.lua` |
 | `Database:Literal(value)` | Server | `gamemode/core/database/sv_database.lua` |
 | `Database:Migration(owner, version, run)` | Server | `gamemode/core/database/sv_schema.lua` |
 | `Database:NextId()` | Server | `gamemode/core/database/sv_database.lua` |
@@ -197,6 +199,8 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Database:Requeue(ops)` | Server | `gamemode/core/database/sv_batch.lua` |
 | `Database:RowValues(definition, row)` | Server | `gamemode/core/database/sv_query.lua` |
 | `Database:RunMigrations(done)` | Server | `gamemode/core/database/sv_schema.lua` |
+| `Database:Salvage(ops)` | Server | `gamemode/core/database/sv_batch.lua` |
+| `Database:Scoped(where, params)` | Server | `gamemode/core/database/sv_query.lua` |
 | `Database:Select(tableName, options, onSuccess, onError)` | Server | `gamemode/core/database/sv_query.lua` |
 | `Database:SetFlushInterval(seconds)` | Server | `gamemode/core/database/sv_batch.lua` |
 | `Database:SyncColumns(definition, done)` | Server | `gamemode/core/database/sv_schema.lua` |
@@ -369,6 +373,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Admin:AuditPage(filter, page, callback)` | Server | `gamemode/modules/admin/sv_audit_viewer.lua` |
 | `Admin:BanLengthProblem(actor, duration)` | Server | `gamemode/modules/admin/sv_authorize.lua` |
 | `Admin:BanMessage(punishment)` | Server | `gamemode/modules/admin/sv_enforcement.lua` |
+| `Admin:CanLift(actor, punishment, callback)` | Server | `gamemode/modules/admin/sv_punishments.lua` |
 | `Admin:CanTarget(actor, target, callback)` | Server | `gamemode/modules/admin/sv_authorize.lua` |
 | `Admin:Canonical(punishment)` | Server | `gamemode/modules/admin/sv_punishments.lua` |
 | `Admin:CleanReason(text)` | Server | `gamemode/modules/admin/sv_punishments.lua` |
@@ -403,6 +408,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Admin:IsSpectating(ply)` | Server | `gamemode/modules/admin/sv_spectate.lua` |
 | `Admin:KickMessage(punishment)` | Server | `gamemode/modules/admin/sv_enforcement.lua` |
 | `Admin:Lift(target, kind, actor, callback)` | Server | `gamemode/modules/admin/sv_punishments.lua` |
+| `Admin:LiftEach(punishments, actor, callback)` | Server | `gamemode/modules/admin/sv_punishments.lua` |
 | `Admin:LoadBans(done)` | Server | `gamemode/modules/admin/sv_enforcement.lua` |
 | `Admin:Log(action, actor, target, data)` | Server | `gamemode/modules/admin/sv_punishments.lua` |
 | `Admin:Moderate(actor, target, kind, duration, reason)` | Server | `gamemode/modules/admin/sv_authorize.lua` |
@@ -456,6 +462,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Business:Account(business)` | Server | `gamemode/modules/business/sv_business.lua` |
 | `Business:Apply(ply, business)` | Server | `gamemode/modules/business/sv_staff.lua` |
 | `Business:Close(business, actor)` | Server | `gamemode/modules/business/sv_business.lua` |
+| `Business:CloseStockFor(business, steamId)` | Server | `gamemode/modules/business/sv_staff.lua` |
 | `Business:CountShops(business)` | Server | `gamemode/modules/business/sv_shop.lua` |
 | `Business:Create(ply, name, callback)` | Server | `gamemode/modules/business/sv_business.lua` |
 | `Business:Deposit(ply, business, amount)` | Server | `gamemode/modules/business/sv_business.lua` |
@@ -469,6 +476,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Business:Listings(business)` | Server | `gamemode/modules/business/sv_shop.lua` |
 | `Business:Load(id, callback)` | Server | `gamemode/modules/business/sv_business.lua` |
 | `Business:Members(business)` | Server | `gamemode/modules/business/sv_business.lua` |
+| `Business:NameInUse(name)` | Server | `gamemode/modules/business/sv_business.lua` |
 | `Business:NameOf(ply)` | Shared | `gamemode/modules/business/sh_business.lua` |
 | `Business:Of(ply)` | Server | `gamemode/modules/business/sv_business.lua` |
 | `Business:OfShop(entity)` | Server | `gamemode/modules/business/sv_shop.lua` |
@@ -476,6 +484,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Business:OwnedBy(steamId)` | Server | `gamemode/modules/business/sv_business.lua` |
 | `Business:OwnerKey(business)` | Server | `gamemode/modules/business/sv_business.lua` |
 | `Business:PayAllWages()` | Server | `gamemode/modules/business/sv_staff.lua` |
+| `Business:PayOut(business, actor)` | Server | `gamemode/modules/business/sv_business.lua` |
 | `Business:PayWages(business)` | Server | `gamemode/modules/business/sv_staff.lua` |
 | `Business:PlaceShop(ply, business)` | Server | `gamemode/modules/business/sv_shop.lua` |
 | `Business:PriceBounds(itemId)` | Server | `gamemode/modules/business/sv_shop.lua` |
@@ -524,6 +533,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Chat:IsGroupMember(ply, id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:IsRadioMember(ply, id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:LifeDenial(ply, channel)` | Server | `gamemode/modules/chat/sv_chat.lua` |
+| `Chat:LocalIndex()` | Client | `gamemode/modules/chat/cl_chat.lua` |
 | `Chat:OnChannelRegistered(channel)` | Server | `gamemode/modules/chat/sv_commands.lua` |
 | `Chat:ParseMarkup(text, options)` | Shared | `gamemode/modules/chat/sh_markup.lua` |
 | `Chat:PrefersToSee(listener, channel)` | Server | `gamemode/modules/chat/sv_chat.lua` |
@@ -704,9 +714,11 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Economy:IsNearBank(ply)` | Server | `gamemode/modules/economy/sv_banking.lua` |
 | `Economy:IsOwnerLoaded(ownerType, ownerId)` | Server | `gamemode/modules/economy/sv_accounts.lua` |
 | `Economy:IsTracked(account)` | Server | `gamemode/modules/economy/sv_ledger.lua` |
+| `Economy:IsTransferable(accountType)` | Server | `gamemode/modules/economy/sv_banking.lua` |
 | `Economy:LoadOrders(steamId, done)` | Server | `gamemode/modules/economy/sv_recurring.lua` |
 | `Economy:LoadOwner(ownerType, ownerId, callback)` | Server | `gamemode/modules/economy/sv_accounts.lua` |
 | `Economy:LooseCashCount()` | Server | `gamemode/modules/economy/sv_cash.lua` |
+| `Economy:LooseCashOf(steamId)` | Server | `gamemode/modules/economy/sv_cash.lua` |
 | `Economy:OpenBank(ply)` | Server | `gamemode/modules/economy/sv_banking.lua` |
 | `Economy:OpenBankMenu()` | Client | `gamemode/modules/economy/ui/cl_bank.lua` |
 | `Economy:OrdersOf(steamId)` | Server | `gamemode/modules/economy/sv_recurring.lua` |
@@ -756,6 +768,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Economy:Transfer(from, to, amount, options)` | Server | `gamemode/modules/economy/sv_economy.lua` |
 | `Economy:TransferMinor(source, destination, minor, options)` | Server | `gamemode/modules/economy/sv_economy.lua` |
 | `Economy:TransferOffline(source, accountId, minor, options, callback)` | Server | `gamemode/modules/economy/sv_banking.lua` |
+| `Economy:TransferStored(source, accountId, minor, options, callback)` | Server | `gamemode/modules/economy/sv_banking.lua` |
 | `Economy:UnloadOrders(steamId)` | Server | `gamemode/modules/economy/sv_recurring.lua` |
 | `Economy:UnloadOwner(ownerType, ownerId)` | Server | `gamemode/modules/economy/sv_accounts.lua` |
 | `Economy:UnregisterAtm(entity)` | Server | `gamemode/modules/economy/sv_banking.lua` |
@@ -793,8 +806,8 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | --- | --- | --- |
 | `Hitman:Accept(customer, hitman, target, price)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
 | `Hitman:Answer(id, accepted)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
-| `Hitman:Ask(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
-| `Hitman:CanRequest(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:Ask(customer, hitman, target, quoted)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:CanRequest(customer, hitman, target, quoted)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
 | `Hitman:CheckLimits(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
 | `Hitman:CheckParties(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
 | `Hitman:Clear(id)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
@@ -808,9 +821,10 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Hitman:GetTarget(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
 | `Hitman:HasContract(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
 | `Hitman:IsBusy(hitman)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:IsCustomer(ply)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
 | `Hitman:IsHitman(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
 | `Hitman:OpenRequest(hitman)` | Client | `gamemode/modules/hitman/cl_hitman.lua` |
-| `Hitman:Request(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:Request(customer, hitman, target, quoted)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
 | `Hitman:SetPrice(ply, amount)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
 | `Hitman:Targets(hitman)` | Client | `gamemode/modules/hitman/cl_hitman.lua` |
 | `Hitman:TimeLeft(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
@@ -951,6 +965,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:ItemList(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:LoadItems(pending, ids, callback)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:LoadOwner(ownerType, ownerId, callback)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:LoadPersistentContainer(entity, ownerId)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
 | `Inventory:MergeInto(inventory, item, definition)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:MetaEquals(left, right)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:Model(inventory)` | Server | `gamemode/modules/inventory/sv_model.lua` |
@@ -1024,6 +1039,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:WeaponExists(class)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
 | `Inventory:WeightOf(item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:WorldItemCount()` | Server | `gamemode/modules/inventory/sv_world.lua` |
+| `Inventory:WorldItemsOf(steamId)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 
 ## DarkRP.Items
 
@@ -1190,6 +1206,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Permissions:LoadGroups(done)` | Server | `gamemode/modules/permissions/sv_store.lua` |
 | `Permissions:LoadRecord(steamId, callback)` | Server | `gamemode/modules/permissions/sv_store.lua` |
 | `Permissions:OnlinePlayer(steamId)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
+| `Permissions:Outranks(actor, identity, callback)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
 | `Permissions:OverrideVerdict(record, candidates, now)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
 | `Permissions:PrimaryOf(record)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
 | `Permissions:Refresh(ply)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
@@ -1201,10 +1218,12 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Permissions:SeedGroups()` | Server | `gamemode/modules/permissions/sv_store.lua` |
 | `Permissions:SetGroup(identity, groupId, options)` | Server | `gamemode/modules/permissions/sv_store.lua` |
 | `Permissions:SetGroupPermission(groupId, node, allow, options)` | Server | `gamemode/modules/permissions/sv_store.lua` |
+| `Permissions:StoredWeight(record)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
 | `Permissions:Sweep()` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
 | `Permissions:Sync(ply)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
 | `Permissions:SyncGroups(target)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
 | `Permissions:UpdateGroup(id, changes, options)` | Server | `gamemode/modules/permissions/sv_store.lua` |
+| `Permissions:WeightOf(identity, callback)` | Server | `gamemode/modules/permissions/sv_permissions.lua` |
 
 ## DarkRP.PlayerData
 
@@ -1220,6 +1239,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `PlayerData:GetPlaytime(ply)` | Shared, Server | `gamemode/modules/playerdata/sh_playtime.lua` |
 | `PlayerData:GetProfile(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:GetSession(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
+| `PlayerData:GetStored(steamId, key, callback)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:HasSession(steamId)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:IsLoaded(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:IsNew(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
@@ -1227,6 +1247,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `PlayerData:Lookup(steamId, callback)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:PublishPlaytime(ply)` | Server | `gamemode/modules/playerdata/sv_playtime.lua` |
 | `PlayerData:RegisterLoader(id, run)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
+| `PlayerData:Release(steamId)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:RunLoaders(ply, session)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:SaveProfile(session)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:Search(text, callback)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
@@ -1246,6 +1267,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Police:Arrest(target, officer, duration, reason)` | Server | `gamemode/modules/police/sv_arrest.lua` |
 | `Police:CanArrest(officer, target)` | Server | `gamemode/modules/police/sv_arrest.lua` |
 | `Police:CanInspect(officer, target)` | Server | `gamemode/modules/police/sv_search.lua` |
+| `Police:CanRelease(ply)` | Shared | `gamemode/modules/police/sh_police.lua` |
 | `Police:ClearJailPositions()` | Server | `gamemode/modules/police/sv_jail.lua` |
 | `Police:ClearWanted(target, officer)` | Server | `gamemode/modules/police/sv_wanted.lua` |
 | `Police:Confiscate(officer, target)` | Server | `gamemode/modules/police/sv_search.lua` |

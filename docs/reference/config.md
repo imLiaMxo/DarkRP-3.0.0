@@ -124,10 +124,12 @@ Keys marked *client* are replicated to players.
 | `economy.autoOpenChecking` | boolean | `true` | Open a current account for every new player. |
 | `economy.bankAnywhere` | boolean | `false` | Allow banking without standing at a cash machine. *(client)* |
 | `economy.deathDropPercent` | number | `0` | Share of carried cash dropped on death. |
+| `economy.droppedMoneyLifetime` | duration | `600` | Seconds before dropped cash disappears. Zero keeps it until picked up. |
 | `economy.interestCap` | money | `5000` | Largest single interest payment. Zero is unlimited. |
 | `economy.interestInterval` | duration | `1800` | Seconds between interest payments. |
 | `economy.interestRate` | number | `0.5` | Percent paid on savings each interval. *(client)* |
-| `economy.maxDroppedMoney` | integer | `50` | Loose cash entities allowed in the world at once. |
+| `economy.maxDroppedMoney` | integer | `200` | Loose cash entities allowed in the world at once. |
+| `economy.maxDroppedPerPlayer` | integer | `10` | Loose cash entities one player may have dropped at once. |
 | `economy.maxStandingOrders` | integer | `5` | Standing orders a player may have. *(client)* |
 | `economy.maxWallet` | money | `0` | Most cash a player may carry. Zero is unlimited. *(client)* |
 | `economy.mayorTaxLimit` | number | `30` | Highest tax rate that can be set without the economy.manage permission. *(client)* |
@@ -196,7 +198,8 @@ Keys marked *client* are replicated to players.
 | `inventory.containerWeight` | number | `100` | Weight a storage container can hold. Zero is unlimited. |
 | `inventory.equipmentSlots` | list | `["primary","secondary","melee","armor","accessory"]` | Named equipment slots every player has. *(client)* |
 | `inventory.itemModel` | string | `"models/props_junk/cardboard_box004a.mdl"` | Model used by dropped items that do not define one. |
-| `inventory.maxWorldItems` | integer | `150` | Dropped items allowed in the world at once. |
+| `inventory.maxWorldItems` | integer | `300` | Dropped items allowed in the world at once. |
+| `inventory.maxWorldItemsPerPlayer` | integer | `30` | Dropped items one player may have lying in the world at once. |
 | `inventory.playerSlots` | integer | `30` | Slots in a player's inventory. *(client)* |
 | `inventory.playerWeight` | number | `40` | Weight a player can carry. Zero is unlimited. *(client)* |
 | `inventory.stashModel` | string | `"models/props_c17/lockers001a.mdl"` | Model used by personal stashes. |
@@ -311,6 +314,7 @@ Keys marked *client* are replicated to players.
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `sandbox.allowSuicide` | boolean | `true` | Allow players to use the kill command. |
+| `sandbox.allowedProperties` | list | `["remover","extinguish","keepupright","gravity","collisio...` | Context menu properties everyone may use on their own entities. The rest need the sandbox.properties.restricted permission. |
 | `sandbox.allowedTools` | list | `{}` | When not empty, every tool outside this list needs the sandbox.tools.restricted permission. |
 | `sandbox.blockedEntities` | list | `["darkrp_*"]` | Entity classes that need the sandbox.spawn.restricted permission. A trailing * matches a prefix. |
 | `sandbox.blockedModels` | list | `["models/cranes/crane_frame.mdl","models/props_c17/oildru...` | Models nobody may spawn. |

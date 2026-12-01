@@ -73,7 +73,7 @@ Generated from the source. The arguments are named after what the code passes at
 | `CraftingProgressChanged` | notification | `active, completed` | crafting (client) |
 | `DatabaseError` | notification | `message, statement` | core (server) |
 | `DatabaseReady` | notification |  | core (server) |
-| `DatabaseWritesLost` | notification | `ops, message` | core (server) |
+| `DatabaseWritesLost` | notification | `data, message` | core (server) |
 | `DevOutput` | notification | `ply, lines` | devtools (server) |
 | `EconomyAccountsChanged` | notification |  | economy (client) |
 | `EconomyBankRequested` | notification |  | economy (client) |

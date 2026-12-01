@@ -59,8 +59,10 @@ Nodes are granted to the group in the *Default* column and every group that inhe
 | `property.keys.all` | admin | Lock and unlock any door. |
 | `property.manage` | superadmin | Change which doors can be owned, their groups and prices, and force sales. |
 | `sandbox.cleanup` | admin | Remove the entities of other players. |
+| `sandbox.drive` | admin | Drive entities from the context menu. |
 | `sandbox.limits.bypass` | superadmin | Ignore the prop limit and spawn cooldown. |
 | `sandbox.noclip` | admin | Use noclip. |
+| `sandbox.properties.restricted` | admin | Use context menu properties that are restricted by the server. |
 | `sandbox.spawn.effects` | admin | Spawn effects. |
 | `sandbox.spawn.entities` | admin | Spawn scripted entities from the spawn menu. |
 | `sandbox.spawn.npcs` | admin | Spawn NPCs. |

@@ -247,8 +247,14 @@ function PlayerData:Begin(ply)
 		self:Fail(ply, session, "timed out")
 	end)
 
+	local function load()
+		if not IsValid(ply) or self.sessions[ply] ~= session then return end
+
+		self:RunLoaders(ply, session)
+	end
+
 	local function start()
-		Database:OnReady(function() self:RunLoaders(ply, session) end)
+		Database:OnReady(function() Database:Flush(load) end)
 	end
 
 	local pendingUnload = self.unloading[steamId]

@@ -6,6 +6,8 @@ local Vars = DarkRP.Vars
 local Config = DarkRP.Config
 local Events = DarkRP.Events
 local PlayerData = DarkRP.PlayerData
+local Database = DarkRP.Database
+local Util = DarkRP.Util
 local MAX_DEPTH = Permissions.MAX_DEPTH
 local PERMANENT = 0
 local RESYNC_DELAY = 0.1
@@ -169,6 +171,74 @@ function Permissions:Refresh(ply)
 	if previous ~= primary then
 		Events:Emit("PlayerGroupChanged", ply, primary, previous)
 	end
+end
+
+local function nativeWeight(steamId)
+	if not Config:Get("permissions.trustNativeGroups") then return 0 end
+
+	local entry = util.GetUserGroups()[util.SteamIDFrom64(steamId)]
+	local group = entry and Permissions.groups[entry.group]
+
+	return group and group.weight or 0
+end
+
+function Permissions:StoredWeight(record)
+	local weight, now = 0, os.time()
+
+	for groupId, expires in pairs(record.groups) do
+		local group = self.groups[groupId]
+
+		if group and isActive(expires, now) then
+			weight = math.max(weight, group.weight)
+		end
+	end
+
+	return weight
+end
+
+function Permissions:WeightOf(identity, callback)
+	local steamId = Util.SteamId64(identity)
+	local ply = steamId and self:OnlinePlayer(steamId)
+
+	if ply then
+		callback(self:GetWeight(ply))
+
+		return
+	end
+
+	if not steamId then
+		callback(nil)
+
+		return
+	end
+
+	Database:Flush(function()
+		self:LoadRecord(steamId, function(record)
+			callback(not record.failed and math.max(self:StoredWeight(record), nativeWeight(steamId)) or nil)
+		end)
+	end)
+end
+
+function Permissions:Outranks(actor, identity, callback)
+	local byPlayer = IsValid(actor)
+
+	if not byPlayer or actor:SteamID64() == Util.SteamId64(identity) then
+		callback(true)
+
+		return
+	end
+
+	self:WeightOf(identity, function(weight)
+		if not IsValid(actor) or weight == nil then
+			callback(false)
+
+			return
+		end
+
+		local own = self:GetWeight(actor)
+
+		callback(own > weight or (own == weight and Config:Get("permissions.equalRankTargeting") == true))
+	end)
 end
 
 function Permissions:InvalidateAll()

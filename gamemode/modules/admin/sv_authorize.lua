@@ -7,7 +7,6 @@ local Util = DarkRP.Util
 local Commands = DarkRP.Commands
 local Permissions = DarkRP.Permissions
 local PlayerData = DarkRP.PlayerData
-local PERMANENT = 0
 local DATE_FORMAT = "%Y-%m-%d %H:%M"
 
 local LIFT_NODES = {ban = "admin.unban", mute = "admin.mute", gag = "admin.gag"}
@@ -27,44 +26,11 @@ function Admin:ActorName(actor)
 end
 
 function Admin:TargetWeight(steamId, callback)
-	local ply = PlayerData:GetOnline(steamId)
-
-	if ply then
-		callback(Permissions:GetWeight(ply))
-
-		return
-	end
-
-	Permissions:Describe(steamId, function(record)
-		local weight, now = 0, os.time()
-
-		for groupId, expires in pairs(record.groups) do
-			local group = Permissions:GetGroup(groupId)
-			local active = expires == PERMANENT or expires > now
-
-			if group and active then
-				weight = math.max(weight, group.weight)
-			end
-		end
-
-		callback(weight)
-	end)
+	Permissions:WeightOf(steamId, callback)
 end
 
 function Admin:CanTarget(actor, target, callback)
-	local steamId = Util.SteamId64(target)
-
-	if not IsValid(actor) or actor:SteamID64() == steamId then
-		callback(true)
-
-		return
-	end
-
-	self:TargetWeight(steamId, function(weight)
-		local own = Permissions:GetWeight(actor)
-
-		callback(own > weight or (own == weight and Config:Get("permissions.equalRankTargeting")))
-	end)
+	Permissions:Outranks(actor, target, callback)
 end
 
 function Admin:BanLengthProblem(actor, duration)

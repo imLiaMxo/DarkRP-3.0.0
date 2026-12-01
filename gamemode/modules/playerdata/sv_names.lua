@@ -7,8 +7,9 @@ local Vars = DarkRP.Vars
 local Config = DarkRP.Config
 local Commands = DarkRP.Commands
 local Util = DarkRP.Util
-local NAME_PATTERN = "^[%w%s'%.%-]+$"
-local REPEATED_SPACE = "%s%s"
+local NAME_PATTERN = "^[%w '%.%-]+$"
+local REPEATED_SPACE = "  "
+local SPACE = " "
 local CHANGED_AT_KEY = "name_changed_at"
 local RESET_WORDS = {reset = true, clear = true, none = true}
 
@@ -30,7 +31,8 @@ function PlayerData:ValidateName(ply, name)
 	local minimum, maximum = Config:Get("players.nameMinLength"), Config:Get("players.nameMaxLength")
 
 	if #name < minimum or #name > maximum then return false, "players.name_length", minimum, maximum end
-	if not string.match(name, NAME_PATTERN) or string.find(name, REPEATED_SPACE) then return false, "players.name_characters" end
+	if not string.match(name, NAME_PATTERN) or string.find(name, REPEATED_SPACE, 1, true) then return false, "players.name_characters" end
+	if string.sub(name, 1, 1) == SPACE or string.sub(name, -1) == SPACE then return false, "players.name_characters" end
 	if isTakenOnline(ply, name) then return false, "players.name_taken" end
 
 	local allowed, reason = Events:Query("CanPlayerChangeName", ply, name)
@@ -70,10 +72,12 @@ function PlayerData:SetName(ply, name, callback)
 		return
 	end
 
-	Database:First("darkrp_players", {where = {rp_name = name}}, function(row)
+	local steamId = ply:SteamID64()
+
+	Database:First("darkrp_players", {where = {"(rp_name = ? OR name = ?) AND steamid <> ?", name, name, steamId}}, function(row)
 		if not IsValid(ply) then return end
 
-		if row and row.steamid ~= ply:SteamID64() then
+		if row then
 			callback(false, "players.name_taken")
 
 			return

@@ -20,15 +20,6 @@ local function describeTarget(steamId)
 	return ply and ply:Nick() or steamId
 end
 
-local function outranks(actor, steamId)
-	if not IsValid(actor) then return true end
-
-	local target = player.GetBySteamID64(steamId)
-	if not target then return true end
-
-	return Permissions:CanTarget(actor, target)
-end
-
 local function canAssign(actor, groupId)
 	if not IsValid(actor) then return true end
 
@@ -37,10 +28,30 @@ local function canAssign(actor, groupId)
 	return group ~= nil and group.weight < Permissions:GetWeight(actor)
 end
 
-local function guard(actor, steamId, groupId)
-	if not outranks(actor, steamId) then return "permissions.outranked" end
-	if groupId and not Permissions:GetGroup(groupId) then return "permissions.unknown_group", groupId end
-	if groupId and not canAssign(actor, groupId) then return "permissions.cannot_assign" end
+local function holds(actor, node)
+	return not IsValid(actor) or Permissions:Has(actor, node)
+end
+
+local function authorise(actor, steamId, groupId, proceed)
+	if groupId and not Permissions:GetGroup(groupId) then
+		Commands:Reply(actor, "error", "permissions.unknown_group", groupId)
+
+		return
+	end
+
+	if groupId and not canAssign(actor, groupId) then
+		Commands:Reply(actor, "error", "permissions.cannot_assign")
+
+		return
+	end
+
+	Permissions:Outranks(actor, steamId, function(allowed)
+		if allowed then
+			proceed()
+		else
+			Commands:Reply(actor, "error", "permissions.outranked")
+		end
+	end)
 end
 
 local function finish(actor, ok, problem, phrase, ...)
@@ -64,20 +75,14 @@ local function membershipCommand(name, method, phrase)
 			{name = "duration", type = "duration", optional = true},
 		},
 		run = function(actor, args)
-			local problem, detail = guard(actor, args.target, args.group)
+			authorise(actor, args.target, args.group, function()
+				local ok, failure = Permissions[method](Permissions, args.target, args.group, {
+					duration = args.duration,
+					actor = actor,
+				})
 
-			if problem then
-				Commands:Reply(actor, "error", problem, detail)
-
-				return
-			end
-
-			local ok, failure = Permissions[method](Permissions, args.target, args.group, {
-				duration = args.duration,
-				actor = actor,
-			})
-
-			finish(actor, ok, failure, phrase, describeTarget(args.target), args.group, durationSuffix(args.duration))
+				finish(actor, ok, failure, phrase, describeTarget(args.target), args.group, durationSuffix(args.duration))
+			end)
 		end,
 	})
 end
@@ -93,21 +98,21 @@ local function overrideCommand(name, allow, phrase)
 			{name = "duration", type = "duration", optional = true},
 		},
 		run = function(actor, args)
-			local problem = guard(actor, args.target)
-
-			if problem then
-				Commands:Reply(actor, "error", problem)
+			if allow and not holds(actor, args.node) then
+				Commands:Reply(actor, "error", "permissions.cannot_assign")
 
 				return
 			end
 
-			local ok, failure = Permissions:Grant(args.target, args.node, {
-				allow = allow,
-				duration = args.duration,
-				actor = actor,
-			})
+			authorise(actor, args.target, nil, function()
+				local ok, failure = Permissions:Grant(args.target, args.node, {
+					allow = allow,
+					duration = args.duration,
+					actor = actor,
+				})
 
-			finish(actor, ok, failure, phrase, describeTarget(args.target), args.node, durationSuffix(args.duration))
+				finish(actor, ok, failure, phrase, describeTarget(args.target), args.node, durationSuffix(args.duration))
+			end)
 		end,
 	})
 end
@@ -123,17 +128,11 @@ MODULE:Command("removegroup", {
 	audit = true,
 	args = {{name = "target", type = "steamid"}, {name = "group", type = "string"}},
 	run = function(actor, args)
-		local problem = guard(actor, args.target)
+		authorise(actor, args.target, nil, function()
+			local ok, failure = Permissions:RemoveFromGroup(args.target, args.group, {actor = actor})
 
-		if problem then
-			Commands:Reply(actor, "error", problem)
-
-			return
-		end
-
-		local ok, failure = Permissions:RemoveFromGroup(args.target, args.group, {actor = actor})
-
-		finish(actor, ok, failure, "permissions.group_removed", describeTarget(args.target), args.group)
+			finish(actor, ok, failure, "permissions.group_removed", describeTarget(args.target), args.group)
+		end)
 	end,
 })
 
@@ -143,17 +142,11 @@ MODULE:Command("revoke", {
 	audit = true,
 	args = {{name = "target", type = "steamid"}, {name = "node", type = "string"}},
 	run = function(actor, args)
-		local problem = guard(actor, args.target)
+		authorise(actor, args.target, nil, function()
+			local ok, failure = Permissions:Revoke(args.target, args.node, {actor = actor})
 
-		if problem then
-			Commands:Reply(actor, "error", problem)
-
-			return
-		end
-
-		local ok, failure = Permissions:Revoke(args.target, args.node, {actor = actor})
-
-		finish(actor, ok, failure, "permissions.revoked", args.node, describeTarget(args.target))
+			finish(actor, ok, failure, "permissions.revoked", args.node, describeTarget(args.target))
+		end)
 	end,
 })
 
@@ -171,6 +164,14 @@ MODULE:Command("groupperm", {
 
 		if state ~= "clear" and STATES[state] == nil then
 			Commands:Reply(actor, "error", "permissions.invalid_state")
+
+			return
+		end
+
+		local permitted = canAssign(actor, args.group) and (STATES[state] ~= true or holds(actor, args.node))
+
+		if Permissions:GetGroup(args.group) and not permitted then
+			Commands:Reply(actor, "error", "permissions.cannot_assign")
 
 			return
 		end
@@ -194,7 +195,10 @@ MODULE:Command("creategroup", {
 	run = function(actor, args)
 		local id = string.lower(args.id)
 
-		if IsValid(actor) and args.weight >= Permissions:GetWeight(actor) then
+		local parent = string.lower(args.parent)
+		local tooHigh = IsValid(actor) and args.weight >= Permissions:GetWeight(actor)
+
+		if tooHigh or (Permissions:GetGroup(parent) and not canAssign(actor, parent)) then
 			Commands:Reply(actor, "error", "permissions.cannot_assign")
 
 			return
@@ -202,7 +206,7 @@ MODULE:Command("creategroup", {
 
 		local ok, failure = Permissions:CreateGroup(id, {
 			name = args.name,
-			parent = string.lower(args.parent),
+			parent = parent,
 			weight = args.weight,
 		}, {actor = actor})
 
@@ -216,6 +220,12 @@ MODULE:Command("deletegroup", {
 	audit = true,
 	args = {{name = "id", type = "string"}},
 	run = function(actor, args)
+		if Permissions:GetGroup(string.lower(args.id)) and not canAssign(actor, string.lower(args.id)) then
+			Commands:Reply(actor, "error", "permissions.cannot_assign")
+
+			return
+		end
+
 		local ok, failure = Permissions:DeleteGroup(string.lower(args.id), {actor = actor})
 
 		finish(actor, ok, failure, "permissions.group_deleted", args.id)

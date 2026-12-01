@@ -89,7 +89,7 @@ local function openContextMenu(panel)
 	if not record or not view or not view.mine then return end
 
 	local definition = Items:Get(record.item)
-	local options = DermaMenu()
+	local options = UI:ContextMenu()
 
 	if view.type == "equipment" then
 		options:AddOption(L("inventory.action_unequip"), function() Inventory:RequestUnequip(panel.slot) end)
@@ -142,7 +142,7 @@ local function describe(panel)
 	if not record then return nil end
 
 	local definition = Items:Get(record.item)
-	local lines = {Items:GetName(definition), Items:GetDescription(definition)}
+	local lines = {Items:GetDescription(definition)}
 
 	if record.serial ~= "" then
 		lines[#lines + 1] = L("inventory.serial", record.serial)
@@ -152,7 +152,7 @@ local function describe(panel)
 		lines[#lines + 1] = L("inventory.durability", record.durability / definition.maxDurability * FULL_PERCENT)
 	end
 
-	return table.concat(lines, "\n")
+	return Items:GetName(definition), table.concat(lines, "\n")
 end
 
 local function createSlot(parent, handle, slot, caption)
@@ -186,9 +186,7 @@ local function createSlot(parent, handle, slot, caption)
 		target:DragMouseRelease(code)
 	end
 
-	panel.Think = function(target)
-		target:SetTooltip(describe(target))
-	end
+	UI:Tooltip(panel, describe)
 
 	return panel
 end
@@ -316,7 +314,7 @@ function menu.Open()
 	menu.Close(true)
 
 	local external = Inventory:GetExternal()
-	local frame = UI:Frame(L("inventory.title"), 0, FRAME_HEIGHT)
+	local frame = UI:Frame(L("inventory.title"), 0, FRAME_HEIGHT, "bag")
 
 	frame:SetWide(frameWidth(external ~= nil))
 	frame:Center()

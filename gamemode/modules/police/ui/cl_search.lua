@@ -14,7 +14,7 @@ end
 
 local function show(target, licensed, weapons, items)
 	local name = IsValid(target) and target:Nick() or ""
-	local frame = UI:Frame(L("police.search_header", name), FRAME_WIDTH, FRAME_HEIGHT)
+	local frame = UI:Frame(L("police.search_header", name), FRAME_WIDTH, FRAME_HEIGHT, "search")
 	local scroll = UI:Scroll(frame)
 
 	scroll:Dock(FILL)

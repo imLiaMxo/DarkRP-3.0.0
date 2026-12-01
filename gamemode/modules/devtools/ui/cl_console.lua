@@ -117,7 +117,7 @@ vgui.Register("DarkRP.DevLog", VIEW, "DPanel")
 local function buildFilters(parent, target)
 	local gap = UI:Metric("gap")
 	local filters = UI:Row(parent)
-	local level = vgui.Create("DComboBox", filters)
+	local level = UI:Dropdown(filters)
 
 	level:Dock(LEFT)
 	level:SetWide(UI:Scale(FILTER_WIDTH))
@@ -190,7 +190,7 @@ function Dev:OpenConsole()
 		self.consoleFrame:Close()
 	end
 
-	self.consoleFrame = UI:Frame(L("dev.console_title"), CONSOLE_WIDTH, CONSOLE_HEIGHT)
+	self.consoleFrame = UI:Frame(L("dev.console_title"), CONSOLE_WIDTH, CONSOLE_HEIGHT, "terminal")
 	self:BuildConsole(self.consoleFrame)
 
 	return self.consoleFrame
@@ -200,6 +200,7 @@ MODULE:On("InterfaceRescaled", "rebuild-mono-font", buildMonoFont)
 
 UI.Menu:RegisterTab("devconsole", {
 	title = "dev.tab",
+	icon = "code",
 	order = TAB_ORDER,
 	canSee = function() return Dev:CanUseConsole() end,
 	build = function(parent) Dev:BuildConsole(parent) end,

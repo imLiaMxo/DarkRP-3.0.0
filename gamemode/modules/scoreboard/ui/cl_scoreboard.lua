@@ -6,10 +6,12 @@ local Config = DarkRP.Config
 local Permissions = DarkRP.Permissions
 local BOARD_WIDTH = 760
 local BOARD_HEIGHT = 0.7
-local HEADER_HEIGHT = 64
-local ROW_HEIGHT = 34
-local TEAM_HEIGHT = 28
-local ACCENT_WIDTH = 4
+local HEADER_HEIGHT = 58
+local ROW_HEIGHT = 40
+local TEAM_HEIGHT = 30
+local AVATAR_SIZE = 28
+local AVATAR_RESOLUTION = 32
+local COUNT_ICON_SCALE = 1.1
 local DEFAULT_GROUP = "user"
 local REFRESH_INTERVAL = 1
 local ROW_GAP = 2
@@ -34,15 +36,15 @@ local function groupLabel(ply)
 end
 
 local function openPlayerMenu(ply)
-	local menu = DermaMenu()
+	local menu = UI:ContextMenu()
 
 	menu:AddOption(L("scoreboard.copy_steamid"), function()
 		SetClipboardText(ply:SteamID())
-	end)
+	end, "copy")
 
 	menu:AddOption(L("scoreboard.open_profile"), function()
 		ply:ShowProfile()
-	end)
+	end, "user")
 
 	menu:Open()
 end
@@ -52,14 +54,17 @@ local function addTeamHeader(parent, teamIndex)
 	local color = team.GetColor(teamIndex)
 	local name = team.GetName(teamIndex)
 
-	header.Paint = function(_, width, height)
-		UI:Box(0, 0, UI:Scale(ACCENT_WIDTH), height, color, 0)
+	header.Paint = function(_, _, height)
+		UI:Rect(0, 0, UI:Metric("accentWidth"), height, color)
 		UI:Text(name, "BodyBold", UI:Metric("padding"), height / 2, color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	end
 end
 
 local function addPlayerRow(parent, ply)
 	local row = vgui.Create("DButton", parent)
+	local avatarSize = UI:Scale(AVATAR_SIZE)
+	local inset = (UI:Scale(ROW_HEIGHT) - avatarSize) / 2
+	local avatar = vgui.Create("AvatarImage", row)
 
 	row:SetText("")
 	row:Dock(TOP)
@@ -67,21 +72,28 @@ local function addPlayerRow(parent, ply)
 	row:DockMargin(0, 0, 0, UI:Scale(ROW_GAP))
 	row.DoRightClick = function() openPlayerMenu(ply) end
 	row.DoClick = row.DoRightClick
+	avatar:SetPos(inset, inset)
+	avatar:SetSize(avatarSize, avatarSize)
+	avatar:SetPlayer(ply, AVATAR_RESOLUTION)
+	avatar:SetMouseInputEnabled(false)
 
 	row.Paint = function(control, width, height)
-		if not IsValid(ply) then return end
+		if not IsValid(ply) then return true end
 
+		local colors = UI.colors
 		local padding = UI:Metric("padding")
 		local label, color = groupLabel(ply)
 
-		UI:Box(0, 0, width, height, control:IsHovered() and UI.colors.hover or UI.colors.surface)
-		UI:Text(ply:Nick(), "Body", padding, height / 2, UI.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		UI:Box(0, 0, width, height, control:IsHovered() and colors.hover or colors.surface)
+		UI:Text(ply:Nick(), "Body", inset * 2 + avatarSize, height / 2, colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 
 		if label then
-			UI:Text(label, "Small", width / 2, height / 2, color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+			UI:Badge(label, "Small", width / 2, height / 2, colors.raised, color)
 		end
 
-		UI:Text(L("scoreboard.ping", ply:Ping()), "Small", width - padding, height / 2, UI.colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+		UI:Text(L("scoreboard.ping", ply:Ping()), "Small", width - padding, height / 2, colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+
+		return true
 	end
 end
 
@@ -108,23 +120,31 @@ local function populate(list)
 	end
 end
 
+local function paintBoard(_, width, height)
+	local colors = UI.colors
+	local radius = UI:Metric("radius")
+	local padding = UI:Metric("padding")
+	local header = UI:Scale(HEADER_HEIGHT)
+	local iconSize = UI:Metric("iconSize") * COUNT_ICON_SCALE
+	local count = L("scoreboard.players", player.GetCount(), game.MaxPlayers())
+	local countWidth = UI:TextSize(count, "Body")
+
+	UI:Surface(0, 0, width, height, colors.background)
+	UI:BoxEx(0, 0, width, header, colors.surface, radius, radius, 0, 0)
+	UI:Heading(Config:Get("interface.serverName"), padding, 0, header, "Title")
+	UI:Text(count, "Body", width - padding, header / 2, colors.text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+	UI:Icon("users", width - padding * 2 - countWidth, header / 2, iconSize, colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+end
+
 local function create()
 	local _, screenHeight = UI:ScreenSize()
+	local padding = UI:Metric("padding")
 	local panel = vgui.Create("DarkRP.Panel")
 
-	panel:SetFill("background")
 	panel:SetSize(UI:Scale(BOARD_WIDTH), screenHeight * BOARD_HEIGHT)
 	panel:Center()
-	panel:DockPadding(UI:Metric("padding"), UI:Scale(HEADER_HEIGHT), UI:Metric("padding"), UI:Metric("padding"))
-
-	panel.PaintOver = function(_, width)
-		local padding = UI:Metric("padding")
-		local count = L("scoreboard.players", player.GetCount(), game.MaxPlayers())
-
-		UI:Text(Config:Get("interface.serverName"), "Title", padding, padding)
-		UI:Text(count, "Body", width - padding, padding, UI.colors.muted, TEXT_ALIGN_RIGHT)
-	end
-
+	panel:DockPadding(padding, UI:Scale(HEADER_HEIGHT) + padding, padding, padding)
+	panel.Paint = paintBoard
 	panel.list = UI:Scroll(panel)
 	panel.list:Dock(FILL)
 	panel.nextRefresh = 0

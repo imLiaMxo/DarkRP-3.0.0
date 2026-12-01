@@ -95,6 +95,7 @@ local interface = DarkRP.Services:Get("UI")
 if interface then
 	interface.Menu:RegisterTab("jobs", {
 		title = "jobs.tab",
+		icon = "briefcase",
 		order = TAB_ORDER,
 		build = function(parent) build(interface, parent) end,
 	})

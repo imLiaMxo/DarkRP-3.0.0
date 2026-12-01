@@ -26,6 +26,7 @@ end
 
 UI.Menu:RegisterTab("laws", {
 	title = "police.tab_laws",
+	icon = "book",
 	order = TAB_ORDER,
 	build = build,
 })

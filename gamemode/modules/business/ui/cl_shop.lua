@@ -54,7 +54,7 @@ local function show(view)
 		frame:Close()
 	end
 
-	frame = UI:Frame(L("business.shop_title", view.name), FRAME_WIDTH, FRAME_HEIGHT)
+	frame = UI:Frame(L("business.shop_title", view.name), FRAME_WIDTH, FRAME_HEIGHT, "shop")
 
 	if view.description ~= "" then
 		addHeader(frame, view.description, UI.colors.text)

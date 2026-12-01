@@ -41,6 +41,7 @@ end
 
 UI.Menu:RegisterTab("business", {
 	title = "business.tab",
+	icon = "building",
 	order = TAB_ORDER,
 	build = build,
 })

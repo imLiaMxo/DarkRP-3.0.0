@@ -136,13 +136,13 @@ end
 
 function UI:Bar(x, y, width, height, fraction, color, background)
 	local filled = math.Round(width * math.Clamp(fraction, 0, 1))
-	local radius = height / 2
+	local radius = math.min(height / 2, self:Metric("radius"))
 
 	self:Box(x, y, width, height, background or self.colors.raised, radius)
 
 	if filled <= 0 then return end
 
-	self:Box(x, y, math.max(filled, height), height, color, radius)
+	self:Box(x, y, filled, height, color, math.min(radius, filled / 2))
 end
 
 function UI:Badge(text, font, x, y, fill, color)

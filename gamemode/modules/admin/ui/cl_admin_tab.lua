@@ -46,6 +46,7 @@ end
 
 UI.Menu:RegisterTab("admin", {
 	title = "admin.tab",
+	icon = "shield",
 	order = TAB_ORDER,
 	canSee = function() return Permissions:Has(LocalPlayer(), "admin.menu") end,
 	build = build,

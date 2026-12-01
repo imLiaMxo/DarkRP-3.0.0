@@ -127,7 +127,7 @@ function panel.Open(stationId, station)
 	local title = definition and L(definition.name) or L("crafting.title")
 	local recipes = visibleRecipes(stationId)
 
-	panel.frame = UI:Frame(title, FRAME_WIDTH, FRAME_HEIGHT)
+	panel.frame = UI:Frame(title, FRAME_WIDTH, FRAME_HEIGHT, "hammer")
 	buildProgress(panel.frame)
 
 	local scroll = UI:Scroll(panel.frame)

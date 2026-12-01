@@ -76,6 +76,7 @@ end
 
 UI.Menu:RegisterTab("shop", {
 	title = "market.tab",
+	icon = "cart",
 	order = TAB_ORDER,
 	build = build,
 })

@@ -4,9 +4,22 @@ local UI = DarkRP.UI
 local L = DarkRP.L
 local Lang = DarkRP.Lang
 local TAB_ORDER = 900
-local CONTROL_WIDTH = 260
+local CONTROL_WIDTH = 300
 local CATEGORY_PREFIX = "preferences.category."
 local DEFAULT_DECIMALS = 2
+local DEFAULT_ICON = "sliders"
+
+local CATEGORY_ICONS = {
+	general = "gear",
+	interface = "palette",
+	hud = "display",
+	notifications = "bell",
+	chat = "chat",
+	voice = "mic",
+	inventory = "bag",
+	controls = "controller",
+	voting = "check",
+}
 
 local function labelOf(definition)
 	return definition.label and L(definition.label) or definition.key
@@ -20,76 +33,50 @@ end
 
 local BUILDERS = {}
 
-function BUILDERS.boolean(row, definition)
-	local button = UI:Button(row, "", nil)
-
-	local function refresh()
-		local enabled = Preferences:Get(definition.key)
-
-		button:SetLabel(L(enabled and "preferences.on" or "preferences.off"))
-		button:SetVariant(enabled and "success" or "default")
-	end
-
-	button.DoClick = function()
-		Preferences:Set(definition.key, not Preferences:Get(definition.key))
-		refresh()
-	end
-
-	refresh()
-
-	return button
+function BUILDERS.boolean(parent, definition)
+	return UI:Toggle(parent, Preferences:Get(definition.key) == true, function(checked)
+		Preferences:Set(definition.key, checked)
+	end), true
 end
 
-local function buildSlider(row, definition, decimals)
-	local slider = vgui.Create("DNumSlider", row)
+local function buildSlider(parent, definition, decimals)
+	local slider = UI:Slider(parent, definition.min or 0, definition.max or 100, Preferences:Get(definition.key), decimals)
 
-	slider:SetText("")
-	slider:SetMin(definition.min or 0)
-	slider:SetMax(definition.max or 100)
-	slider:SetDecimals(decimals)
-	slider:SetValue(Preferences:Get(definition.key))
-	slider.OnValueChanged = function(_, value)
-		Preferences:Set(definition.key, math.Round(value, decimals))
+	slider.OnRelease = function(_, value)
+		Preferences:Set(definition.key, value)
 	end
 
 	return slider
 end
 
-function BUILDERS.number(row, definition)
-	return buildSlider(row, definition, DEFAULT_DECIMALS)
+function BUILDERS.number(parent, definition)
+	return buildSlider(parent, definition, DEFAULT_DECIMALS)
 end
 
-function BUILDERS.integer(row, definition)
-	return buildSlider(row, definition, 0)
+function BUILDERS.integer(parent, definition)
+	return buildSlider(parent, definition, 0)
 end
 
-function BUILDERS.enum(row, definition)
-	local combo = vgui.Create("DComboBox", row)
+function BUILDERS.enum(parent, definition)
+	local dropdown = UI:Dropdown(parent, "", function(option)
+		Preferences:Set(definition.key, option)
+	end)
 
 	for _, option in ipairs(definition.options) do
-		combo:AddChoice(option, option, option == Preferences:Get(definition.key))
+		dropdown:AddChoice(option, option, option == Preferences:Get(definition.key))
 	end
 
-	combo.OnSelect = function(_, _, _, option)
-		Preferences:Set(definition.key, option)
-	end
-
-	return combo
+	return dropdown
 end
 
-function BUILDERS.key(row, definition)
-	local binder = vgui.Create("DBinder", row)
-
-	binder:SetValue(Preferences:Get(definition.key))
-	binder.OnChange = function(_, code)
+function BUILDERS.key(parent, definition)
+	return UI:Binder(parent, Preferences:Get(definition.key), function(code)
 		Preferences:Set(definition.key, code)
-	end
-
-	return binder
+	end)
 end
 
-function BUILDERS.string(row, definition)
-	local entry = UI:TextEntry(row)
+function BUILDERS.string(parent, definition)
+	local entry = UI:TextEntry(parent)
 
 	entry:SetText(Preferences:Get(definition.key))
 	entry.OnEnter = function(control)
@@ -103,36 +90,40 @@ local function addPreference(parent, definition)
 	local builder = BUILDERS[definition.control] or BUILDERS[definition.type]
 	if not builder then return end
 
-	local row = UI:Row(parent)
-	local label = UI:Label(row, labelOf(definition), "Body")
+	local control, fixed = builder(parent, definition)
 
-	label:Dock(FILL)
+	if not fixed then
+		control:SetWide(UI:Scale(CONTROL_WIDTH))
+	end
 
-	local control = builder(row, definition)
-
-	control:Dock(RIGHT)
-	control:SetWide(UI:Scale(CONTROL_WIDTH))
+	UI:Field(parent, labelOf(definition), control)
 end
 
-local function build(parent)
+local function buildCategory(parent, category)
 	local scroll = UI:Scroll(parent)
 
 	scroll:Dock(FILL)
 
+	for _, definition in ipairs(category.definitions) do
+		addPreference(scroll, definition)
+	end
+end
+
+local function build(parent)
+	local tabs = UI:Tabs(parent)
+
+	tabs:Dock(FILL)
+
 	for _, category in ipairs(Preferences:Categories()) do
-		local heading = UI:Label(scroll, categoryTitle(category.name), "Heading", UI.colors.accent)
-
-		heading:Dock(TOP)
-		heading:DockMargin(0, UI:Metric("gap"), 0, UI:Metric("gap"))
-
-		for _, definition in ipairs(category.definitions) do
-			addPreference(scroll, definition)
-		end
+		tabs:AddTab(category.name, categoryTitle(category.name), CATEGORY_ICONS[category.name] or DEFAULT_ICON, function(content)
+			buildCategory(content, category)
+		end)
 	end
 end
 
 UI.Menu:RegisterTab("preferences", {
 	title = "preferences.tab",
+	icon = "gear",
 	order = TAB_ORDER,
 	build = build,
 })

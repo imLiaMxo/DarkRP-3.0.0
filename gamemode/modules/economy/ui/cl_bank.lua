@@ -42,7 +42,7 @@ local function selected()
 end
 
 local function openStatement(accountId, lines)
-	local frame = UI:Frame(L("economy.bank_statement"), STATEMENT_WIDTH, STATEMENT_HEIGHT)
+	local frame = UI:Frame(L("economy.bank_statement"), STATEMENT_WIDTH, STATEMENT_HEIGHT, "receipt")
 	local scroll = UI:Scroll(frame)
 
 	scroll:Dock(FILL)
@@ -227,7 +227,7 @@ function Economy:OpenBankMenu()
 		bank.frame:Close()
 	end
 
-	bank.frame = UI:Frame(L("economy.bank_title"), FRAME_WIDTH, FRAME_HEIGHT)
+	bank.frame = UI:Frame(L("economy.bank_title"), FRAME_WIDTH, FRAME_HEIGHT, "bank")
 
 	local cash = UI:Label(bank.frame, "", "Body", UI.colors.muted)
 

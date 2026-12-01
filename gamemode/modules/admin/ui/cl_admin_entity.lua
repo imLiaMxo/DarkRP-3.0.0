@@ -29,7 +29,7 @@ local function show(info)
 		frame:Close()
 	end
 
-	frame = UI:Frame(L("admin.entity_title"), FRAME_WIDTH, FRAME_HEIGHT)
+	frame = UI:Frame(L("admin.entity_title"), FRAME_WIDTH, FRAME_HEIGHT, "box")
 
 	local scroll = UI:Scroll(frame)
 	local position = info.position

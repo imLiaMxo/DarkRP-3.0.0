@@ -172,7 +172,7 @@ function panel.Open(state)
 
 	local name = IsValid(state.partner) and state.partner:Nick() or ""
 
-	panel.frame = UI:Frame(L("trading.title", name), FRAME_WIDTH, FRAME_HEIGHT)
+	panel.frame = UI:Frame(L("trading.title", name), FRAME_WIDTH, FRAME_HEIGHT, "trade")
 	panel.frame.OnClose = function()
 		if Trading:GetState() then
 			Trading:RequestCancel()

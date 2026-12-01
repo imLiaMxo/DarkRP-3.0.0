@@ -435,12 +435,19 @@ function Modules:LoadConfig()
 	Events:Emit("ConfigLoaded")
 end
 
-function Modules:ReloadConfig()
-	local previous = GM
+local function withGamemodeGlobals(callback)
+	local building, running = GM, GAMEMODE
+	local gamemode = building or running
 
-	GM = GM or GAMEMODE
-	self:LoadConfig()
-	GM = previous
+	GM = gamemode
+	GAMEMODE = gamemode
+	callback()
+	GM = building
+	GAMEMODE = running
+end
+
+function Modules:ReloadConfig()
+	withGamemodeGlobals(function() self:LoadConfig() end)
 	Events:Emit("ConfigReloaded")
 
 	if SERVER then
@@ -464,11 +471,15 @@ function Modules:Boot()
 	end
 
 	Events:Emit("ModulesLoaded")
-	self:LoadConfig()
-	self:LoadDirectory(LANGUAGE_PATH)
-	self:LoadDirectory(CUSTOM_PATH, {first = CUSTOM_ORDER})
-	DarkRP.Config:ReportPending()
-	self.booted = true
-	Events:Emit("Loaded")
+
+	withGamemodeGlobals(function()
+		self:LoadConfig()
+		self:LoadDirectory(LANGUAGE_PATH)
+		self:LoadDirectory(CUSTOM_PATH, {first = CUSTOM_ORDER})
+		DarkRP.Config:ReportPending()
+		self.booted = true
+		Events:Emit("Loaded")
+	end)
+
 	Log:Info("modules", "loaded %d module(s) in %.1fms", #self.order, (SysTime() - startedAt) * MILLISECONDS)
 end

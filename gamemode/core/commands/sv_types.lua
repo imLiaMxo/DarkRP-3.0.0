@@ -4,6 +4,7 @@ local Util = DarkRP.Util
 local TRUE_WORDS = {["true"] = true, ["1"] = true, yes = true, on = true}
 local FALSE_WORDS = {["false"] = true, ["0"] = true, no = true, off = true}
 local SELF_TARGET = "^"
+local QUOTED_TEXT = "^\"([^\"]*)\"$"
 
 local function parseNumber(_, text, argument)
 	local value = tonumber(text)
@@ -20,7 +21,9 @@ Commands:RegisterType("string", function(_, text)
 end)
 
 Commands:RegisterType("text", function(_, text)
-	return string.Trim(text)
+	local trimmed = string.Trim(text)
+
+	return string.match(trimmed, QUOTED_TEXT) or trimmed
 end)
 
 Commands:RegisterType("number", parseNumber)

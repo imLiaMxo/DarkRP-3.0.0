@@ -46,6 +46,11 @@ Net:Define("notify/push", {
 
 MODULE:Phrases("en", {
 	["notifications.repeat"] = "×%d",
+	["notifications.title_info"] = "Information",
+	["notifications.title_success"] = "Success",
+	["notifications.title_warning"] = "Warning",
+	["notifications.title_error"] = "Error",
+	["notifications.title_money"] = "Money",
 	["notifications.pref_sound"] = "Notification sounds",
 	["notifications.pref_console"] = "Copy notifications to the console",
 })

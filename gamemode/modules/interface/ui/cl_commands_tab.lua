@@ -5,7 +5,7 @@ local L = DarkRP.L
 local Lang = DarkRP.Lang
 local Net = DarkRP.Net
 local TAB_ORDER = 800
-local ROW_HEIGHT = 52
+local ROW_HEIGHT = 58
 local HELP_BIND = "gm_showhelp"
 
 local commands = {}
@@ -28,10 +28,13 @@ local function populate()
 
 		row.Paint = function(_, width, height)
 			local padding = UI:Metric("padding")
+			local iconSize = UI:Metric("iconSize")
+			local x = padding * 2 + iconSize
 
 			UI:Box(0, 0, width, height, UI.colors.surface)
-			UI:Text(usage, "BodyBold", padding, padding / 2, UI.colors.accent)
-			UI:Text(description, "Small", padding, height - padding / 2, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+			UI:Icon("terminal", padding, height / 2, iconSize, UI.colors.accentBright, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			UI:Text(usage, "BodyBold", x, height / 2, UI.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+			UI:Text(description, "Small", x, height / 2, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
 		end
 	end
 end
@@ -40,7 +43,7 @@ local function build(parent)
 	local hint = UI:Label(parent, L("interface.commands_hint"), "Body", UI.colors.muted)
 
 	hint:Dock(TOP)
-	hint:DockMargin(0, 0, 0, UI:Metric("gap"))
+	hint:DockMargin(0, 0, 0, UI:Metric("padding"))
 	listPanel = UI:Scroll(parent)
 	listPanel:Dock(FILL)
 	populate()
@@ -54,6 +57,7 @@ end)
 
 UI.Menu:RegisterTab("commands", {
 	title = "interface.commands_tab",
+	icon = "terminal",
 	order = TAB_ORDER,
 	build = build,
 })

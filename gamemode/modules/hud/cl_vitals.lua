@@ -1,16 +1,39 @@
+local MODULE = DarkRP.Modules:Get("hud")
 local HUD = DarkRP.HUD
 
 local UI = DarkRP.UI
 local Vars = DarkRP.Vars
 local team = team
 local math = math
-local PANEL_WIDTH = 300
-local PANEL_HEIGHT = 112
-local BAR_HEIGHT = 10
-local LINE_HEIGHT = 24
+local IsValid = IsValid
+local CARD_WIDTH = 480
+local CARD_HEIGHT = 104
+local AVATAR_SIZE = 76
+local AVATAR_RESOLUTION = 184
+local NAME_OFFSET = 15
+local JOB_OFFSET = 41
+local STATS_WIDTH = 190
+local STAT_SPACING = 88
+local STAT_ICON_SIZE = 20
+local STAT_ROW = 27
+local MONEY_ROW = 53
+local BAR_HEIGHT = 5
+local DIVIDER_WIDTH = 1
 local FULL_HEALTH = 100
 local FULL_ARMOR = 100
 local VITALS_ORDER = 10
+
+local avatar
+
+local function avatarOf(ply)
+	if IsValid(avatar) then return avatar end
+
+	avatar = vgui.Create("AvatarImage")
+	avatar:SetPaintedManually(true)
+	avatar:SetPlayer(ply, AVATAR_RESOLUTION)
+
+	return avatar
+end
 
 local function moneyText(ply)
 	local currency = DarkRP.Services:Get("Currency")
@@ -20,30 +43,50 @@ local function moneyText(ply)
 	return currency:Format(money)
 end
 
-local function drawVitals(ply, _, screenHeight)
-	local colors = UI.colors
-	local padding, gap = UI:Metric("padding"), UI:Metric("gap")
-	local width, height = UI:Scale(PANEL_WIDTH), UI:Scale(PANEL_HEIGHT)
-	local barHeight, lineHeight = UI:Scale(BAR_HEIGHT), UI:Scale(LINE_HEIGHT)
-	local x, y = padding, screenHeight - height - padding
-	local innerWidth = width - padding * 2
-	local jobColor = team.GetColor(ply:Team())
-	local money = moneyText(ply)
-	local cursor = y + padding
+local function drawStat(icon, value, x, y, color)
+	local size = UI:Scale(STAT_ICON_SIZE)
 
-	UI:Box(x, y, width, height, colors.background)
-	UI:Text(ply:Nick(), "BodyBold", x + padding, cursor, colors.text)
+	UI:Icon(icon, x, y, size, color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	UI:Text(value, "BodyBold", x + size + UI:Metric("gap"), y, UI.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+end
+
+local function drawPortrait(ply, x, y, size)
+	local panel = avatarOf(ply)
+
+	panel:SetPos(x, y)
+	panel:SetSize(size, size)
+	panel:PaintManual()
+end
+
+local function drawVitals(ply, screenWidth, screenHeight)
+	local colors = UI.colors
+	local padding = UI:Metric("padding")
+	local width, height = UI:Scale(CARD_WIDTH), UI:Scale(CARD_HEIGHT)
+	local x, y = screenWidth - width - padding, screenHeight - height - padding
+	local avatarSize = UI:Scale(AVATAR_SIZE)
+	local textX = x + padding * 2 + avatarSize
+	local statsX = x + width - UI:Scale(STATS_WIDTH)
+	local barY = y + height - padding - UI:Scale(BAR_HEIGHT)
+	local money = moneyText(ply)
+
+	UI:Surface(x, y, width, height, colors.background)
+	drawPortrait(ply, x + padding, y + padding, avatarSize)
+	UI:Text(ply:Nick(), "BodyBold", textX, y + UI:Scale(NAME_OFFSET), colors.text)
+	UI:Text(team.GetName(ply:Team()), "Small", textX, y + UI:Scale(JOB_OFFSET), team.GetColor(ply:Team()))
+	UI:Rect(statsX, y + padding, UI:Scale(DIVIDER_WIDTH), height - padding * 2, colors.border)
+	drawStat("heart", ply:Health(), statsX + padding, y + UI:Scale(STAT_ROW), colors.danger)
+	drawStat("shield", ply:Armor(), statsX + padding + UI:Scale(STAT_SPACING), y + UI:Scale(STAT_ROW), colors.muted)
 
 	if money then
-		UI:Text(money, "BodyBold", x + width - padding, cursor, colors.money, TEXT_ALIGN_RIGHT)
+		UI:Text(money, "BodyBold", statsX + padding, y + UI:Scale(MONEY_ROW), colors.money, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	end
 
-	cursor = cursor + lineHeight
-	UI:Text(team.GetName(ply:Team()), "Small", x + padding, cursor, jobColor)
-	cursor = cursor + lineHeight
-	UI:Bar(x + padding, cursor, innerWidth, barHeight, ply:Health() / math.max(ply:GetMaxHealth(), FULL_HEALTH), colors.danger)
-	cursor = cursor + barHeight + gap
-	UI:Bar(x + padding, cursor, innerWidth, barHeight, ply:Armor() / FULL_ARMOR, colors.accent)
+	UI:Bar(textX, barY, statsX - textX - padding, UI:Scale(BAR_HEIGHT), ply:Health() / math.max(ply:GetMaxHealth(), FULL_HEALTH), colors.accent)
+	UI:Bar(statsX + padding, barY, x + width - statsX - padding * 2, UI:Scale(BAR_HEIGHT), ply:Armor() / FULL_ARMOR, colors.info)
+end
+
+function HUD:ReservedBottom()
+	return UI:Scale(CARD_HEIGHT) + UI:Metric("gap")
 end
 
 HUD:Register("vitals", {
@@ -51,3 +94,9 @@ HUD:Register("vitals", {
 	shouldDraw = function(ply) return ply:Alive() end,
 	draw = drawVitals,
 })
+
+MODULE:OnUnload(function()
+	if not IsValid(avatar) then return end
+
+	avatar:Remove()
+end)

@@ -13,6 +13,7 @@ MODULE:Config("hud.overheadRange", {
 MODULE:Phrases("en", {
 	["hud.pref_enabled"] = "Show the HUD",
 	["hud.pref_overhead"] = "Show names above players",
+	["hud.pref_status"] = "Show the server status bar",
 	["hud.health"] = "Health",
 	["hud.armor"] = "Armour",
 })
@@ -25,6 +26,13 @@ if preferences then
 		default = true,
 		category = "hud",
 		label = "hud.pref_enabled",
+	})
+
+	preferences:Define("hud.status", {
+		type = "boolean",
+		default = true,
+		category = "hud",
+		label = "hud.pref_status",
 	})
 
 	preferences:Define("hud.overhead", {

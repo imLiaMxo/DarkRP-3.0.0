@@ -106,6 +106,7 @@ function Notify:Push(options)
 	local toast = {
 		key = key,
 		type = kind,
+		title = options.title,
 		text = text,
 		amount = options.amount,
 		duration = duration,

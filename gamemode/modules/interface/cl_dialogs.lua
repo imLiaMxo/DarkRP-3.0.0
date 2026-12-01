@@ -1,33 +1,16 @@
 local UI = DarkRP.UI
 
 local L = DarkRP.L
-local DIALOG_WIDTH = 420
-local PROMPT_HEIGHT = 190
-local CONFIRM_HEIGHT = 180
-local CHOICE_ROW_HEIGHT = 44
-local CHOICE_BASE_HEIGHT = 80
+local DIALOG_WIDTH = 440
+local PROMPT_HEIGHT = 226
+local CONFIRM_HEIGHT = 210
+local CHOICE_BASE_HEIGHT = 86
 local CHOICE_MAX_ROWS = 8
-local BUTTON_WIDTH = 120
 local ALIGN_TOP_LEFT = 7
 
 local function addActions(frame, confirmLabel, onConfirm, variant)
-	local actions = UI:Panel(frame, false)
-
-	actions:Dock(BOTTOM)
-	actions:SetTall(UI:Metric("buttonHeight"))
-
-	local confirm = UI:Button(actions, confirmLabel, onConfirm, variant or "primary")
-
-	confirm:Dock(RIGHT)
-	confirm:SetWide(UI:Scale(BUTTON_WIDTH))
-
-	local cancel = UI:Button(actions, L("interface.cancel"), function() frame:Close() end)
-
-	cancel:Dock(RIGHT)
-	cancel:SetWide(UI:Scale(BUTTON_WIDTH))
-	cancel:DockMargin(0, 0, UI:Metric("gap"), 0)
-
-	return actions
+	frame:AddAction(confirmLabel, onConfirm, variant or "primary", "check")
+	frame:AddAction(L("interface.cancel"), function() frame:Close() end, "default", "close")
 end
 
 function UI:Prompt(options)
@@ -37,7 +20,7 @@ function UI:Prompt(options)
 	label:Dock(TOP)
 	label:DockMargin(0, 0, 0, self:Metric("gap"))
 
-	local entry = self:TextEntry(frame, options.placeholder)
+	local entry = self:TextEntry(frame, options.placeholder, options.icon or "edit")
 
 	entry:Dock(TOP)
 	entry:SetNumeric(options.numeric == true)
@@ -60,7 +43,7 @@ end
 
 function UI:Confirm(options)
 	local frame = self:Frame(options.title, DIALOG_WIDTH, CONFIRM_HEIGHT)
-	local label = self:Label(frame, options.text or "", "Body")
+	local label = self:Label(frame, options.text or "", "Body", self.colors.muted)
 
 	label:Dock(FILL)
 	label:SetWrap(true)
@@ -76,19 +59,20 @@ end
 
 function UI:Choose(options)
 	local rows = math.min(#options.choices, CHOICE_MAX_ROWS)
-	local frame = self:Frame(options.title, DIALOG_WIDTH, CHOICE_BASE_HEIGHT + rows * CHOICE_ROW_HEIGHT)
+	local rowHeight = self.metrics.rowHeight + self.metrics.gap / 2
+	local frame = self:Frame(options.title, DIALOG_WIDTH, CHOICE_BASE_HEIGHT + rows * rowHeight)
 	local scroll = self:Scroll(frame)
 
 	scroll:Dock(FILL)
 
 	for _, choice in ipairs(options.choices) do
-		local button = self:Button(scroll, choice.label, function()
+		local row = self:ListRow(scroll, choice.label, choice.icon, function()
 			frame:Close()
 			options.onChoose(choice.value)
 		end)
 
-		button:Dock(TOP)
-		button:DockMargin(0, 0, 0, self:Metric("gap"))
+		row:DockMargin(0, 0, 0, self:Metric("gap") / 2)
+		row:SetChevron(true)
 	end
 
 	return frame

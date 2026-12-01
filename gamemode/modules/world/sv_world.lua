@@ -13,6 +13,7 @@ local HALF_TURN = 180
 World.placeables = World.placeables or {}
 World.entities = World.entities or {}
 World.loaded = World.loaded or false
+World.entitiesReady = World.entitiesReady or false
 
 MODULE:Table(TABLE_NAME, {
 	columns = {
@@ -123,6 +124,8 @@ function World:Restore(row)
 end
 
 function World:Load()
+	if not self.entitiesReady or not Database:IsReady() then return end
+
 	for id, entity in pairs(self.entities) do
 		if IsValid(entity) then
 			entity:Remove()
@@ -227,6 +230,11 @@ MODULE:Command("placeables", {
 })
 
 MODULE:On("DatabaseReady", "restore-entities", function()
+	World:Load()
+end)
+
+MODULE:Hook("InitPostEntity", "restore-entities", function()
+	World.entitiesReady = true
 	World:Load()
 end)
 

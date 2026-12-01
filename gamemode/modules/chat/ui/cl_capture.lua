@@ -57,7 +57,7 @@ end
 MODULE:Hook("ChatText", "capture-engine-text", function(_, _, text, kind)
 	if kind == PLAYER_CHAT or not Box:IsActive() then return end
 
-	Box:AddSystem(string.Trim((string.gsub(text, NEWLINE_PATTERN, " "))))
+	Box:AddSystem(string.Trim((string.gsub(text, NEWLINE_PATTERN, " "))), true)
 
 	return true
 end)

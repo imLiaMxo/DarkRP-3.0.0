@@ -140,8 +140,8 @@ function Box:AddChat(message)
 	return message
 end
 
-function Box:AddSystem(text)
-	local entry = self:Add({kind = "system", text = text})
+function Box:AddSystem(text, untrusted)
+	local entry = self:Add({kind = "system", text = text, untrusted = untrusted == true})
 
 	MsgC(ECHO_COLOR, entry.plain, "\n")
 

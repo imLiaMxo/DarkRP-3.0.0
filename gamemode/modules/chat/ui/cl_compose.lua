@@ -27,6 +27,7 @@ local RED_WEIGHT, GREEN_WEIGHT, BLUE_WEIGHT = 0.299, 0.587, 0.114
 local WHITE = 255
 local OPAQUE = 255
 local PLAIN_CONTEXT = {formatting = false, links = true}
+local INERT_CONTEXT = {formatting = false, links = false}
 
 local function addGap(items, width)
 	items[#items + 1] = Layout:Gap(width)
@@ -286,7 +287,7 @@ end
 
 function KINDS.system(items, entry)
 	addBadge(items, L("chat.badge.system"), UI.colors.info)
-	Box:AddBody(items, entry, entry.text, UI.colors.text, PLAIN_CONTEXT)
+	Box:AddBody(items, entry, entry.text, UI.colors.text, entry.untrusted and INERT_CONTEXT or PLAIN_CONTEXT)
 end
 
 function KINDS.raw(items, entry)

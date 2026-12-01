@@ -258,7 +258,11 @@ MODULE:Command("radiovoice", {
 })
 
 MODULE:Hook("PlayerCanHearPlayersVoice", "lookup-hearing", function(listener, talker)
-	if not proximityEnabled then return end
+	if not proximityEnabled then
+		if not Voice:CanTalk(talker) then return false, false end
+
+		return
+	end
 
 	local row = Voice.matrix[listener]
 	local verdict = row and row[talker]

@@ -18,7 +18,7 @@ local BOX_PREFERENCE = "chat.customBox"
 local GLOBAL_BIND = "messagemode"
 local TEAM_BIND = "messagemode2"
 local DEFAULT_CHAT = "CHudChat"
-local MESSAGE_FORMAT = "/pm \"%s\" "
+local MESSAGE_FORMAT = "/pm #%d "
 local MENTION_FORMAT = "@%s "
 local EMPTY = {}
 
@@ -231,7 +231,7 @@ function Box:AddPlayerOptions(menu, click)
 	menu:AddOption(L("chat.menu.mention"), function() self:Insert(string.format(MENTION_FORMAT, click.name)) end, "user_plus")
 
 	if target and target ~= LocalPlayer() then
-		menu:AddOption(L("chat.menu.message"), function() self:Prefill(string.format(MESSAGE_FORMAT, click.name)) end, "mail")
+		menu:AddOption(L("chat.menu.message"), function() self:Prefill(string.format(MESSAGE_FORMAT, click.userId)) end, "mail")
 	end
 
 	if target and interactions and interactions.OpenProfile then

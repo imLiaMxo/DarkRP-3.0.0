@@ -8,6 +8,19 @@ local Commands = DarkRP.Commands
 local Permissions = DarkRP.Permissions
 local Util = DarkRP.Util
 local CONTROL_PATTERN = "%c"
+local SPACE_RUN_PATTERN = "%s+"
+
+local INVISIBLE_PATTERNS = {
+	"\194\160",
+	"\225\154\128",
+	"\226\128[\128-\143]",
+	"\226\128[\168-\175]",
+	"\226\129[\159-\175]",
+	"\226\160\128",
+	"\227\128\128",
+	"\227\133\164",
+	"\239\187\191",
+}
 local FIRST_LEAD_BYTE = 192
 local LAST_LEAD_BYTE = 247
 local FIRST_CONTINUATION_BYTE = 128
@@ -62,10 +75,14 @@ end
 function Chat:Sanitize(text)
 	if not isstring(text) then return "" end
 
-	local cleaned = string.gsub(text, CONTROL_PATTERN, " ")
+	local cleaned = string.gsub(Util.CleanUtf8(text), CONTROL_PATTERN, " ")
 	local limit = math.min(Config:Get("chat.maxLength"), self.MAX_TEXT_LENGTH)
 
-	cleaned = string.Trim(cleaned)
+	for _, pattern in ipairs(INVISIBLE_PATTERNS) do
+		cleaned = string.gsub(cleaned, pattern, " ")
+	end
+
+	cleaned = string.Trim((string.gsub(cleaned, SPACE_RUN_PATTERN, " ")))
 
 	if #cleaned > limit then
 		cleaned = string.Trim(dropPartialCharacter(string.sub(cleaned, 1, limit)))

@@ -48,7 +48,7 @@ function Legacy:SetVar(ply, name, value, target)
 		return
 	end
 
-	if self.registered[name] then
+	if self.registered[name] and not target then
 		Vars:Set(ply, self.VAR_PREFIX .. name, value)
 
 		return

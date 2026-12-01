@@ -26,6 +26,8 @@ MODULE:Permission("sandbox.spawn.vehicles", {description = "Spawn vehicles from 
 MODULE:Permission("sandbox.spawn.restricted", {description = "Spawn entity classes that are reserved for the gamemode.", default = "superadmin"})
 MODULE:Permission("sandbox.tools", {description = "Use the tool gun.", default = "user"})
 MODULE:Permission("sandbox.tools.restricted", {description = "Use tools that are restricted by the server.", default = "admin"})
+MODULE:Permission("sandbox.properties.restricted", {description = "Use context menu properties that are restricted by the server.", default = "admin"})
+MODULE:Permission("sandbox.drive", {description = "Drive entities from the context menu.", default = "admin"})
 MODULE:Permission("sandbox.touch.others", {description = "Move and edit entities owned by other players.", default = "admin"})
 MODULE:Permission("sandbox.touch.players", {description = "Pick up players with the physics gun.", default = "admin"})
 MODULE:Permission("sandbox.touch.world", {description = "Move and edit entities that belong to the map.", default = "superadmin"})
@@ -91,6 +93,12 @@ sandbox("blockedTools", {
 	type = "list",
 	default = {"creator", "duplicator", "dynamite", "ignite"},
 	description = "Tools that need the sandbox.tools.restricted permission.",
+})
+
+sandbox("allowedProperties", {
+	type = "list",
+	default = {"remover", "extinguish", "keepupright", "gravity", "collision", "skin", "bodygroups"},
+	description = "Context menu properties everyone may use on their own entities. The rest need the sandbox.properties.restricted permission.",
 })
 
 sandbox("allowedTools", {

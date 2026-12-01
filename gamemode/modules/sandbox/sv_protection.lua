@@ -93,9 +93,25 @@ end)
 MODULE:Hook("GravGunPunt", "protect-gravgun-punt", guard("gravgun"))
 MODULE:Hook("GravGunPickupAllowed", "protect-gravgun-pickup", guard("gravgun"))
 MODULE:Hook("CanPlayerUnfreeze", "protect-unfreeze", guard("unfreeze"))
-MODULE:Hook("CanDrive", "protect-drive", guard("drive"))
+MODULE:Hook("AllowPlayerPickup", "protect-carrying", guard("gravgun"))
 
-MODULE:Hook("CanProperty", "protect-properties", function(ply, _, entity)
+MODULE:Hook("CanDrive", "protect-drive", function(ply, entity)
+	if not Permissions:Has(ply, "sandbox.drive") then return false end
+	if Sandbox:IsProtectionEnabled() and not Sandbox:CanTouch(ply, entity, "drive") then return false end
+end)
+
+local function propertyAllowed(ply, property)
+	if Permissions:Has(ply, "sandbox.properties.restricted") then return true end
+
+	for _, allowed in ipairs(Config:Get("sandbox.allowedProperties")) do
+		if allowed == property then return true end
+	end
+
+	return false
+end
+
+MODULE:Hook("CanProperty", "protect-properties", function(ply, property, entity)
+	if not propertyAllowed(ply, property) then return false end
 	if not Sandbox:IsProtectionEnabled() then return end
 	if not Sandbox:CanTouch(ply, entity, "property") then return false end
 end)

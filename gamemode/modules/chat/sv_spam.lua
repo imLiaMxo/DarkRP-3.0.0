@@ -6,6 +6,7 @@ local Events = DarkRP.Events
 local Config = DarkRP.Config
 local Util = DarkRP.Util
 local CurTime = CurTime
+local NOISE_PATTERN = "[%s%p]+"
 
 Chat.floodStates = Chat.floodStates or setmetatable({}, {__mode = "k"})
 
@@ -16,8 +17,7 @@ local function stateOf(ply)
 	state = {
 		bucket = {tokens = Config:Get("chat.floodLimit"), last = CurTime()},
 		mutedUntil = 0,
-		repeats = 0,
-		lastAt = 0,
+		recent = {},
 	}
 	Chat.floodStates[ply] = state
 
@@ -25,21 +25,28 @@ local function stateOf(ply)
 end
 
 local function isRepeat(state, text, now)
-	local normalized = string.lower(text)
-	local recent = now - state.lastAt < Config:Get("chat.repeatWindow")
+	local window = Config:Get("chat.repeatWindow")
+	local normalized = string.gsub(string.lower(text), NOISE_PATTERN, "")
+	local recent = state.recent
 
-	if normalized ~= state.lastText or not recent then
-		state.lastText = normalized
-		state.lastAt = now
-		state.repeats = 1
+	for seen, entry in pairs(recent) do
+		if now - entry.at >= window then
+			recent[seen] = nil
+		end
+	end
+
+	local entry = recent[normalized]
+
+	if not entry then
+		recent[normalized] = {count = 1, at = now}
 
 		return false
 	end
 
-	if state.repeats >= Config:Get("chat.repeatLimit") then return true end
+	if entry.count >= Config:Get("chat.repeatLimit") then return true end
 
-	state.repeats = state.repeats + 1
-	state.lastAt = now
+	entry.count = entry.count + 1
+	entry.at = now
 
 	return false
 end

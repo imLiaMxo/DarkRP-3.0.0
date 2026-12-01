@@ -141,6 +141,6 @@ function DarkRP.definePrivilegedChatCommand(command, privilege, callback)
 	local node = PRIVILEGE_PREFIX .. Legacy:Slug(privilege)
 
 	Legacy:Deprecated("DarkRP.definePrivilegedChatCommand", "MODULE:Command with a permission")
-	DarkRP.Permissions:RegisterNode(node, {description = privilege, default = "admin"})
+	DarkRP.Permissions:RegisterNode(node, {description = privilege, default = "superadmin"})
 	register(command, node, callback)
 end

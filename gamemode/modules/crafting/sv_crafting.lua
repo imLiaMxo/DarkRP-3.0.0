@@ -26,7 +26,9 @@ end
 function Crafting:StationInRange(ply, entity)
 	local range = Config:Get("crafting.stationRange")
 
-	return IsValid(entity) and ply:GetPos():DistToSqr(entity:GetPos()) <= range * range
+	if not IsValid(entity) or ply:GetPos():DistToSqr(entity:GetPos()) > range * range then return false end
+
+	return ply:IsLineOfSightClear(entity)
 end
 
 function Crafting:CheckStation(ply, recipe, station)

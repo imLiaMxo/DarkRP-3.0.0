@@ -97,10 +97,27 @@ function Crafting:StationOf(entity)
 	return self.stationClasses[entity:GetClass()]
 end
 
+local function mergeEntries(entries)
+	local merged, byItem = {}, {}
+
+	for _, entry in ipairs(entries) do
+		local existing = byItem[entry.item]
+
+		if existing then
+			existing.amount = existing.amount + entry.amount
+		else
+			byItem[entry.item] = entry
+			merged[#merged + 1] = entry
+		end
+	end
+
+	return merged
+end
+
 function Crafting:RegisterRecipe(id, definition)
 	definition.id = id
 	definition.name = definition.name or id
-	definition.inputs = normalizeEntries(definition.inputs)
+	definition.inputs = mergeEntries(normalizeEntries(definition.inputs))
 	definition.outputs = normalizeEntries(definition.outputs)
 	definition.tools = definition.tools or {}
 	definition.time = math.max(definition.time or DEFAULT_TIME, 0)

@@ -14,6 +14,18 @@ function Inventory:WorldItemCount()
 	return table.Count(self.worldItems)
 end
 
+function Inventory:WorldItemsOf(steamId)
+	local count = 0
+
+	for entity in pairs(self.worldItems) do
+		if IsValid(entity) and entity.dropper == steamId then
+			count = count + 1
+		end
+	end
+
+	return count
+end
+
 function Inventory:SpawnWorldItem(item, position, dropper)
 	local entity = ents.Create(ITEM_CLASS)
 
@@ -56,6 +68,7 @@ function Inventory:Drop(ply, item, amount)
 	if not definition.droppable then return false, "inventory.not_droppable" end
 	if not ply:Alive() then return false, "core.must_be_alive" end
 	if self:WorldItemCount() >= Config:Get("inventory.maxWorldItems") then return false, "inventory.world_limit" end
+	if self:WorldItemsOf(ply:SteamID64()) >= Config:Get("inventory.maxWorldItemsPerPlayer") then return false, "inventory.world_limit" end
 
 	local allowed, reason = Events:Query("CanPlayerDropItem", ply, item, amount)
 	if allowed == false then return false, reason or "inventory.blocked" end
@@ -82,6 +95,10 @@ function Inventory:PickUp(ply, entity)
 
 	local allowed, problem = self:CheckRestrictions(ply, inventory, definition)
 	if not allowed then return false, problem end
+
+	local foreign = entity.dropper ~= nil and entity.dropper ~= ply:SteamID64()
+
+	if definition.tradeable == false and foreign then return false, "inventory.not_tradeable" end
 
 	local permitted, reason = Events:Query("CanPlayerPickUpItem", ply, item, entity)
 	if permitted == false then return false, reason or "inventory.blocked" end
@@ -157,9 +174,8 @@ end
 function Inventory:SpillItems(inventory, position)
 	for _, item in ipairs(self:ItemList(inventory)) do
 		local definition = Items:Get(item.def)
-		local room = self:WorldItemCount() < Config:Get("inventory.maxWorldItems")
 
-		if definition and definition.droppable and room then
+		if definition and definition.droppable then
 			self:Detach(item)
 			self:SaveItem(item)
 			self:SpawnWorldItem(item, position + DROP_HEIGHT)

@@ -168,6 +168,11 @@ function Inventory:Stow(ply, item)
 
 	if not slot or not item.inventory then return false end
 
+	local definition = Items:Get(item.def)
+	local carried = definition and self:UnitsByWeight(inventory.maxWeight, inventory.weight, definition.weight) or item.amount
+
+	if carried < item.amount and definition.droppable then return false end
+
 	self:Detach(item)
 	self:Place(inventory, slot, item)
 

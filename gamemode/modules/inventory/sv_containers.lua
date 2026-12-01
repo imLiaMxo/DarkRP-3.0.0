@@ -6,6 +6,7 @@ local Events = DarkRP.Events
 local Commands = DarkRP.Commands
 local Permissions = DarkRP.Permissions
 local Util = DarkRP.Util
+local Database = DarkRP.Database
 local CONTAINER_CLASS = "darkrp_container"
 local STASH_CLASS = "darkrp_stash"
 local WORLD_OWNER = "world"
@@ -31,6 +32,12 @@ end
 function Inventory:AdoptPersistentContainer(entity)
 	local ownerId = Util.FormatId(entity.darkrpPersistId)
 
+	Database:Flush(function()
+		self:LoadPersistentContainer(entity, ownerId)
+	end)
+end
+
+function Inventory:LoadPersistentContainer(entity, ownerId)
 	self:LoadOwner(WORLD_OWNER, ownerId, function(inventories)
 		if not IsValid(entity) or not inventories then return end
 

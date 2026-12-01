@@ -23,6 +23,12 @@ function Inventory:GiveWeapon(ply, item, definition)
 	local weapon = ply:Give(class, true)
 	if not IsValid(weapon) then return end
 
+	if weapon:GetOwner() ~= ply then
+		weapon:Remove()
+
+		return
+	end
+
 	weapon.darkrpItemId = item.id
 	weapon:SetClip1(item.meta.clip or definition.defaultClip or 0)
 	item.givenWeapon = true

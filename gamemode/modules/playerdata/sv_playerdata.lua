@@ -163,6 +163,12 @@ function PlayerData:TryReady(ply, session)
 	Events:Emit("PlayerReady", ply)
 end
 
+function PlayerData:Release(steamId)
+	if self:HasSession(steamId) then return end
+
+	Events:Emit("PlayerDataUnloaded", steamId)
+end
+
 function PlayerData:Fail(ply, session, reason)
 	if self.sessions[ply] ~= session then return end
 
@@ -170,6 +176,7 @@ function PlayerData:Fail(ply, session, reason)
 	self.sessions[ply] = nil
 	self.online[session.steamId] = nil
 	Events:Emit("PlayerDataFailed", ply, session.steamId, reason)
+	self:Release(session.steamId)
 	ply:Kick(Lang:Get("core.data_failed"))
 end
 
@@ -220,7 +227,13 @@ function PlayerData:RunLoaders(ply, session)
 		end
 	end
 
-	Util.Parallel(tasks, function() self:Finish(ply, session) end)
+	Util.Parallel(tasks, function()
+		if self.sessions[ply] ~= session then
+			self:Release(session.steamId)
+		end
+
+		self:Finish(ply, session)
+	end)
 end
 
 function PlayerData:Begin(ply)
@@ -279,7 +292,11 @@ function PlayerData:End(ply)
 		self.online[session.steamId] = nil
 	end
 
-	if not session.loaded then return end
+	if not session.loaded then
+		self:Release(session.steamId)
+
+		return
+	end
 
 	Events:Emit("PlayerDataUnloading", ply, session.steamId)
 	self:SaveProfile(session)

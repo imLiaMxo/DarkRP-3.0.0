@@ -9,7 +9,7 @@ local IsValid = IsValid
 local CurTime = CurTime
 local MAX_INPUT = Interactions.MAX_INPUT
 
-local traceInput = {mask = MASK_SOLID_BRUSHONLY}
+local traceInput = {mask = MASK_SOLID}
 local traceOutput = {}
 
 local PARSERS = {}
@@ -92,6 +92,7 @@ end
 function Interactions:Check(ply, definition, target)
 	if not IsValid(ply) or not ply:Alive() then return "core.must_be_alive" end
 	if not IsValid(target) or target == ply then return "core.invalid_target" end
+	if target:IsPlayer() and (not target:Alive() or target:GetObserverMode() ~= OBS_MODE_NONE) then return "core.invalid_target" end
 	if not self:IsEnabled(definition) or not self:MatchesTarget(definition, target) then return "interaction.unavailable" end
 
 	local reach = self:RangeOf(definition) + Config:Get("interaction.rangeTolerance")

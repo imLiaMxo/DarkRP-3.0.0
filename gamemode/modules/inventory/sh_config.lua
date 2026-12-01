@@ -80,9 +80,16 @@ define("useCooldown", {
 
 define("maxWorldItems", {
 	type = "integer",
-	default = 150,
+	default = 300,
 	min = 1,
 	description = "Dropped items allowed in the world at once.",
+})
+
+define("maxWorldItemsPerPlayer", {
+	type = "integer",
+	default = 30,
+	min = 1,
+	description = "Dropped items one player may have lying in the world at once.",
 })
 
 define("worldItemLifetime", {

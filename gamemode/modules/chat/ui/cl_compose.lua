@@ -25,6 +25,7 @@ local LEGIBLE_LUMINANCE = 110
 local LEGIBLE_LIFT = 0.55
 local RED_WEIGHT, GREEN_WEIGHT, BLUE_WEIGHT = 0.299, 0.587, 0.114
 local WHITE = 255
+local OPAQUE = 255
 local PLAIN_CONTEXT = {formatting = false, links = true}
 
 local function addGap(items, width)
@@ -50,7 +51,10 @@ end
 local function playerClick(index, name)
 	if index == NO_INDEX then return nil end
 
-	return {kind = "player", index = index, name = name}
+	local target = Entity(index)
+	local present = IsValid(target) and target:IsPlayer()
+
+	return {kind = "player", index = index, name = name, userId = present and target:UserID() or nil}
 end
 
 local function addName(items, name, color, index, font)
@@ -248,8 +252,13 @@ function STYLES.labelled(items, entry, channel, context)
 	Box:AddBody(items, entry, entry.text, UI.colors.text, context)
 end
 
+local function isColorTable(part)
+	return istable(part) and isnumber(part.r) and isnumber(part.g) and isnumber(part.b)
+end
+
 local function addRawPart(items, entry, part, color)
 	if IsColor(part) then return part end
+	if isColorTable(part) then return Color(part.r, part.g, part.b, part.a or OPAQUE) end
 
 	if isentity(part) and IsValid(part) and part:IsPlayer() then
 		addName(items, part:Nick(), Box:Legible(team.GetColor(part:Team())), part:EntIndex())
@@ -291,14 +300,31 @@ end
 function Box:Compose(entry)
 	local items = {}
 
-	if self:Preference(TIMESTAMP_PREFERENCE, false) then
-		addText(items, os.date(TIME_FORMAT, entry.time), UI.colors.faint, {font = "ChatTime"})
-	end
-
 	KINDS[entry.kind](items, entry)
 	entry.items = items
 	entry.plain = Layout:Plain(items)
-	entry.composedVersion = self.layoutVersion
+	entry.stamp = Layout:Text(os.date(TIME_FORMAT, entry.time), UI.colors.faint, {font = "ChatTime"})
 
 	return items
+end
+
+function Box:ItemsOf(entry)
+	if not self:Preference(TIMESTAMP_PREFERENCE, false) then return entry.items end
+	if entry.stamped then return entry.stamped end
+
+	local stamped = {entry.stamp}
+
+	for index, item in ipairs(entry.items) do
+		stamped[index + 1] = item
+	end
+
+	entry.stamped = stamped
+
+	return stamped
+end
+
+function Box:PlainOf(entry)
+	if not self:Preference(TIMESTAMP_PREFERENCE, false) then return entry.plain end
+
+	return entry.stamp.text .. entry.plain
 end

@@ -6,6 +6,7 @@ if not Box then return end
 
 local GLOBAL_MODE = 1
 local PLAYER_CHAT = "chat"
+local NEWLINE_PATTERN = "[\r\n]+"
 
 Box.engine = Box.engine or {
 	AddText = chat.AddText,
@@ -56,7 +57,9 @@ end
 MODULE:Hook("ChatText", "capture-engine-text", function(_, _, text, kind)
 	if kind == PLAYER_CHAT or not Box:IsActive() then return end
 
-	Box:AddSystem(text)
+	Box:AddSystem(string.Trim((string.gsub(text, NEWLINE_PATTERN, " "))))
+
+	return true
 end)
 
 MODULE:OnUnload(function()

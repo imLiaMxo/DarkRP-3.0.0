@@ -133,7 +133,7 @@ function Box:AddChat(message)
 
 	message.kind = "chat"
 	message.tab = channel.tab or DEFAULT_TAB
-	message.own = message.speakerIndex == LocalPlayer():EntIndex()
+	message.own = message.speakerIndex == Chat:LocalIndex()
 	self:Add(message)
 	MsgC(ECHO_COLOR, message.plain, "\n")
 

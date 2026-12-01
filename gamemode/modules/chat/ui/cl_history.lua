@@ -47,16 +47,12 @@ end
 function HISTORY:Measure(entry)
 	local width = self:GetWide() - UI:Scale(INSET) * 2
 
-	if entry.composedVersion ~= Box.layoutVersion then
-		Box:Compose(entry)
-		entry.flowWidth = nil
-	end
-
-	if entry.flowWidth ~= width then
-		entry.lines = Layout:Flow(entry.items, width)
+	if entry.flowWidth ~= width or entry.flowVersion ~= Box.layoutVersion then
+		entry.lines = Layout:Flow(Box:ItemsOf(entry), width)
 		entry.height = #entry.lines * Layout:LineHeight() + UI:Scale(ENTRY_SPACING)
 		entry.width = Layout:WidthOf(entry.lines)
 		entry.flowWidth = width
+		entry.flowVersion = Box.layoutVersion
 	end
 
 	return entry.height

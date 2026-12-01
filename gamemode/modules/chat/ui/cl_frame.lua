@@ -12,7 +12,6 @@ local BOX_WIDTH = 540
 local BOX_HEIGHT = 320
 local HEADER_HEIGHT = 34
 local OPEN_SPEED = 18
-local VISIBLE_THRESHOLD = 0.01
 local OPAQUE = 255
 local COMMAND_REFRESH = 30
 local BOX_PREFERENCE = "chat.customBox"
@@ -52,12 +51,8 @@ function FRAME:Init()
 end
 
 function FRAME:ApplyOpenness()
-	local shown = self.openness > VISIBLE_THRESHOLD
-
 	self.tabs:SetAlpha(self.openness * OPAQUE)
 	self.input:SetAlpha(self.openness * OPAQUE)
-	self.tabs:SetVisible(shown)
-	self.input:SetVisible(shown)
 end
 
 function FRAME:Think()
@@ -200,9 +195,21 @@ function Box:Submit(text, teamMode)
 end
 
 function Box:Insert(text)
-	if not self:IsOpen() then return end
+	if not self:Open(false) then return end
 
 	self.panel.input:Insert(text)
+end
+
+function Box:Prefill(text)
+	if not self:Open(false) then return end
+
+	self.panel.input:SetText(text)
+end
+
+function Box:PlayerOf(click)
+	local target = Entity(click.index)
+
+	if IsValid(target) and target:IsPlayer() and target:UserID() == click.userId then return target end
 end
 
 function Box:OpenLink(url)
@@ -218,24 +225,25 @@ function Box:OpenLink(url)
 end
 
 function Box:AddPlayerOptions(menu, click)
-	local target = Entity(click.index)
+	local target = self:PlayerOf(click)
 	local interactions = DarkRP.Services:Get("Interactions")
-	local present = IsValid(target) and target:IsPlayer()
 
 	menu:AddOption(L("chat.menu.mention"), function() self:Insert(string.format(MENTION_FORMAT, click.name)) end, "user_plus")
 
-	if present and target ~= LocalPlayer() then
-		menu:AddOption(L("chat.menu.message"), function() self.panel.input:SetText(string.format(MESSAGE_FORMAT, click.name)) end, "mail")
+	if target and target ~= LocalPlayer() then
+		menu:AddOption(L("chat.menu.message"), function() self:Prefill(string.format(MESSAGE_FORMAT, click.name)) end, "mail")
 	end
 
-	if present and interactions and interactions.OpenProfile then
+	if target and interactions and interactions.OpenProfile then
 		menu:AddOption(L("chat.menu.profile"), function() interactions:OpenProfile(target) end, "user")
 	end
 
 	menu:AddOption(L("chat.menu.copy_name"), function() SetClipboardText(click.name) end, "copy")
 
-	if present and not target:IsBot() then
-		menu:AddOption(L("chat.menu.copy_steamid"), function() SetClipboardText(target:SteamID()) end, "copy")
+	if target and not target:IsBot() then
+		local steamId = target:SteamID()
+
+		menu:AddOption(L("chat.menu.copy_steamid"), function() SetClipboardText(steamId) end, "copy")
 	end
 end
 
@@ -254,7 +262,7 @@ function Box:OpenMenu(click, entry)
 	end
 
 	if entry then
-		menu:AddOption(L("chat.menu.copy"), function() SetClipboardText(entry.plain) end, "copy")
+		menu:AddOption(L("chat.menu.copy"), function() SetClipboardText(self:PlainOf(entry)) end, "copy")
 	end
 
 	menu:Open()
@@ -299,6 +307,14 @@ MODULE:On("PermissionsChanged", "rebuild-chat-tabs", rebuildTabs)
 
 MODULE:On("InterfaceRescaled", "rebuild-chat-box", function()
 	Box:Destroy()
+end)
+
+MODULE:Hook("OnPauseMenuShow", "close-chat-first", function()
+	if not Box:IsOpen() then return end
+
+	Box:Close()
+
+	return false
 end)
 
 MODULE:Hook("HUDShouldDraw", "hide-default-chat", function(name)

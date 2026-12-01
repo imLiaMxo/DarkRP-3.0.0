@@ -14,6 +14,7 @@ local TIMESTAMP_PREFERENCE = "chat.timestamps"
 local MAX_HISTORY = 200
 local NO_INDEX = 0
 local NO_FLAGS = 0
+local NO_LOCAL_INDEX = -1
 
 Chat.history = Chat.history or {}
 
@@ -64,7 +65,7 @@ function FORMATTERS.action(parts, channel, message)
 end
 
 function FORMATTERS.direct(parts, channel, message)
-	local outgoing = message.speakerIndex == LocalPlayer():EntIndex()
+	local outgoing = message.speakerIndex == Chat:LocalIndex()
 	local phrase = outgoing and "chat.prefix.pm_to" or "chat.prefix.pm_from"
 	local other = outgoing and describeSpeaker(message.targetIndex) or message.name
 
@@ -75,6 +76,12 @@ function FORMATTERS.labelled(parts, channel, message)
 	local phrase, name, color = channel.describe(message.label)
 
 	append(parts, color or channel.color, L(phrase, name), message.nameColor, message.name, TEXT_COLOR, ": ", plain(message))
+end
+
+function Chat:LocalIndex()
+	local ply = LocalPlayer()
+
+	return IsValid(ply) and ply:EntIndex() or NO_LOCAL_INDEX
 end
 
 function Chat:Remember(message)
@@ -107,7 +114,7 @@ function Chat:Display(channelId, speakerIndex, targetIndex, label, text, flags)
 	local channel = self.channels[channelId]
 	if not channel then return end
 
-	local own = speakerIndex == LocalPlayer():EntIndex()
+	local own = speakerIndex == self:LocalIndex()
 
 	if channel.preference and not own and preference(channel.preference, true) == false then return end
 

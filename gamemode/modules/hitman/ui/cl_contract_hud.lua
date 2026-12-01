@@ -20,13 +20,14 @@ local REFRESH_INTERVAL = 0.5
 local hud = DarkRP.Services:Get("HUD")
 local interface = DarkRP.Services:Get("UI")
 
-local state = {name = "", reward = "", time = "", fraction = 0, refreshAt = 0}
+local state = {title = "", name = "", reward = "", time = "", fraction = 0, refreshAt = 0}
 
 local function refresh(ply, now)
 	local target = Hitman:GetTarget(ply)
 	local left = Hitman:TimeLeft(ply)
 	local total = DarkRP.Config:Get("hitman.duration")
 
+	state.title = string.upper(L("hitman.hud_title"))
 	state.name = IsValid(target) and target:Nick() or ""
 	state.reward = L("hitman.hud_reward", Currency:FormatMajor(Hitman:GetReward(ply)))
 	state.time = Util.FormatDuration(math.ceil(left))
@@ -50,7 +51,7 @@ local function drawContract(ply, screenWidth)
 
 	interface:Surface(x, y, width, height, colors.background)
 	interface:Icon("crosshair", x + interface:Scale(ICON_COLUMN) / 2, y + height / 2, interface:Scale(ICON_SIZE), colors.danger, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-	interface:Caption(L("hitman.hud_title"), textLeft, y + interface:Scale(TITLE_OFFSET), colors.danger, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	interface:Caption(state.title, textLeft, y + interface:Scale(TITLE_OFFSET), colors.danger, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	interface:Text(state.time, "Section", right, y + interface:Scale(TITLE_OFFSET), colors.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 	interface:Text(state.name, "BodyBold", textLeft, y + interface:Scale(NAME_OFFSET), colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	interface:Text(state.reward, "Small", textLeft, y + interface:Scale(DETAIL_OFFSET), colors.money, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)

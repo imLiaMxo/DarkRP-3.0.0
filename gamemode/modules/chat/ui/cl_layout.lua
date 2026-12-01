@@ -9,6 +9,11 @@ Chat.Layout = Layout
 
 local surface = surface
 local WORD_PATTERN = "(%S*)(%s*)"
+local UNMEASURED = "&"
+local MEASURED_AS = "8"
+local WINDOWS_MONOSPACE = "Consolas"
+local MAC_MONOSPACE = "Menlo"
+local LINUX_MONOSPACE = "DejaVu Sans Mono"
 local CHARACTER_PATTERN = "[%z\1-\127\194-\244][\128-\191]*"
 local LINE_SPACING = 5
 local BADGE_GAP = 6
@@ -31,7 +36,7 @@ local FONTS = {
 	ChatBold = {size = 15, weight = 700},
 	ChatItalic = {size = 15, weight = 500, italic = true},
 	ChatBoldItalic = {size = 15, weight = 700, italic = true},
-	ChatCode = {size = 14, weight = 500, family = "DejaVu Sans Mono"},
+	ChatCode = {size = 14, weight = 500, family = system.IsWindows() and WINDOWS_MONOSPACE or system.IsOSX() and MAC_MONOSPACE or LINUX_MONOSPACE},
 	ChatTime = {size = 12, weight = 500},
 }
 
@@ -46,6 +51,10 @@ local badgeFill = Color(0, 0, 0, 0)
 local badgeInk = Color(0, 0, 0, 0)
 
 Layout.heights = {}
+
+local function measure(text)
+	return (surface.GetTextSize((string.gsub(text, UNMEASURED, MEASURED_AS))))
+end
 
 for name, font in pairs(FONTS) do
 	UI:RegisterFont(name, font)
@@ -99,7 +108,7 @@ function Layout:Badge(text, color)
 end
 
 function Layout:Gap(width)
-	return {kind = "gap", width = UI:Scale(width)}
+	return {kind = "gap", width = width}
 end
 
 local function newLine(flow)
@@ -114,7 +123,7 @@ local function append(flow, item, text, width)
 
 	if last and last.item == item then
 		last.text = last.text .. text
-		last.width = surface.GetTextSize(last.text)
+		last.width = measure(last.text)
 		flow.x = last.x + last.width
 
 		return
@@ -128,7 +137,7 @@ local function breakWord(flow, item, word)
 	local chunk, chunkWidth = "", 0
 
 	for character in string.gmatch(word, CHARACTER_PATTERN) do
-		local characterWidth = surface.GetTextSize(character)
+		local characterWidth = measure(character)
 
 		if chunk ~= "" and flow.x + chunkWidth + characterWidth > flow.width then
 			append(flow, item, chunk, chunkWidth)
@@ -144,7 +153,7 @@ local function breakWord(flow, item, word)
 end
 
 local function placeWord(flow, item, word, spaces)
-	local wordWidth = surface.GetTextSize(word)
+	local wordWidth = measure(word)
 
 	if flow.x > 0 and flow.x + wordWidth > flow.width then
 		newLine(flow)
@@ -157,7 +166,7 @@ local function placeWord(flow, item, word, spaces)
 	end
 
 	if spaces ~= "" then
-		append(flow, item, spaces, (surface.GetTextSize(spaces)))
+		append(flow, item, spaces, measure(spaces))
 	end
 end
 
@@ -187,7 +196,7 @@ end
 function PLACERS.gap(flow, item)
 	if flow.x == 0 then return end
 
-	flow.x = flow.x + item.width
+	flow.x = flow.x + UI:Scale(item.width)
 end
 
 function Layout:Flow(items, width)

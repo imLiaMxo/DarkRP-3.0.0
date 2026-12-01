@@ -301,7 +301,10 @@ function Chat:SpeakGroup(ply, text)
 end
 
 function Chat:Say(ply, text, teamOnly)
-	local replacement = hook.Run("PlayerSay", ply, text, teamOnly)
+	local cleaned = self:Sanitize(text)
+	if cleaned == "" then return end
+
+	local replacement = hook.Run("PlayerSay", ply, cleaned, teamOnly)
 	if not isstring(replacement) or replacement == "" then return end
 
 	if teamOnly then

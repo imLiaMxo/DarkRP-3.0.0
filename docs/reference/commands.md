@@ -5,12 +5,14 @@ Every command works in chat with a `/` or `!` prefix and in the console as `dark
 | Command | Permission | Description |
 | --- | --- | --- |
 | `/a <message>` |  | Speak on the Staff channel. |
+| `/abandonhit` |  | Give up your current contract. The customer is refunded. |
 | `/access <target>` | `permissions.view` | Show the groups and overrides of a player. |
 | `/addgroup <target> <group> [duration]` | `permissions.manage` | Change the permission groups of a player. |
 | `/addjailpos` | `police.manage` | Add a jail position where you are standing. |
 | `/addlaw <law>` |  | Pass a new law. |
 | `/addmoney <target> <amount>` | `economy.manage` | Give cash to a player. |
 | `/addowner <player>` |  | Give another player keys to a property you own. |
+| `/addspawn <job>` | `jobs.spawns` | Add another spawn for a job where you are standing. |
 | `/advert <message>` |  | Speak on the Advert channel. |
 | `/api` | `dev.console` | Show the framework API version and the range each module targets. |
 | `/balance` |  | List your accounts and balances. |
@@ -20,6 +22,7 @@ Every command works in chat with a `/` or `!` prefix and in the console as `dark
 | `/business <action> [rest]` |  | Manage your business: create, info, hire, fire, leave, wage, role, deposit, withdraw, price, placeshop, close. |
 | `/buy <item>` |  | Buy something from the shop by its id. |
 | `/buydoor` |  | Buy the door or vehicle you are looking at. |
+| `/cancelhit <hitman>` | `hitman.manage` | Cancel a hitman's contract and refund the customer. |
 | `/channels` |  | List your radio channels. |
 | `/cleanup <target>` | `sandbox.cleanup` | Remove every entity owned by a player. |
 | `/cleanupdisconnected` | `sandbox.cleanup` | Remove the entities of every player who has left. |
@@ -61,6 +64,7 @@ Every command works in chat with a `/` or `!` prefix and in the console as `dark
 | `/groups` | `permissions.view` | List the permission groups. |
 | `/help` |  | Available commands: |
 | `/history <target>` | `admin.history` | List the punishments a player has received. |
+| `/hitprice <amount>` |  | Set the fee you charge for a contract. |
 | `/inspect` | `admin.inspect.entity` | Show details about the entity you are looking at. |
 | `/inventory` |  | Open your inventory. |
 | `/job <job>` |  | Change to another job. |
@@ -86,6 +90,7 @@ Every command works in chat with a `/` or `!` prefix and in the console as `dark
 | `/payfine` |  | Pay the fine you were given. |
 | `/place <class>` | `world.manage` | Place a persistent entity where you are looking. |
 | `/placeables` | `world.manage` | List the entities that can be placed. |
+| `/playtime [target]` |  | Show how long you or another player has played. |
 | `/pm <target> <message>` |  | Send a private message. |
 | `/profiler <action> [category] [limit]` | `dev.profiler` | Control the profiler: start, stop, reset or report [category] [limit]. |
 | `/r <message>` |  | Speak on the Radio channel. |
@@ -95,7 +100,9 @@ Every command works in chat with a `/` or `!` prefix and in the console as `dark
 | `/removegroup <target> <group>` | `permissions.manage` | Remove a player from a permission group. |
 | `/removelaw <number>` |  | Repeal a law by its number. |
 | `/removeowner <player>` |  | Take back keys you gave to another player. |
+| `/removespawn <job>` | `jobs.spawns` | Remove every spawn of a job on this map. |
 | `/reply <message>` |  | Reply to your last private message. |
+| `/requesthit <hitman> <target>` |  | Offer a hitman a contract on a player. |
 | `/resetlaws` |  | Restore the default laws. |
 | `/return [target]` | `admin.teleport` | Send a player back to where they were before the last teleport. |
 | `/revoke <target> <node>` | `permissions.manage` | Remove a permission override from a player. |
@@ -108,6 +115,8 @@ Every command works in chat with a `/` or `!` prefix and in the console as `dark
 | `/setjob <target> <job>` | `jobs.manage` | Put a player into a job, ignoring limits. |
 | `/setmoney <target> <amount>` | `economy.manage` | Set the cash a player is carrying. |
 | `/setname <target> <name>` | `admin.setname` | Force a roleplay name on a player. |
+| `/setplaytime <target> <duration>` | `admin.playtime` | Set how long a player has played. |
+| `/setspawn <job>` | `jobs.spawns` | Make a job spawn where you are standing, replacing its other spawns. |
 | `/settax <tax> <percent>` | `economy.tax` | Change a tax rate. |
 | `/slay <target>` | `admin.slay` | Kill a player. |
 | `/spectate [target]` | `admin.spectate` | Watch a player, or roam freely when no player is given. |

@@ -17,7 +17,7 @@ Generated from the source. The arguments are named after what the code passes at
 | `AdminEntityInfo` | notification | `data` | admin (client) |
 | `AdminReportUpdated` | notification | `steamId, field` | admin (client) |
 | `AdminSearchUpdated` | notification |  | admin (client) |
-| `Audit` | notification | `category, action, details` | admin (server), business (server), chat (server), economy (server), inventory (server), jobs (server), legacy (server), permissions (server), police (server), property (server), sandbox (server), trading (server), world (server) |
+| `Audit` | notification | `category, action, details` | admin (server), business (server), chat (server), economy (server), hitman (server), inventory (server), jobs (server), legacy (server), permissions (server), police (server), property (server), sandbox (server), trading (server), world (server) |
 | `AuditLogged` | notification | `entry` | audit (server) |
 | `BusinessClosed` | notification | `business, actor` | business (server) |
 | `BusinessCreated` | notification | `business, ply` | business (server) |
@@ -53,12 +53,19 @@ Generated from the source. The arguments are named after what the code passes at
 | `CanPlayerUseTool` | query | `ply, tool` | sandbox (server) |
 | `CanPlayersTrade` | query | `a, b` | trading (server) |
 | `CanPunishPlayer` | query | `punishment, actor` | admin (server) |
+| `CanRequestHit` | query | `customer, hitman, target, price` | hitman (server) |
 | `CanRunCommand` | query | `ply, definition` | core (server) |
 | `CanStartVote` | query | `options` | voting (server) |
 | `CanTransact` | query | `entry` | economy (server) |
+| `CanUseJobSpawn` | query | `ply, job` | jobs (server) |
+| `ChatEntryAdded` | notification | `entry` | chat (client) |
+| `ChatLayoutInvalidated` | notification |  | chat (client) |
 | `ChatMessageDisplayed` | notification | `message` | chat (client) |
 | `ChatSystemDisplayed` | notification | `text` | chat (client) |
+| `ChatTabSelected` | notification | `id` | chat (client) |
+| `ChatTabsChanged` | notification |  | chat (client) |
 | `CommandRun` | notification | `ply, definition, args, raw` | core (server) |
+| `CommandsReceived` | notification | `entries` | core (client) |
 | `ConfigChanged` | notification | `key, value, previous, options` | core (shared) |
 | `ConfigLoaded` | notification |  | core (shared) |
 | `ConfigReloaded` | notification |  | core (shared) |
@@ -75,6 +82,10 @@ Generated from the source. The arguments are named after what the code passes at
 | `EconomyStatementReceived` | notification | `accountId, lines` | economy (client) |
 | `EntityOwnerChanged` | notification | `entity, steamId` | sandbox (server) |
 | `FilterChatText` | filter | `text, ply, channelId` | chat (server), police (server), property (server) |
+| `HitAccepted` | notification | `hitman, target, customer, price` | hitman (server) |
+| `HitCompleted` | notification | `hitman, target, customer, price` | hitman (server) |
+| `HitFailed` | notification | `hitman, target, customer, reason` | hitman (server) |
+| `HitRequested` | notification | `customer, hitman, target, price` | hitman (server) |
 | `InteractionFocusChanged` | notification | `target, available` | interaction (client) |
 | `InteractionFocusRefreshed` | notification | `target, available` | interaction (client) |
 | `InteractionKindRegistered` | notification | `kind` | interaction (shared) |
@@ -98,6 +109,7 @@ Generated from the source. The arguments are named after what the code passes at
 | `ItemsTaken` | notification | `target, itemId, amount, value` | inventory (server) |
 | `JobRegistered` | notification | `job` | jobs (shared) |
 | `JobRemoved` | notification | `job` | jobs (shared) |
+| `JobSpawnsChanged` | notification | `jobId` | jobs (server) |
 | `LawsChanged` | notification | `laws, actor` | police (client), police (server) |
 | `LegacyVarChanged` | notification | `ply, name, value` | legacy (server) |
 | `Loaded` | notification |  | core (shared) |
@@ -159,6 +171,7 @@ Generated from the source. The arguments are named after what the code passes at
 | `PlayerLicenseChanged` | notification | `ply, granted, actor` | jobs (server) |
 | `PlayerLockpicked` | notification | `owner, door` | property (server) |
 | `PlayerLostJobOnDeath` | notification | `victim, job` | jobs (server) |
+| `PlayerMentioned` | notification | `entry` | chat (client) |
 | `PlayerNameChanged` | notification | `ply, previous, nick` | playerdata (server) |
 | `PlayerOpenedShipment` | notification | `activator, entity, entry` | market (server) |
 | `PlayerPaidFine` | notification | `target, officer, major` | police (server) |
@@ -167,6 +180,7 @@ Generated from the source. The arguments are named after what the code passes at
 | `PlayerPayday` | notification | `ply, 0, job, 0` | jobs (server) |
 | `PlayerPickedUpItem` | notification | `ply, definition, amount, entity` | inventory (server) |
 | `PlayerPickedUpMoney` | notification | `activator, major, entity` | economy (server) |
+| `PlayerPlaytimeChanged` | notification | `ply, playtime` | playerdata (server) |
 | `PlayerPunished` | notification | `punishment, ply` | admin (server) |
 | `PlayerPurchased` | notification | `ply, entry, receipt, result` | market (server) |
 | `PlayerRadioVoiceChanged` | notification | `ply, enabled` | voice (server) |
@@ -186,6 +200,7 @@ Generated from the source. The arguments are named after what the code passes at
 | `PlayerUnequippedItem` | notification | `holder, item, definition` | inventory (server) |
 | `PlayerUnwanted` | notification | `target, officer` | police (server) |
 | `PlayerUsedItem` | notification | `ply, item, definition` | inventory (server) |
+| `PlayerUsedJobSpawn` | notification | `ply, job, spawn` | jobs (server) |
 | `PlayerVoiceModeChanged` | notification | `ply, value` | voice (server) |
 | `PlayerWanted` | notification | `target, officer, cause` | police (server) |
 | `PlayerWarrantExpired` | notification | `target` | police (server) |

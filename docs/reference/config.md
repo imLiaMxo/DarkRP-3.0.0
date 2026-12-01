@@ -55,7 +55,10 @@ Keys marked *client* are replicated to players.
 | `chat.floodLimit` | integer | `6` | Messages allowed within the flood window. |
 | `chat.floodMute` | duration | `10` | Seconds a player is silenced after flooding. |
 | `chat.floodWindow` | duration | `5` | Seconds over which the flood limit is measured. |
-| `chat.maxLength` | integer | `256` | Longest chat message accepted. Longer messages are cut off. |
+| `chat.formatting` | boolean | `true` | Render bold, italic, underline, strikethrough and code in chat. *(client)* |
+| `chat.links` | boolean | `true` | Make web addresses in chat clickable. *(client)* |
+| `chat.maxLength` | integer | `256` | Longest chat message accepted. Longer messages are cut off. *(client)* |
+| `chat.mentions` | boolean | `true` | Highlight and alert players who are mentioned with @name. *(client)* |
 | `chat.ooc.cooldown` | duration | `2` | Seconds between out-of-character messages. |
 | `chat.ooc.enabled` | boolean | `true` | Allow the global out-of-character channel. |
 | `chat.range.talk` | number | `300` | Distance at which normal speech is heard. |
@@ -64,6 +67,7 @@ Keys marked *client* are replicated to players.
 | `chat.repeatLimit` | integer | `3` | Identical messages allowed in a row. |
 | `chat.repeatWindow` | duration | `10` | Seconds after which a repeated message is allowed again. |
 | `chat.staff.cooldown` | duration | `5` | Seconds a non-staff player waits between staff messages. |
+| `chat.tags` | boolean | `true` | Show name tags such as the staff rank in front of names. *(client)* |
 
 ## core
 
@@ -142,6 +146,19 @@ Keys marked *client* are replicated to players.
 | `economy.tax.property` | number | `0` | Percent of a property's price charged each property tax interval. *(client)* |
 | `economy.tax.sales` | number | `5` | Percent added to shop purchases. *(client)* |
 | `economy.tax.transfer` | number | `0` | Percent charged on bank transfers to other players. *(client)* |
+
+## hitman
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `hitman.acceptTime` | duration | `20` | Seconds a hitman has to answer an offer. |
+| `hitman.customerCooldown` | duration | `120` | Seconds a customer must wait between contracts. |
+| `hitman.defaultPrice` | money | `500` | Fee a hitman charges until they set their own. *(client)* |
+| `hitman.duration` | duration | `600` | Seconds a hitman has to carry out a contract before it is refunded. *(client)* |
+| `hitman.maxPrice` | money | `10000` | Highest fee a hitman may set. *(client)* |
+| `hitman.minPrice` | money | `100` | Lowest fee a hitman may set. *(client)* |
+| `hitman.range` | number | `200` | Distance within which a customer must stand to hire a hitman. Zero removes the limit. *(client)* |
+| `hitman.targetCooldown` | duration | `300` | Seconds before the same player can be targeted again. |
 
 ## hud
 

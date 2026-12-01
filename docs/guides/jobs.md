@@ -47,6 +47,7 @@ Players join from the Jobs tab of the F4 menu or by typing the command: `/taxi`.
 | `vote` | boolean | `false` | Joining starts a server vote |
 | `license` | boolean | `false` | Members hold a gun licence |
 | `from` | string or list | none | Job the player must currently have |
+| `playtime` | number or string | none | Time the player must have spent on the server: seconds, or text such as `"2h"` or `"1d 12h"` |
 | `permission` | string | none | Permission node needed to join |
 | `customCheck` | function | none | `function(ply)` returning `false` to refuse |
 | `resetOnDeath` | boolean | `false` | Dying returns the player to the default job |
@@ -65,6 +66,7 @@ Flags are how the rest of the gamemode recognises a job without knowing its id. 
 | `government` | Shares the government door group and group chat |
 | `criminal` | Shares the criminal group chat. Sees criminal-only shop entries |
 | `dealer` | Sees dealer-only shop entries such as weapon shipments |
+| `hitman` | Can be hired to kill. See [Hitman](hitman.md) |
 | `medic`, `hobo` | Carried by the built-in jobs so addons and the legacy `ply:isMedic()` style checks can recognise them |
 
 Invent your own and test for them anywhere:
@@ -102,7 +104,25 @@ Jobs:Register("swat", {
 })
 ```
 
-Checks run in this order and the first that fails explains itself to the player: permission, job ban, `max`, `from`, the change cooldown, `customCheck`, then any listener of the `CanPlayerChangeJob` query.
+Checks run in this order and the first that fails explains itself to the player: permission, job ban, `max`, `from`, `playtime`, the change cooldown, `customCheck`, then any listener of the `CanPlayerChangeJob` query.
+
+### Playtime
+
+```lua
+Jobs:Register("swat", {
+	...
+	playtime = "10h",
+})
+```
+
+The job card shows the requirement, and a player who falls short is told how much longer they need. Playtime is counted across every session and is saved with the player. Anyone with the `jobs.playtime.bypass` permission, admins by default, skips the check.
+
+| Command | Does |
+| --- | --- |
+| `/playtime [player]` | Shows your playtime, or another player's |
+| `/setplaytime <player> <duration>` | Sets it. Needs `admin.playtime` |
+
+`DarkRP.PlayerData:GetPlaytime(ply)` returns the seconds on either realm, and `DarkRP.Jobs:MissingPlaytime(ply, job)` what is still missing for a job.
 
 For rules that depend on other systems, listen instead of editing the job:
 
@@ -128,6 +148,26 @@ end,
 ```
 
 Return `true` from it to skip `jobs.defaultWeapons`, `weapons` and `ammo` entirely.
+
+## Spawn points
+
+Members of a job spawn at the job's own spawn points when it has any, and at the map's otherwise. Stand where the spawn should be, look the way players should face, and type:
+
+| Command | Does |
+| --- | --- |
+| `/setspawn <job>` | Replaces the job's spawn points with this one |
+| `/addspawn <job>` | Adds another. Players are spread over them, avoiding ones that are occupied |
+| `/removespawn <job>` | Removes every spawn point of the job |
+
+All three need the `jobs.spawns` permission. Spawn points are saved per map. Arrested players are not moved, and a listener can refuse a spawn:
+
+```lua
+DarkRP.Events:On("CanUseJobSpawn", "my-addon/event-spawns", function(ply, job)
+	if MyEvent:IsRunning() then return false end
+end)
+```
+
+From code: `Jobs:GetSpawns(id)`, `Jobs:AddSpawn(id, position, yaw)`, `Jobs:SetSpawn(id, position, yaw)` and `Jobs:ClearSpawns(id)` on the server.
 
 ## Changing and removing built-in jobs
 
@@ -167,6 +207,9 @@ Jobs:CanBecome(ply, Jobs:Get("taxi"))         -- server: ok, phrase
 | `PlayerPayday` | notification | `ply, amount, job, tax` |
 | `ModifySalary` | filter | `amount, ply, job` |
 | `PlayerDemoted` | notification | `target, actor, reason, job` |
+| `CanUseJobSpawn` | query | `ply, job` |
+| `PlayerUsedJobSpawn` | notification | `ply, job, spawn` |
+| `PlayerPlaytimeChanged` | notification | `ply, seconds` |
 
 Double salaries during an event:
 

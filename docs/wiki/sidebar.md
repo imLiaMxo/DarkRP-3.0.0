@@ -11,6 +11,7 @@
   - [Items and crafting](../guides/items.md "bag")
   - [Doors and property](../guides/doors.md "door")
   - [Chat and radio](../guides/chat.md "chat")
+  - [Hitman](../guides/hitman.md "crosshair")
   - [Interactions](../guides/interactions.md "cursor")
   - [Language](../guides/language.md "translate")
 - Development

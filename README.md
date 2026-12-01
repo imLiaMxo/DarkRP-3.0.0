@@ -51,7 +51,7 @@ docs/                       the wiki: guides, reference and the site that render
 | Foundation | `playerdata`, `permissions`, `audit`, `notifications`, `preferences`, `interface`, `hud`, `world` |
 | Economy | `economy`, `market`, `business`, `property` |
 | Items | `inventory`, `trading`, `crafting` |
-| Roles | `jobs`, `voting`, `police` |
+| Roles | `jobs`, `voting`, `police`, `hitman` |
 | Social | `chat`, `voice`, `interaction`, `scoreboard` |
 | Staff and developers | `admin`, `sandbox`, `devtools` |
 | Compatibility | `legacy` |

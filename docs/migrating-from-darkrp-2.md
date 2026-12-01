@@ -32,7 +32,8 @@ Drop it into `addons/` unchanged. These are read from the same places as before:
 
 - **Weapons.** Tool weapons were renamed and are translated in job definitions: `keys`, `arrest_stick`, `unarrest_stick`, `door_ram`, `lockpick`, `stunstick`. The pocket, weapon checker and medkit SWEPs are gone (the inventory, the police search and health kit items replace them) and are dropped from loadouts. The CS:S weapon pack is not bundled; shipments that reference classes you do not have installed will not deliver.
 - **Money.** Balances have sub units. `ply:addMoney(100)` and `ply:getDarkRPVar("money")` still work in main units.
-- **Not included.** Hunger mod, hit menu, agendas, lottery and AFK mode. Their creation functions are accepted and report themselves as unsupported.
+- **Hits.** `DarkRP.addHitmanTeam(TEAM_X)` still works and sets the `hitman` flag on the job. Contracts are handled by the [hitman](guides/hitman.md) module: the fee is held when the hitman accepts and paid out on the kill.
+- **Not included.** Hunger mod, agendas, lottery and AFK mode. Their creation functions are accepted and report themselves as unsupported.
 - **Admin jobs.** `admin = 1` and `admin = 2` become the permission nodes `legacy.job.admin` and `legacy.job.superadmin`.
 
 ## API equivalents

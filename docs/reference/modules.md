@@ -5,10 +5,11 @@
 | `admin` | 1.0.0 | audit, interface, permissions, playerdata | economy, hud, interaction, inventory, jobs, notifications, sandbox, world | Punishments with history, moderation commands, spectating, investigation and audit viewing. |
 | `audit` | 1.0.0 |  |  | Append-only trail of administrative, economic and security events. |
 | `business` | 1.0.0 | economy, permissions, playerdata | interaction, interface, inventory, jobs, notifications, world | Player owned businesses with a bank account, staff, wages and stocked shop counters. |
-| `chat` | 1.0.0 | permissions, playerdata | audit, economy, jobs, notifications, preferences | Proximity chat, whispering, yelling, radio channels, groups, private messages and adverts. |
+| `chat` | 1.1.0 | permissions, playerdata | audit, economy, hud, interaction, interface, jobs, notifications, preferences | Proximity chat, radio, groups, private messages and adverts, shown in a chat box with formatting, mentions and name tags. |
 | `crafting` | 1.0.0 | inventory, playerdata | economy, interface, jobs, notifications, world | Recipes that turn items into other items, by hand or at a workbench. |
 | `devtools` | 1.0.0 | interface, permissions | audit, economy, notifications, playerdata | Console commands, live log streaming, profiling reports and state dumps for developers. |
 | `economy` | 1.0.0 | permissions, playerdata | audit, interface, notifications, world | Currency, accounts, the transaction ledger, taxes, prices and recurring payments. |
+| `hitman` | 1.0.0 | economy, jobs, permissions, playerdata | audit, hud, interaction, interface, notifications, police, voting | Contract killings: players pay a hitman to kill someone, with the fee held until the job is done. |
 | `hud` | 1.0.0 | interface | preferences | Element based heads-up display and overhead player information. |
 | `interaction` | 1.0.0 | interface, permissions, playerdata | economy, hud, notifications, preferences | Central registry of context-sensitive actions for whatever the player is looking at. |
 | `interface` | 3.0.0 |  |  | Theme, fonts, icons, shader drawing, shared controls, dialogs and the main menu shell. |
@@ -36,11 +37,12 @@
 | `DarkRP.Admin` | 1.0.0 | admin |
 | `DarkRP.Audit` | 1.0.0 | audit |
 | `DarkRP.Business` | 1.0.0 | business |
-| `DarkRP.Chat` | 1.0.0 | chat |
+| `DarkRP.Chat` | 1.1.0 | chat |
 | `DarkRP.Crafting` | 1.0.0 | crafting |
 | `DarkRP.Currency` | 1.0.0 | economy |
 | `DarkRP.Dev` | 1.0.0 | devtools |
 | `DarkRP.Economy` | 1.0.0 | economy |
+| `DarkRP.Hitman` | 1.0.0 | hitman |
 | `DarkRP.Interactions` | 1.0.0 | interaction |
 | `DarkRP.Inventory` | 1.0.0 | inventory |
 | `DarkRP.Items` | 1.0.0 | inventory |

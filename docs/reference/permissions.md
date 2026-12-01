@@ -23,6 +23,7 @@ Nodes are granted to the group in the *Default* column and every group that inhe
 | `admin.mute` | moderator | Mute and unmute text chat. |
 | `admin.noclip` | moderator | Toggle noclip for yourself or others. |
 | `admin.notify` | moderator | Receive staff announcements. |
+| `admin.playtime` | superadmin | Change the recorded playtime of a player. |
 | `admin.setname` | admin | Force a roleplay name on a player. |
 | `admin.slay` | admin | Kill players. |
 | `admin.spectate` | moderator | Spectate players. |
@@ -32,6 +33,7 @@ Nodes are granted to the group in the *Default* column and every group that inhe
 | `business.manage` | admin | Close any business and inspect its staff and finances. |
 | `chat.broadcast` | admin | Send server-wide broadcasts without being the mayor. |
 | `chat.bypass_limits` | admin | Ignore chat cooldowns and flood protection. |
+| `chat.mention_everyone` | admin | Alert every player at once with @everyone. |
 | `chat.staff` | moderator | Read and answer the staff channel. |
 | `dev.config` | superadmin | Change configuration, log levels and tracing at runtime. |
 | `dev.console` | superadmin | Read framework state, run inspection commands and watch the live server log. |
@@ -40,9 +42,12 @@ Nodes are granted to the group in the *Default* column and every group that inhe
 | `economy.inspect` | admin | View the accounts and transactions of other players. |
 | `economy.manage` | superadmin | Set balances, tax rates and freeze accounts. |
 | `economy.tax` | superadmin | Change tax rates up to the configured limit. |
+| `hitman.manage` | admin | Cancel the contract of any hitman. |
 | `inventory.inspect` | admin | View the items other players are holding. |
 | `inventory.manage` | superadmin | Give and take items, clear inventories and open locked containers. |
 | `jobs.manage` | admin | Force players into jobs and ban or unban them from jobs. |
+| `jobs.playtime.bypass` | admin | Join jobs without the playtime they require. |
+| `jobs.spawns` | superadmin | Set where each job spawns on the map. |
 | `legacy.job.admin` | admin | Take jobs that DarkRP 2 marked as admin only. |
 | `legacy.job.superadmin` | superadmin | Take jobs that DarkRP 2 marked as superadmin only. |
 | `legacy.migrate` | nobody | Import DarkRP 2 player data into the new tables. |

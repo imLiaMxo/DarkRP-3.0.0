@@ -510,12 +510,14 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Chat:CooldownRemaining(ply, channel)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:Deliver(channel, speaker, text, context)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:Denial(ply, channel, text, context)` | Server | `gamemode/modules/chat/sv_chat.lua` |
-| `Chat:Display(channelId, speakerIndex, targetIndex, label, text)` | Client | `gamemode/modules/chat/cl_chat.lua` |
+| `Chat:Display(channelId, speakerIndex, targetIndex, label, text, flags)` | Client | `gamemode/modules/chat/cl_chat.lua` |
 | `Chat:DisplaySystem(text)` | Client | `gamemode/modules/chat/cl_chat.lua` |
 | `Chat:FindRadio(ply, text)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
+| `Chat:FlagsOf(speaker, text)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:GetChannel(id)` | Shared | `gamemode/modules/chat/sh_chat.lua` |
 | `Chat:GetChannels()` | Shared | `gamemode/modules/chat/sh_chat.lua` |
 | `Chat:GetPartner(ply)` | Server | `gamemode/modules/chat/sv_chat.lua` |
+| `Chat:GetTags()` | Shared | `gamemode/modules/chat/sh_tags.lua` |
 | `Chat:GroupColor(id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:GroupName(id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:IsFloodMuted(ply)` | Server | `gamemode/modules/chat/sv_spam.lua` |
@@ -523,9 +525,11 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Chat:IsRadioMember(ply, id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:LifeDenial(ply, channel)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:OnChannelRegistered(channel)` | Server | `gamemode/modules/chat/sv_commands.lua` |
+| `Chat:ParseMarkup(text, options)` | Shared | `gamemode/modules/chat/sh_markup.lua` |
 | `Chat:PrefersToSee(listener, channel)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:PrimaryGroup(ply)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:PrimaryRadio(ply)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
+| `Chat:Print(channel, message)` | Client | `gamemode/modules/chat/cl_chat.lua` |
 | `Chat:RadioChannelsOf(ply)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:RadioColor(id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:RadioName(id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
@@ -535,19 +539,33 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Chat:RegisterChannel(id, definition)` | Shared | `gamemode/modules/chat/sh_chat.lua` |
 | `Chat:RegisterGroup(id, definition)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:RegisterRadio(id, definition)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
+| `Chat:RegisterTag(id, definition)` | Shared | `gamemode/modules/chat/sh_tags.lua` |
 | `Chat:Remember(message)` | Client | `gamemode/modules/chat/cl_chat.lua` |
 | `Chat:RememberPartner(speaker, target)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:RemoveGroup(id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:RemoveRadio(id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
+| `Chat:RemoveTag(id)` | Shared | `gamemode/modules/chat/sh_tags.lua` |
 | `Chat:Resolve(value, ply)` | Shared | `gamemode/modules/chat/sh_chat.lua` |
 | `Chat:Sanitize(text)` | Server | `gamemode/modules/chat/sv_chat.lua` |
+| `Chat:Say(ply, text, teamOnly)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:Send(channelId, speaker, text, context)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:Speak(ply, channelId, text, context)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:SpeakGroup(ply, text)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:StartCooldown(ply, channel)` | Server | `gamemode/modules/chat/sv_chat.lua` |
+| `Chat:StripMarkup(text)` | Shared | `gamemode/modules/chat/sh_markup.lua` |
 | `Chat:System(target, phrase, ...)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:SystemText(target, text)` | Server | `gamemode/modules/chat/sv_chat.lua` |
+| `Chat:TagsOf(ply)` | Shared | `gamemode/modules/chat/sh_tags.lua` |
+| `Chat:Truncate(text, limit)` | Shared | `gamemode/modules/chat/sh_chat.lua` |
 | `Chat:TrySpeak(ply, channelId, text, context)` | Server | `gamemode/modules/chat/sv_chat.lua` |
+| `Chat:UsesBox()` | Client | `gamemode/modules/chat/cl_chat.lua` |
+
+## DarkRP.CommandList
+
+| Function | Realm | Defined in |
+| --- | --- | --- |
+| `CommandList:Get()` | Client | `gamemode/core/commands/cl_command_list.lua` |
+| `CommandList:Request()` | Client | `gamemode/core/commands/cl_command_list.lua` |
 
 ## DarkRP.Crafting
 
@@ -768,6 +786,34 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `HUD:ReservedTop()` | Client | `gamemode/modules/hud/cl_status.lua` |
 | `HUD:Show(name)` | Client | `gamemode/modules/hud/cl_hud.lua` |
 | `HUD:VitalsBounds()` | Client | `gamemode/modules/hud/cl_vitals.lua` |
+
+## DarkRP.Hitman
+
+| Function | Realm | Defined in |
+| --- | --- | --- |
+| `Hitman:Accept(customer, hitman, target, price)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:Answer(id, accepted)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:Ask(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:CanRequest(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:CheckLimits(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:CheckParties(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:Clear(id)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:Complete(id)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:Confirm(hitman, target)` | Client | `gamemode/modules/hitman/cl_hitman.lua` |
+| `Hitman:Fail(id, reason)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:FailWhere(role, ply, reason)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:GetContract(hitman)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:GetPrice(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
+| `Hitman:GetReward(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
+| `Hitman:GetTarget(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
+| `Hitman:HasContract(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
+| `Hitman:IsBusy(hitman)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:IsHitman(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
+| `Hitman:OpenRequest(hitman)` | Client | `gamemode/modules/hitman/cl_hitman.lua` |
+| `Hitman:Request(customer, hitman, target)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:SetPrice(ply, amount)` | Server | `gamemode/modules/hitman/sv_hitman.lua` |
+| `Hitman:Targets(hitman)` | Client | `gamemode/modules/hitman/cl_hitman.lua` |
+| `Hitman:TimeLeft(ply)` | Shared | `gamemode/modules/hitman/sh_hitman.lua` |
 
 ## DarkRP.Interactions
 
@@ -997,6 +1043,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 
 | Function | Realm | Defined in |
 | --- | --- | --- |
+| `Jobs:AddSpawn(jobId, position, yaw)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:Announce(ply, job)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:ApplyModel(ply)` | Server | `gamemode/modules/jobs/sv_loadout.lua` |
 | `Jobs:Assign(ply, job, options)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
@@ -1006,6 +1053,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:CanGrantLicense(ply)` | Server | `gamemode/modules/jobs/sv_license.lua` |
 | `Jobs:CategoryName(category)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:ChooseModel(ply, job, index)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
+| `Jobs:ClearSpawns(jobId)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:Commands(job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:Count(id)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:Demote(target, options)` | Server | `gamemode/modules/jobs/sv_demote.lua` |
@@ -1021,6 +1069,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:GetCategories()` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:GetCategory(id)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:GetDefault()` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
+| `Jobs:GetSpawns(jobId)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:GiveWeapon(ply, class)` | Server | `gamemode/modules/jobs/sv_loadout.lua` |
 | `Jobs:HasFlag(ply, flag)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:HasLicense(ply)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
@@ -1029,11 +1078,14 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:IsFull(job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:IsWeaponAvailable(class)` | Server | `gamemode/modules/jobs/sv_loadout.lua` |
 | `Jobs:Limit(job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
+| `Jobs:LoadSpawns()` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
+| `Jobs:MissingPlaytime(ply, job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:ModelFor(ply, job)` | Server | `gamemode/modules/jobs/sv_loadout.lua` |
 | `Jobs:NextModel(id)` | Client | `gamemode/modules/jobs/cl_jobs.lua` |
 | `Jobs:Of(ply)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:Pay(ply)` | Server | `gamemode/modules/jobs/sv_payday.lua` |
 | `Jobs:Payday()` | Server | `gamemode/modules/jobs/sv_payday.lua` |
+| `Jobs:PickSpawn(ply, job)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:Refit(ply)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:RefreshLicense(ply, job)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:Register(id, definition)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
@@ -1045,11 +1097,13 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:SalaryOf(ply)` | Server | `gamemode/modules/jobs/sv_payday.lua` |
 | `Jobs:SetJob(ply, id, options)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:SetLicense(ply, granted, actor)` | Server | `gamemode/modules/jobs/sv_license.lua` |
+| `Jobs:SetSpawn(jobId, position, yaw)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:StartDemoteVote(actor, target, reason)` | Server | `gamemode/modules/jobs/sv_demote.lua` |
 | `Jobs:StartJobVote(ply, job)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:StateOf(ply)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:Unban(identity, jobId, options)` | Server | `gamemode/modules/jobs/sv_bans.lua` |
 | `Jobs:Unindex(job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
+| `Jobs:UseSpawn(ply)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:WithFlag(flag)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 
 ## DarkRP.Market
@@ -1163,7 +1217,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `PlayerData:Finish(ply, session)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:Get(ply, key, default)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:GetOnline(steamId)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
-| `PlayerData:GetPlaytime(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
+| `PlayerData:GetPlaytime(ply)` | Shared, Server | `gamemode/modules/playerdata/sh_playtime.lua` |
 | `PlayerData:GetProfile(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:GetSession(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:HasSession(steamId)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
@@ -1171,12 +1225,14 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `PlayerData:IsNew(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:IsReady(ply)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:Lookup(steamId, callback)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
+| `PlayerData:PublishPlaytime(ply)` | Server | `gamemode/modules/playerdata/sv_playtime.lua` |
 | `PlayerData:RegisterLoader(id, run)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:RunLoaders(ply, session)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:SaveProfile(session)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:Search(text, callback)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:Set(ply, key, value)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:SetName(ply, name, callback)` | Server | `gamemode/modules/playerdata/sv_names.lua` |
+| `PlayerData:SetPlaytime(ply, seconds)` | Server | `gamemode/modules/playerdata/sv_playtime.lua` |
 | `PlayerData:TryReady(ply, session)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
 | `PlayerData:ValidateName(ply, name)` | Server | `gamemode/modules/playerdata/sv_names.lua` |
 | `PlayerData:WhenLoaded(ply, callback)` | Server | `gamemode/modules/playerdata/sv_playerdata.lua` |
@@ -1401,6 +1457,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `UI:Confirm(options)` | Client | `gamemode/modules/interface/cl_dialogs.lua` |
 | `UI:ContextMenu()` | Client | `gamemode/modules/interface/cl_popup.lua` |
 | `UI:ContrastText(color)` | Client | `gamemode/modules/interface/cl_draw.lua` |
+| `UI:CreateFont(name, font)` | Client | `gamemode/modules/interface/cl_theme.lua` |
 | `UI:Divider(parent)` | Client | `gamemode/modules/interface/controls/cl_panel.lua` |
 | `UI:Dropdown(parent, placeholder, onSelect)` | Client | `gamemode/modules/interface/controls/cl_dropdown.lua` |
 | `UI:Fade(x, y, width, height, color)` | Client | `gamemode/modules/interface/cl_draw.lua` |
@@ -1427,6 +1484,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `UI:Prompt(options)` | Client | `gamemode/modules/interface/cl_dialogs.lua` |
 | `UI:RebuildFonts()` | Client | `gamemode/modules/interface/cl_theme.lua` |
 | `UI:Rect(x, y, width, height, color)` | Client | `gamemode/modules/interface/cl_draw.lua` |
+| `UI:RegisterFont(name, font)` | Client | `gamemode/modules/interface/cl_theme.lua` |
 | `UI:RegisterIcon(name, path)` | Client | `gamemode/modules/interface/cl_icons.lua` |
 | `UI:RemoveBind(bind, id)` | Client | `gamemode/modules/interface/cl_input.lua` |
 | `UI:RemoveKey(id)` | Client | `gamemode/modules/interface/cl_input.lua` |

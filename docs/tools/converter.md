@@ -24,6 +24,7 @@ You do not have to convert at all. An unchanged DarkRP 2 `darkrpmodification` ke
 | `DarkRP.createJob`, `AddExtraTeam` | `Jobs:Register` | `darkrp_customthings/jobs.lua` |
 | `DarkRP.createCategory` for jobs | `Jobs:RegisterCategory` | `darkrp_customthings/jobs.lua` |
 | `GAMEMODE.CivilProtection` | `flags = {police = true, government = true}` on each job | `darkrp_customthings/jobs.lua` |
+| `DarkRP.addHitmanTeam` | `flags = {hitman = true}` on the job | `darkrp_customthings/jobs.lua` |
 | `DarkRP.createShipment`, `AddCustomShipment` | A `shipment` entry, plus an `item` entry for `separate` and `noship` | `darkrp_customthings/shop.lua` |
 | `DarkRP.createEntity`, `AddEntity` | An `entity` entry | `darkrp_customthings/shop.lua` |
 | `DarkRP.createAmmoType` | An `ammo` entry | `darkrp_customthings/shop.lua` |
@@ -56,7 +57,7 @@ You do not have to convert at all. An unchanged DarkRP 2 `darkrpmodification` ke
 - **Only top-level definitions are converted.** One inside an `if` or a function is left alone and flagged.
 - **Function bodies are copied, not rewritten.** Calls such as `ply:isCP()` or `ply:getDarkRPVar("money")` still need the `legacy` module. Each one is flagged with its replacement.
 - **A `TEAM_` name it has not seen is guessed** from the name itself, and flagged. Paste the file that defines the job to get it right.
-- **Features DarkRP 3 does not have are dropped:** agendas, the hit menu, hunger mod food, demote groups, and per-job hooks other than `PlayerSpawn` and `PlayerLoadout`.
+- **Features DarkRP 3 does not have are dropped:** agendas, hunger mod food, demote groups, and per-job hooks other than `PlayerSpawn` and `PlayerLoadout`.
 - **Ids are new.** A shop entry called "Desert eagle" becomes `shipment_desert_eagle`. An entry whose new id matches a built-in one replaces it, and is flagged.
 
 Player data is not touched by any of this. Wallets, names, door settings and jail positions are imported separately with `darkrp migratelegacy`.

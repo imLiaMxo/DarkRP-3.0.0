@@ -73,7 +73,6 @@
 
 	var UNSUPPORTED = {
 		"DarkRP.createAgenda": "Agendas are not part of DarkRP 3.",
-		"DarkRP.addHitmanTeam": "The hit menu is not part of DarkRP 3.",
 		"DarkRP.createFood": "The hunger mod is not part of DarkRP 3.",
 		"DarkRP.createDemoteGroup": "Demote groups are not used in DarkRP 3.",
 		"DarkRP.removeJob": "Remove a built-in job with DarkRP.Defaults:Disable(\"jobs\", id) in darkrp_config/modules.lua.",
@@ -115,6 +114,8 @@
 
 	var BUILTIN_JOBS = { citizen: 1, hobo: 1, police: 1, chief: 1, mayor: 1, gundealer: 1, medic: 1, gangster: 1, mobboss: 1 };
 	var BUILTIN_POLICE = { police: 1, chief: 1 };
+	var BUILTIN_HITMEN = { mobboss: 1 };
+	var HITMAN_CALL = "DarkRP.addHitmanTeam";
 
 	var BUILTIN_ENTRIES = {
 		money_printer: 1, shipment_pistol: 1, shipment_smg: 1, shipment_shotgun: 1, shipment_revolver: 1, ammo_pistol: 1,
@@ -257,6 +258,7 @@
 		this.settings = [];
 		this.prices = [];
 		this.police = [];
+		this.hitmen = [];
 		this.groupChats = 0;
 		this.needsPermission = {};
 
@@ -1217,10 +1219,21 @@
 		}
 
 		var kind = CREATORS[target.name];
-		var args = (kind || UNSUPPORTED[target.name]) ? this.callArgs(target.next) : null;
+		var hitman = target.name === HITMAN_CALL;
+		var args = (kind || hitman || UNSUPPORTED[target.name]) ? this.callArgs(target.next) : null;
 
 		if (!args) {
 			return null;
+		}
+
+		if (hitman) {
+			if (!args.args.length) {
+				return null;
+			}
+
+			this.hitmen.push({ expression: args.args[0], line: line });
+
+			return args.next;
 		}
 
 		if (UNSUPPORTED[target.name]) {
@@ -1344,6 +1357,33 @@
 			});
 			this.note("check", this.police[0].line, "`CivilProtection` lists " + external.map(function (id) { return "`" + id + "`"; }).join(", ") +
 				", defined elsewhere. The loop at the end of jobs.lua gives them police powers, as DarkRP 2 did. Delete it if they should not arrest.");
+		}
+
+		var hired = [];
+
+		this.hitmen.forEach(function (entry) {
+			var id = self.teamId(entry.expression, entry.line);
+			var job = id && self.jobsById[id];
+
+			if (job) {
+				job.flags.hitman = true;
+			} else if (id && !BUILTIN_HITMEN[id] && hired.indexOf(id) === -1) {
+				hired.push(id);
+			}
+		});
+
+		if (this.hitmen.length) {
+			this.note("changed", this.hitmen[0].line, "`DarkRP.addHitmanTeam` became `flags = {hitman = true}` on the job. Contracts are handled by the `hitman` module.");
+		}
+
+		if (hired.length) {
+			this.items.push({
+				file: "jobs",
+				code: "for _, id in ipairs({" + hired.map(quote).join(", ") + "}) do\n\tlocal job = Jobs:Get(id)\n\n\tif job then\n" +
+					"\t\tjob.flags.hitman = true\n\tend\nend"
+			});
+			this.note("check", this.hitmen[0].line, "`addHitmanTeam` names " + hired.map(function (id) { return "`" + id + "`"; }).join(", ") +
+				", defined elsewhere. The loop at the end of jobs.lua lets them take contracts.");
 		}
 
 		if (this.defaultTeam) {

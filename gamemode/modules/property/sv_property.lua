@@ -184,6 +184,15 @@ function Property:Buy(ply, entity)
 	return true, nil, receipt
 end
 
+function Property:Assign(ply, entity, paid)
+	local record = self:Record(entity)
+
+	record.owner = ply
+	record.ownerId = ply:SteamID64()
+	record.paid = paid or 0
+	self:Publish(entity)
+end
+
 function Property:Sell(ply, entity)
 	if not self:IsProperty(entity) or not self:IsOwner(ply, entity) then return false, "property.not_owner" end
 

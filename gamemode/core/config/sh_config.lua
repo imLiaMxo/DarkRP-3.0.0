@@ -131,6 +131,18 @@ local function normalize(definition, value)
 	return true, normalized
 end
 
+function Config.Normalize(definition, value)
+	return normalize(definition, value)
+end
+
+function Config.CodecFor(kind)
+	return VALUE_CODECS[kind]
+end
+
+function Config.IsType(kind)
+	return NORMALIZERS[kind] ~= nil
+end
+
 function Config:Announce(key, value, previous, options)
 	for _, callback in pairs(self.watchers[key] or EMPTY) do
 		xpcall(callback, reportWatcherError, value, previous)

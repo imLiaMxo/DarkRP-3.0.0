@@ -1,0 +1,23 @@
+return {
+	id = "economy",
+	name = "Economy",
+	version = "1.0.0",
+	api = ">=3.0.0",
+	author = "DarkRP",
+	description = "Currency, accounts, the transaction ledger, taxes, prices and recurring payments.",
+	dependencies = {playerdata = ">=1.0.0", permissions = ">=1.0.0"},
+	optional = {notifications = ">=1.0.0", interface = ">=1.0.0", audit = ">=1.0.0", world = ">=1.0.0"},
+	files = {
+		"sh_config.lua",
+		"sh_currency.lua",
+		"sh_economy.lua",
+		"sh_taxes.lua",
+		"sh_prices.lua",
+		"sh_messages.lua",
+		"sh_phrases.lua",
+		"sv_schema.lua",
+		"sv_accounts.lua",
+		"sv_ledger.lua",
+		"sv_economy.lua",
+	},
+}

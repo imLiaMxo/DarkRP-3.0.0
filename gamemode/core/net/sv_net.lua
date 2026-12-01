@@ -12,6 +12,7 @@ local DENIED_WEIGHT = 2
 local MALFORMED_WEIGHT = 5
 local BITS_PER_BYTE = 8
 local DEFAULT_KICK_SCORE = 200
+local SEQUENCE_BITS = 32
 
 Net.players = Net.players or {}
 Net.kickScore = Net.kickScore or DEFAULT_KICK_SCORE
@@ -27,6 +28,7 @@ local function stateOf(ply)
 		buckets = {},
 		score = 0,
 		scoredAt = now,
+		sequences = {},
 		ready = false,
 	}
 	Net.players[ply] = state
@@ -79,6 +81,17 @@ function Net:Violation(ply, message, reason, weight)
 	ply:Kick(DarkRP.Lang:Get("core.net_kick"))
 end
 
+function Net:AcceptSequence(ply, message)
+	local sequences = stateOf(ply).sequences
+	local sequence = net.ReadUInt(SEQUENCE_BITS)
+
+	if sequence <= (sequences[message.name] or 0) then return false end
+
+	sequences[message.name] = sequence
+
+	return true
+end
+
 local function denialFor(ply, message)
 	if message.alive and not ply:Alive() then return "dead" end
 
@@ -113,6 +126,12 @@ function Net:Dispatch(message, length, ply)
 
 	if denial then
 		self:Violation(ply, message, denial, DENIED_WEIGHT)
+
+		return
+	end
+
+	if message.sequenced and not self:AcceptSequence(ply, message) then
+		self:Violation(ply, message, "replay", MALFORMED_WEIGHT)
 
 		return
 	end

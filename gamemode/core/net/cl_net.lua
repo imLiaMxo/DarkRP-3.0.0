@@ -4,6 +4,7 @@ local Log = DarkRP.Log
 local Consume = Net.Consume
 local SysTime = SysTime
 local BITS_PER_BYTE = 8
+local SEQUENCE_BITS = 32
 
 function Net:Attach(message)
 	if message.to ~= "client" then return end
@@ -49,6 +50,12 @@ function Net:SendToServer(name, ...)
 	local stats = self.stats[name]
 
 	net.Start(message.wire)
+
+	if message.sequenced then
+		message.sequence = (message.sequence or 0) + 1
+		net.WriteUInt(message.sequence, SEQUENCE_BITS)
+	end
+
 	self:Write(message, ...)
 	stats.sent = stats.sent + 1
 	stats.bytes = stats.bytes + net.BytesWritten()

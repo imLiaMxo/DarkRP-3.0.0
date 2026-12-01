@@ -11,8 +11,9 @@ local NULL_VALUE = Database.NULL or {}
 local MILLISECONDS = 1000
 local RECONNECT_DELAY = 30
 local QUERY_PREVIEW = 240
-local SERVER_ID_BITS = 6
-local SEQUENCE_BITS = 15
+local ID_EPOCH = 1735689600
+local SERVER_ID_BITS = 4
+local SEQUENCE_BITS = 12
 local MAX_SERVER_ID = 2 ^ SERVER_ID_BITS - 1
 local MAX_SEQUENCE = 2 ^ SEQUENCE_BITS - 1
 local TIME_SCALE = 2 ^ (SERVER_ID_BITS + SEQUENCE_BITS)
@@ -73,7 +74,7 @@ function Database:NextId()
 		self.idSequence = 0
 	end
 
-	return self.idTime * TIME_SCALE + self.serverId * SERVER_SCALE + self.idSequence
+	return (self.idTime - ID_EPOCH) * TIME_SCALE + self.serverId * SERVER_SCALE + self.idSequence
 end
 
 function Database:Literal(value)

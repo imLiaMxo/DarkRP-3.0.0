@@ -18,6 +18,10 @@ function Util.IsFinite(value)
 	return value == value and value ~= math.huge and value ~= -math.huge
 end
 
+function Util.FormatId(id)
+	return string.format("%.0f", id)
+end
+
 function Util.SteamId64(identity)
 	if isstring(identity) then
 		if string.match(identity, STEAMID64_PATTERN) then return identity end

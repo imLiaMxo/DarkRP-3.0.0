@@ -105,6 +105,14 @@ function Module:Config(key, definition)
 	DarkRP.Config:Define(key, definition)
 end
 
+function Module:Permission(node, definition)
+	DarkRP.Services:Require("Permissions"):RegisterNode(node, definition)
+end
+
+function Module:Var(name, definition)
+	DarkRP.Vars:Define(name, definition)
+end
+
 function Module:Table(name, definition)
 	DarkRP.Database:DefineTable(name, definition)
 end

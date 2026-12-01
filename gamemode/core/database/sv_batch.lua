@@ -14,6 +14,12 @@ Database.flushCallbacks = Database.flushCallbacks or {}
 Database.flushInterval = Database.flushInterval or DEFAULT_INTERVAL
 Database.flushThreshold = Database.flushThreshold or DEFAULT_THRESHOLD
 
+local function keyPart(value)
+	if isnumber(value) and value % 1 == 0 then return string.format("%.0f", value) end
+
+	return tostring(value)
+end
+
 local function primaryKey(definition, row)
 	local primary = definition.primary
 	if #primary == 0 then return end
@@ -24,7 +30,7 @@ local function primaryKey(definition, row)
 		local value = row[primary[i]]
 		if value == nil then return end
 
-		parts[i + 1] = tostring(value)
+		parts[i + 1] = keyPart(value)
 	end
 
 	return table.concat(parts, "|")

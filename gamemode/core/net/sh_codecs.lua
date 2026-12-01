@@ -188,6 +188,13 @@ Net.Id = {
 	end,
 }
 
+Net.LooseId = {
+	Write = function(name) net.WriteUInt(Net.internIds[name] or 0, HASH_BITS) end,
+	Read = function()
+		return Net.internNames[net.ReadUInt(HASH_BITS)] or false
+	end,
+}
+
 Net.Json = {
 	Write = function(value) net.WriteString(util.TableToJSON(value)) end,
 	Read = function()

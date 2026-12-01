@@ -16,6 +16,8 @@ setting("titleLength", {type = "integer", default = 32, min = 1, max = MAX_TITLE
 setting("vehicles", {type = "boolean", default = true, replicated = true, description = "Allow vehicles to be owned like doors."})
 setting("taxInterval", {type = "duration", default = 900, min = 0, description = "Seconds between property tax collections. Zero disables them."})
 setting("knockCooldown", {type = "number", default = 1, min = 0.1, description = "Seconds between knocks or key uses."})
+setting("lockpickTime", {type = "number", default = 12, min = 1, max = 120, replicated = true, description = "Seconds it takes to pick a lock."})
+setting("lockpickChance", {type = "number", default = 60, min = 0, max = 100, description = "Percent chance that picking a lock succeeds."})
 setting("unlockOnRelease", {type = "boolean", default = true, description = "Unlock a property when it stops being owned."})
 
 MODULE:Permission("property.manage", {

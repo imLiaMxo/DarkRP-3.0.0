@@ -50,6 +50,7 @@ MODULE:Phrases("en", {
 	["economy.reason.property_purchase"] = "Property purchase",
 	["economy.reason.property_sale"] = "Property sale",
 	["economy.reason.property_tax"] = "Property tax",
+	["property.lockpick_failed"] = "The lock held. Try again.",
 	["property.keys_name"] = "Keys",
 	["property.keys_help"] = "Primary: lock. Secondary: unlock.",
 })

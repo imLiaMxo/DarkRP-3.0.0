@@ -1,0 +1,6 @@
+{
+	"title": "DarkRP Modification",
+	"type": "ServerContent",
+	"tags": ["roleplay"],
+	"ignore": ["*.md"]
+}

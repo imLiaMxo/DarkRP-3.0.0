@@ -38,6 +38,7 @@ local CORE_FILES = {
 	"database/drivers/sv_sqlite.lua",
 	"database/drivers/sv_mysql.lua",
 	"entities/sv_controller.lua",
+	"commands/sh_messages.lua",
 	"commands/sv_commands.lua",
 	"commands/sv_types.lua",
 	"modules/sh_defaults.lua",

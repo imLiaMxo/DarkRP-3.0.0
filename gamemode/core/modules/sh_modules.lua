@@ -281,8 +281,16 @@ function Modules:FilesOf(module)
 	local ordered, seen, found = {}, {}, {}
 
 	for _, relative in ipairs(module.manifest.files or {}) do
+		local path = module.path .. relative
+		local expected = SERVER or DarkRP.RealmOf(path) ~= "server"
+
 		seen[relative] = true
-		ordered[#ordered + 1] = module.path .. relative
+
+		if file.Exists(path, "LUA") then
+			ordered[#ordered + 1] = path
+		elseif expected then
+			Log:Error("modules", "'%s' lists a file that does not exist: %s", module.id, relative)
+		end
 	end
 
 	collectFiles(module.path, "", found)

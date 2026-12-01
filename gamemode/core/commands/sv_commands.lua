@@ -290,3 +290,17 @@ Commands:Register("help", {
 		end
 	end,
 })
+
+DarkRP.Net:Receive("core/commands-request", function(ply)
+	local list = {}
+
+	for _, definition in ipairs(Commands:Available(ply)) do
+		list[#list + 1] = {
+			name = definition.name,
+			usage = Commands:Usage(definition),
+			description = definition.description or "",
+		}
+	end
+
+	DarkRP.Net:Send("core/commands", ply, list)
+end)

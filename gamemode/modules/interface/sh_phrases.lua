@@ -11,4 +11,6 @@ MODULE:Phrases("en", {
 	["interface.search"] = "Search",
 	["interface.none"] = "Nothing to show.",
 	["interface.menu_title"] = "Menu",
+	["interface.commands_tab"] = "Commands",
+	["interface.commands_hint"] = "Type these in chat, or in the console as: darkrp <command>",
 })

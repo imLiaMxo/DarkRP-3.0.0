@@ -36,15 +36,10 @@ local function spawnEntity(class, ply)
 end
 
 function Market:ItemFor(entry)
-	local items = DarkRP.Services:Get("Items")
-	local inventory = DarkRP.Services:Get("Inventory")
+	local id = self:ItemIdOf(entry)
+	if not id then return nil end
 
-	if not items or not inventory then return nil end
-
-	local definition = entry.item and items:Get(entry.item) or (entry.weapon and items:ForWeapon(entry.weapon))
-	if not definition then return nil end
-
-	return definition.id, inventory
+	return id, DarkRP.Services:Get("Inventory")
 end
 
 Market:RegisterDelivery("entity", {

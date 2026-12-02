@@ -44,8 +44,10 @@ function Legacy:CreateShipment(name, definition)
 	local jobs, customCheck = restrictions(definition)
 	local amount = math.max(definition.amount or 1, 1)
 
+	local unit = (definition.price or 0) / amount
+
 	definition.name = name
-	self:PriceWeaponItem(definition.entity, definition.pricesep or (definition.price or 0) / amount)
+	self:PriceWeaponItem(definition.entity, definition.noship and definition.pricesep or math.max(definition.pricesep or 0, unit))
 
 	if not definition.noship then
 		register("Shipment", id, {

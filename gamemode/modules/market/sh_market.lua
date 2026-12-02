@@ -11,6 +11,7 @@ local PRICE_PREFIX = "market:"
 local DEFAULT_CATEGORY = "general"
 local DEFAULT_ORDER = 100
 local KINDS = {entity = true, shipment = true, item = true, ammo = true, vehicle = true}
+local ITEM_KINDS = {shipment = true, item = true}
 local BUY_BURST = 4
 local BUY_REFILL = 1
 
@@ -76,6 +77,34 @@ end
 
 function Market:GetPrice(entry, ply)
 	return Prices:Get(PRICE_PREFIX .. entry.id, ply, entry) or 0
+end
+
+function Market:GetBasePrice(entry)
+	return Prices:GetBase(PRICE_PREFIX .. entry.id) or 0
+end
+
+function Market:ItemIdOf(entry)
+	local items = DarkRP.Services:Get("Items")
+
+	if not items or not DarkRP.Services:Get("Inventory") or not ITEM_KINDS[entry.kind] then return nil end
+
+	local definition = entry.item and items:Get(entry.item) or (entry.weapon and items:ForWeapon(entry.weapon))
+
+	return definition and definition.id or nil
+end
+
+function Market:CheapestUnitPrice(itemId)
+	local cheapest
+
+	for _, entry in pairs(self.entries) do
+		local unit = self:ItemIdOf(entry) == itemId and self:GetBasePrice(entry) / math.max(entry.amount or 1, 1)
+
+		if unit and (not cheapest or unit < cheapest) then
+			cheapest = unit
+		end
+	end
+
+	return cheapest
 end
 
 function Market:GetName(entry)

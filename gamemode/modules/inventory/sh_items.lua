@@ -189,8 +189,16 @@ function Items:GetValue(id)
 	return DarkRP.Economy.Prices:GetBase(PRICE_PREFIX .. id) or 0
 end
 
+function Items:GetSellValue(id)
+	local market = DarkRP.Services:Get("Market")
+	local cheapest = market and market:CheapestUnitPrice(id)
+	local value = self:GetValue(id)
+
+	return cheapest and math.min(value, cheapest) or value
+end
+
 function Items:SellPrice(definition, amount)
-	local unit = Currency:ToMinor(self:GetValue(definition.id)) or 0
+	local unit = Currency:ToMinor(self:GetSellValue(definition.id)) or 0
 
 	return Currency:ToMajor(math.floor(unit * Config:Get("inventory.sellRate") / PERCENT) * (amount or 1))
 end

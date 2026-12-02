@@ -192,7 +192,7 @@ local function addOwnOptions(menu, view, slot, record, definition)
 	end
 
 	menu:AddSpacer()
-	menu:AddOption(L("inventory.action_destroy"), function() Actions:ConfirmDestroy(view, slot, record) end, "trash")
+	menu:AddOption(L("inventory.action_destroy"), function() Actions:ConfirmDestroy(view, slot, record) end, "trash"):SetColor(UI.colors.danger)
 end
 
 function Actions:OpenItemMenu(panel)

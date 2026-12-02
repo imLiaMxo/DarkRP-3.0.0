@@ -26,7 +26,7 @@ The first argument is the entry's id. Players can also buy by id from chat: `/bu
 | --- | --- | --- |
 | `entity` | A scripted entity that appears in front of the buyer | `entity` |
 | `shipment` | A crate holding several of one weapon or item | `item` or `weapon`, `amount` |
-| `item` | An inventory item, or a weapon dropped in front of the buyer | `item` or `weapon` |
+| `item` | An inventory item, or a weapon that goes into the inventory as its own item | `item` or `weapon` |
 | `ammo` | Ammunition straight into the buyer's reserve | `ammoType`, `amount` |
 | `vehicle` | A vehicle from the spawn menu's vehicle list | `vehicle` |
 
@@ -77,7 +77,7 @@ Market:Register("health_kit", {
 })
 ```
 
-`item` is an [inventory item](items.md) id; the purchase goes into the buyer's inventory and is refused if it does not fit. Set `weapon` to a weapon class as well, or instead, and it is spawned in front of the buyer when the inventory module is disabled or the item does not exist.
+`item` is an [inventory item](items.md) id; the purchase goes into the buyer's [inventory](inventory.md) and is refused if it does not fit. Set `weapon` to a weapon class as well, or instead: the weapon's own item is used when `item` is missing or unknown, and the weapon is spawned in front of the buyer only when the inventory module is disabled.
 
 ## Vehicles
 

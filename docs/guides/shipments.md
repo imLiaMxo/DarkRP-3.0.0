@@ -36,7 +36,7 @@ weapon = "weapon_pistol",
 item = "weapon_pistol",
 ```
 
-If an inventory item with that id exists, each use puts one in the user's inventory and is refused when it does not fit. Otherwise the weapon is dropped just above the crate. A shipment with only `weapon` always drops; one with only `item` needs the inventory module.
+With the inventory module loaded, each use puts one in the user's inventory and is refused when it does not fit. `item` names the item; a shipment with only `weapon` uses the item that belongs to that weapon, and one is made for any scripted weapon that does not have its own. Without the inventory module, or for a class that is not a weapon the server knows, the weapon is dropped just above the crate instead.
 
 ## How the crate behaves
 

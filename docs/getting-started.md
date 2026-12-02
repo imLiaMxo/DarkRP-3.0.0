@@ -116,8 +116,9 @@ Placed entities, door settings and jail positions are saved per map.
 | F1 | Commands list |
 | F2 or G | Interaction menu for what you are looking at |
 | F3 | Toggle the cursor |
-| F4 | Main menu: jobs, shop, business, laws, preferences |
-| I | Inventory |
+| F4 | Main menu: jobs, shop, inventory, business, laws, prop protection, preferences |
+| Hold C | Inventory along the bottom of the screen |
+| I | Inventory window |
 | Tab | Scoreboard |
 
 Keys other than the F keys can be changed in the Preferences tab. All commands are in the [command reference](reference/commands.md).

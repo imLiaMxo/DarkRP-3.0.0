@@ -1,8 +1,19 @@
 # DarkRP wiki
 
-Everything a server owner or developer needs: how to add jobs, shop entries, entities and shipments, how to write modules, and a reference for every hook, function, command and config key.
+Everything a server owner or developer needs: how the built-in systems behave and how to tune them, how to add jobs, shop entries, entities and shipments, how to write modules, and a reference for every hook, function, command and config key.
 
 These pages are plain Markdown, so they read fine on GitHub. Served as a site they get navigation, search and the same look as the in-game interface: enable GitHub Pages for the `docs` folder, or run `python -m http.server` inside it and open the address it prints.
+
+## Run a server
+
+What players get out of the box, and the settings that shape it.
+
+<!-- cards -->
+- [Inventory](guides/inventory.md): The bag grid players open by holding C, weapons, bags and quick sell.
+- [Prop protection](guides/prop-protection.md): DPP: who may touch what, buddies, limits, spam and clean-up.
+- [Player rules](guides/player-rules.md): Spawn protection, speeds, respawning, dropping weapons, noclip and sprays.
+- [Government and votes](guides/government.md): Agendas, the lottery, gun licences, votes and polls.
+- [Hitman](guides/hitman.md): Contracts with the fee held until the job is done.
 
 ## Add content
 

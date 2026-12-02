@@ -98,7 +98,7 @@ Balances are integers in sub units. The public `DarkRP.Economy` API takes main u
 
 ## Items
 
-An item instance has an id and lives in exactly one slot of exactly one inventory. Every move goes through a single place and detach primitive. Clients refer to inventories by short-lived handles and to slots by index; the server never trusts what a client says a slot contains.
+An item instance has an id and is in exactly one place: a slot of an inventory, a player's hands as the weapon it stands for, or the world as a dropped item. Every move goes through a single place and detach primitive. Clients refer to inventories by short-lived handles and to slots by index; the server never trusts what a client says a slot contains.
 
 ## Hot reload
 

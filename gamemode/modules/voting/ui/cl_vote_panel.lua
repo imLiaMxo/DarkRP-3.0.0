@@ -3,8 +3,9 @@ local Votes = DarkRP.Votes
 
 local L = DarkRP.L
 local PANEL_WIDTH = 340
-local ROW_HEIGHT = 104
-local QUESTION_HEIGHT = 44
+local MIN_LINES = 2
+local MAX_LINES = 4
+local QUESTION_GAP = 10
 local BUTTON_WIDTH = 140
 local TIMER_HEIGHT = 4
 local TOP_FRACTION = 0.3
@@ -38,19 +39,30 @@ local function addActions(UI, row, vote)
 	no:SetWide(UI:Scale(BUTTON_WIDTH))
 end
 
+local function questionHeight(UI, vote)
+	local lines = UI:Wrap(vote.text, "Body", UI:Scale(PANEL_WIDTH) - UI:Metric("padding") * 2)
+	local _, lineHeight = UI:TextSize(vote.text, "Body")
+
+	return math.Clamp(#lines, MIN_LINES, MAX_LINES) * lineHeight
+end
+
+local function rowHeight(UI, vote)
+	return questionHeight(UI, vote) + UI:Scale(QUESTION_GAP) + UI:Metric("buttonHeight") + UI:Metric("padding") * 2
+end
+
 local function addVote(UI, parent, vote)
 	local padding = UI:Metric("padding")
 	local row = UI:Panel(parent, "background")
 
 	row:Dock(TOP)
-	row:SetTall(UI:Scale(ROW_HEIGHT))
+	row:SetTall(rowHeight(UI, vote))
 	row:DockMargin(0, 0, 0, UI:Metric("gap"))
 	row:DockPadding(padding, padding, padding, padding)
 
 	local question = UI:Label(row, vote.text, "Body")
 
 	question:Dock(TOP)
-	question:SetTall(UI:Scale(QUESTION_HEIGHT))
+	question:SetTall(questionHeight(UI, vote))
 	question:SetWrap(true)
 	question:SetContentAlignment(ALIGN_TOP_LEFT)
 	addActions(UI, row, vote)
@@ -83,15 +95,17 @@ local function rebuild()
 	end
 
 	local _, screenHeight = UI:ScreenSize()
-	local rowHeight = UI:Scale(ROW_HEIGHT) + UI:Metric("gap")
+	local height = 0
 
 	container:Clear()
-	container:SetPos(UI:Metric("padding"), math.Round(screenHeight * TOP_FRACTION))
-	container:SetSize(UI:Scale(PANEL_WIDTH), #votes * rowHeight)
 
 	for _, vote in ipairs(votes) do
 		addVote(UI, container, vote)
+		height = height + rowHeight(UI, vote) + UI:Metric("gap")
 	end
+
+	container:SetPos(UI:Metric("padding"), math.Round(screenHeight * TOP_FRACTION))
+	container:SetSize(UI:Scale(PANEL_WIDTH), height)
 end
 
 local function bindKeys()

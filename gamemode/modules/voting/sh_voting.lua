@@ -8,6 +8,7 @@ local COUNT_BITS = 8
 local QUESTION_LENGTH = 96
 local ARGUMENT_LENGTH = 128
 local MAX_ARGUMENTS = 8
+local MAX_POLL_LENGTH = 96
 
 Votes.RESULTS = {"passed", "failed", "cancelled"}
 Votes.MAX_ARGUMENTS = MAX_ARGUMENTS
@@ -15,6 +16,17 @@ Votes.MAX_HANDLE = 2 ^ HANDLE_BITS - 1
 Votes.MAX_DURATION = 2 ^ DURATION_BITS - 1
 Votes.YES_PREFERENCE = "voting.yesKey"
 Votes.NO_PREFERENCE = "voting.noKey"
+Votes.MAX_POLL_LENGTH = MAX_POLL_LENGTH
+
+MODULE:Permission("voting.poll", {
+	description = "Start a poll with /vote.",
+	default = "user",
+})
+
+MODULE:Permission("voting.manage", {
+	description = "Cancel running votes, and start polls without waiting.",
+	default = "admin",
+})
 
 MODULE:Config("voting.duration", {
 	type = "duration",
@@ -52,6 +64,30 @@ MODULE:Config("voting.maxActive", {
 	description = "Votes that may run at the same time.",
 })
 
+MODULE:Config("voting.polls", {
+	type = "boolean",
+	default = true,
+	category = "voting",
+	description = "Let players ask the server a yes or no question with /vote.",
+})
+
+MODULE:Config("voting.pollDuration", {
+	type = "duration",
+	default = 30,
+	min = 5,
+	max = 600,
+	category = "voting",
+	description = "Seconds a poll stays open.",
+})
+
+MODULE:Config("voting.pollCooldown", {
+	type = "duration",
+	default = 120,
+	min = 0,
+	category = "voting",
+	description = "Seconds players must wait after a poll before another can start.",
+})
+
 Net:Define("voting/start", {
 	fields = {
 		Net.UInt(HANDLE_BITS),
@@ -86,6 +122,16 @@ MODULE:Phrases("en", {
 	["voting.not_eligible"] = "You cannot vote on that.",
 	["voting.already_voted"] = "You have already voted.",
 	["voting.unknown"] = "That vote is no longer running.",
+	["voting.polls_disabled"] = "Polls are disabled on this server.",
+	["voting.poll_running"] = "A poll is already running.",
+	["voting.poll_short"] = "Ask a longer question.",
+	["voting.poll_long"] = "Keep the question under %s characters.",
+	["voting.poll_wait"] = "The next poll can start in %s.",
+	["voting.poll_question"] = "%s asks: %s",
+	["voting.poll_started"] = "Your poll has started.",
+	["voting.cancel_none"] = "No votes are running.",
+	["voting.cancel_done"] = "Votes cancelled: %s",
+	["voting.raw"] = "%s",
 	["voting.yes"] = "Yes",
 	["voting.no"] = "No",
 	["voting.answered_yes"] = "You voted yes",

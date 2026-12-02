@@ -30,7 +30,7 @@
 | `scoreboard` | 1.0.0 | interface, permissions |  | Player list grouped by job with rank, ping and quick actions. |
 | `trading` | 1.0.0 | economy, inventory, playerdata | audit, interaction, interface, notifications | Secure item and money trades between two nearby players. |
 | `voice` | 1.0.0 | permissions, playerdata | chat, hud, interface, jobs, preferences | Range based proximity voice with whisper, talk and shout modes and radio voice. |
-| `voting` | 1.1.0 | permissions, playerdata | audit, chat, interface, notifications, preferences | Reusable yes or no votes with server side validation, and polls any player can start. |
+| `voting` | 1.1.0 | permissions, playerdata | audit, interface, notifications, preferences | Reusable yes or no votes with server side validation, and polls any player can start. |
 | `world` | 1.0.0 | permissions |  | Places entities that persist per map across restarts. |
 
 ## Services

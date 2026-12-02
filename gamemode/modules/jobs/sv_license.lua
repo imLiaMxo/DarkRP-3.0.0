@@ -7,13 +7,24 @@ local Config = DarkRP.Config
 local Commands = DarkRP.Commands
 local Permissions = DarkRP.Permissions
 local Util = DarkRP.Util
+local ISSUER_FLAGS = {"mayor", "chief", "police"}
+
+function Jobs:LicenseIssuers()
+	for _, flag in ipairs(ISSUER_FLAGS) do
+		local holders = self:WithFlag(flag)
+
+		if #holders > 0 then return holders, flag end
+	end
+
+	return {}
+end
 
 function Jobs:CanGrantLicense(ply)
 	if Permissions:Has(ply, "jobs.manage") then return true end
-	if #self:WithFlag("mayor") > 0 then return self:HasFlag(ply, "mayor") end
-	if #self:WithFlag("chief") > 0 then return self:HasFlag(ply, "chief") end
 
-	return self:HasFlag(ply, "police")
+	local _, flag = self:LicenseIssuers()
+
+	return flag ~= nil and self:HasFlag(ply, flag)
 end
 
 function Jobs:SetLicense(ply, granted, actor)
@@ -28,11 +39,11 @@ function Jobs:SetLicense(ply, granted, actor)
 	Events:Emit("Audit", "jobs", granted and "license_granted" or "license_revoked", {actor = actor, target = ply})
 end
 
-local function resolveTarget(ply, named)
+function Jobs:LicenseTarget(ply, named)
 	local range = Config:Get("jobs.licenseRange")
 	local target = named or Util.EyeTrace(ply, range).Entity
 
-	if not IsValid(target) or not target:IsPlayer() then return nil, "core.invalid_target" end
+	if not IsValid(target) or not target:IsPlayer() or target == ply then return nil, "core.invalid_target" end
 	if ply:GetPos():DistToSqr(target:GetPos()) > range * range then return nil, "core.too_far" end
 
 	return target
@@ -51,7 +62,7 @@ local function licenseCommand(name, description, granted, alreadyPhrase, actorPh
 				return
 			end
 
-			local target, problem = resolveTarget(ply, args.target)
+			local target, problem = Jobs:LicenseTarget(ply, args.target)
 
 			if not target then
 				Commands:Reply(ply, "error", problem)
@@ -61,6 +72,14 @@ local function licenseCommand(name, description, granted, alreadyPhrase, actorPh
 
 			if Jobs:StateOf(target).grantedLicense == granted then
 				Commands:Reply(ply, "error", alreadyPhrase, target:Nick())
+
+				return
+			end
+
+			local allowed, reason = Events:Query("CanSetLicense", ply, target, granted)
+
+			if allowed == false then
+				Commands:Reply(ply, "error", reason or "jobs.license_denied")
 
 				return
 			end
@@ -88,4 +107,39 @@ licenseCommand(
 	"jobs.license_none",
 	"jobs.license_revoked",
 	"jobs.license_lost"
+)
+
+local function staffLicenseCommand(name, description, granted, actorPhrase, targetPhrase)
+	MODULE:Command(name, {
+		description = description,
+		permission = "jobs.manage",
+		audit = true,
+		args = {{name = "target", type = "player"}},
+		run = function(actor, args)
+			local target = args.target
+
+			Jobs:SetLicense(target, granted, IsValid(actor) and actor or nil)
+			Commands:Reply(actor, "success", actorPhrase, target:Nick())
+
+			if target ~= actor then
+				Commands:Reply(target, granted and "success" or "warning", targetPhrase)
+			end
+		end,
+	})
+end
+
+staffLicenseCommand(
+	"setlicense",
+	"Give a player a gun licence from anywhere.",
+	true,
+	"jobs.license_set",
+	"jobs.license_set_notice"
+)
+
+staffLicenseCommand(
+	"unsetlicense",
+	"Take a player's gun licence from anywhere.",
+	false,
+	"jobs.license_unset",
+	"jobs.license_unset_notice"
 )

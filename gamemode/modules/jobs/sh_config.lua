@@ -111,3 +111,23 @@ jobs("licenseRange", {
 	min = 32,
 	description = "Distance within which a gun licence can be handed over.",
 })
+
+jobs("licenseRequestTime", {
+	type = "duration",
+	default = 20,
+	min = 5,
+	description = "Seconds an official has to answer a request for a gun licence.",
+})
+
+jobs("licenseRequestCooldown", {
+	type = "duration",
+	default = 30,
+	min = 0,
+	description = "Seconds a player must wait before asking for a gun licence again.",
+})
+
+jobs("licenseVoteStrips", {
+	type = "boolean",
+	default = true,
+	description = "Take the weapons of a player whose gun licence is voted away and hand back their job loadout.",
+})

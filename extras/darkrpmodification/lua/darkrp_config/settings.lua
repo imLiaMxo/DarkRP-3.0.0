@@ -1,5 +1,6 @@
 DarkRP.Config:SetMany({
 	["interface.serverName"] = "My DarkRP Server",
+	["interface.accent"] = Color(200, 52, 52),
 	["core.language"] = "en",
 
 	["currency.code"] = "GBP",

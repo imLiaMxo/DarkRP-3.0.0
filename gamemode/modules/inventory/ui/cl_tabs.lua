@@ -158,7 +158,7 @@ function TABS:PaintTab(index, x, size, active)
 	local emphasis = active and FULL_FRACTION or hover
 
 	UI:Card(x, y, size, size, UI:Blend(fillColor, hover, active and colors.raised or colors.surface, colors.hover), colors.border, radius)
-	UI:Blend(textColor, emphasis, colors.muted, active and colors.accent or colors.text)
+	UI:Blend(textColor, emphasis, colors.muted, active and colors.accentBright or colors.text)
 
 	if index > self.bags then
 		UI:Icon("plus", x + size / 2, y + size / 2, size * ICON_RATIO, textColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)

@@ -18,7 +18,7 @@ local MONO_WEIGHT = 500
 local LOWEST_LEVEL = 1
 local CONSOLE_COMMAND = "darkrp_devconsole"
 local LEVEL_COLORS = {"muted", "text", "warning", "danger"}
-local ORIGIN_COLORS = {output = "text", input = "accent", notice = "success"}
+local ORIGIN_COLORS = {output = "text", input = "info", notice = "success"}
 local DEFAULT_COLOR = "text"
 
 local function buildMonoFont()

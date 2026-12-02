@@ -39,7 +39,7 @@ local function describe(entity)
 	end
 
 	if group then
-		lines[#lines + 1] = {text = L("property.hud_group", L(group.name)), color = UI.colors.accent}
+		lines[#lines + 1] = {text = L("property.hud_group", L(group.name)), color = UI.colors.accentBright}
 	elseif IsValid(owner) and record.coOwnerCount > 0 then
 		lines[#lines + 1] = {text = L("property.hud_shared", owner:Nick(), record.coOwnerCount), color = UI.colors.muted}
 	elseif IsValid(owner) then

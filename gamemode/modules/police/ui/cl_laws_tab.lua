@@ -12,7 +12,7 @@ local function build(parent)
 
 	for index, law in ipairs(Police:GetLaws()) do
 		local row = UI:Row(scroll, nil, "surface")
-		local number = UI:Label(row, index .. ".", "BodyBold", UI.colors.accent)
+		local number = UI:Label(row, index .. ".", "BodyBold", UI.colors.accentBright)
 
 		number:Dock(LEFT)
 		number:SetWide(UI:Scale(NUMBER_WIDTH))

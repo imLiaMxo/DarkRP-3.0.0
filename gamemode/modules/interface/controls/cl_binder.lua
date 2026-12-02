@@ -19,7 +19,7 @@ function BINDER:Paint(width, height)
 	self.hover = UI:Approach(self.hover, self:IsHovered() and 1 or 0, HOVER_SPEED)
 	UI:Blend(stroke, self.hover, colors.border, colors.borderHover)
 	UI:Card(0, 0, width, height, colors.sunken, waiting and colors.accent or stroke)
-	UI:Text(self:GetText(), "Button", width / 2, height / 2, waiting and colors.accent or colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	UI:Text(self:GetText(), "Button", width / 2, height / 2, waiting and colors.accentBright or colors.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 
 	return true
 end

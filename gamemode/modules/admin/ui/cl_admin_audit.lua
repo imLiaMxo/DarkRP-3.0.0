@@ -31,7 +31,7 @@ local function addLine(parent, entry)
 
 		UI:Card(0, 0, width, height, UI.colors.raised, UI.colors.border)
 		UI:Text(stamp, "Small", width * TIME_COLUMN, middle, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-		UI:Text(action, "Small", width * ACTION_COLUMN, middle, UI.colors.accent, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		UI:Text(action, "Small", width * ACTION_COLUMN, middle, UI.colors.accentBright, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 		UI:Text(subject, "Small", width * ACTOR_COLUMN, middle, UI.colors.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 		UI:Text(entry.data, "Small", width * DATA_COLUMN, middle, UI.colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	end

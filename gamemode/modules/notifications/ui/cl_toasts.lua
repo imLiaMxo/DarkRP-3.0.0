@@ -23,7 +23,7 @@ local SLIDE_DISTANCE = 40
 local ELLIPSIS = "..."
 
 local STYLES = {
-	info = {color = "info", icon = "info", title = "notifications.title_info"},
+	info = {color = "accent", icon = "info", title = "notifications.title_info"},
 	success = {color = "success", icon = "success", title = "notifications.title_success"},
 	warning = {color = "warning", icon = "warning", title = "notifications.title_warning"},
 	error = {color = "danger", icon = "error", title = "notifications.title_error"},

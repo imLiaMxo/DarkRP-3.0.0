@@ -8,6 +8,8 @@ local DISABLED_ALPHA = 0.4
 local SOLID_LIGHTEN = 0.12
 local TINT_IDLE = 16
 local TINT_HOVER = 40
+local PRIMARY_IDLE = 60
+local PRIMARY_HOVER = 110
 local ALPHA_MAX = 255
 local ICON_RATIO = 0.44
 local ICON_GAP = 8
@@ -22,7 +24,6 @@ local ink = Color(0, 0, 0, 0)
 local ghostInk = Color(0, 0, 0, 0)
 
 local TINTS = {
-	primary = "accent",
 	success = "success",
 	danger = "danger",
 }
@@ -47,9 +48,17 @@ local function tinted(button, hover)
 	return color
 end
 
-VARIANTS.primary = tinted
 VARIANTS.success = tinted
 VARIANTS.danger = tinted
+
+function VARIANTS.primary(button, hover)
+	local color = button.color or UI.colors.accent
+
+	UI:Tint(fill, color, Lerp(hover, PRIMARY_IDLE, PRIMARY_HOVER))
+	UI:Tint(stroke, color, ALPHA_MAX)
+
+	return UI.colors.text
+end
 
 function VARIANTS.solid(button, hover)
 	local color = button.color or UI.colors.accent

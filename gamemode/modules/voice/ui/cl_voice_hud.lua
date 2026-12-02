@@ -40,7 +40,7 @@ local function drawVoice(ply)
 
 	if not Voice:IsOnRadio(ply) then return end
 
-	interface:ShadowText(L("voice.hud_radio"), "BodyBold", left, bottom - interface:Scale(LINE_HEIGHT), colors.accent, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
+	interface:ShadowText(L("voice.hud_radio"), "BodyBold", left, bottom - interface:Scale(LINE_HEIGHT), colors.accentBright, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 end
 
 if hud and interface then

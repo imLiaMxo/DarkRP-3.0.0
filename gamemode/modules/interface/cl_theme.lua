@@ -7,10 +7,10 @@ local REFERENCE_HEIGHT = 1080
 local MIN_SCALE = 0.6
 local FONT_FAMILY = "Roboto"
 local FONT_PREFIX = "DarkRP."
-local BRIGHTEN = 30
+local BRIGHTEN = 36
 local DIM = 0.8
 local COLOR_MAX = 255
-local THEME_VERSION = 3
+local THEME_VERSION = 4
 
 local FONTS = {
 	Caption = {size = 11, weight = 700},
@@ -25,20 +25,20 @@ local FONTS = {
 }
 
 local COLORS = {
-	background = Color(21, 21, 23, 250),
-	header = Color(27, 27, 30, 255),
-	surface = Color(29, 29, 32, 255),
-	sunken = Color(17, 17, 19, 255),
-	raised = Color(35, 35, 39, 255),
-	hover = Color(43, 43, 48, 255),
-	border = Color(45, 45, 50, 255),
-	borderHover = Color(70, 70, 78, 255),
-	text = Color(236, 236, 239, 255),
-	muted = Color(148, 148, 156, 255),
-	faint = Color(98, 98, 106, 255),
-	accent = Color(74, 222, 128, 255),
-	accentBright = Color(104, 252, 158, 255),
-	accentDim = Color(59, 178, 102, 255),
+	background = Color(26, 27, 30, 250),
+	header = Color(32, 33, 37, 255),
+	surface = Color(34, 35, 39, 255),
+	sunken = Color(20, 21, 23, 255),
+	raised = Color(45, 46, 51, 255),
+	hover = Color(58, 59, 65, 255),
+	border = Color(52, 53, 59, 255),
+	borderHover = Color(80, 81, 90, 255),
+	text = Color(240, 240, 242, 255),
+	muted = Color(160, 162, 170, 255),
+	faint = Color(108, 110, 118, 255),
+	accent = Color(200, 52, 52, 255),
+	accentBright = Color(236, 88, 88, 255),
+	accentDim = Color(160, 41, 41, 255),
 	success = Color(74, 222, 128, 255),
 	warning = Color(250, 204, 21, 255),
 	danger = Color(239, 68, 68, 255),

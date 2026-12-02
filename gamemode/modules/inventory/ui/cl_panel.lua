@@ -60,7 +60,7 @@ local function paintName(button, _, height)
 	local editSize = UI:Scale(EDIT_ICON)
 
 	button.hover = UI:Approach(button.hover, button:IsHovered() and 1 or 0, HOVER_SPEED)
-	UI:Blend(nameColor, button.hover, colors.text, colors.accent)
+	UI:Blend(nameColor, button.hover, colors.text, colors.accentBright)
 
 	local x = UI:Text(root.bagName, "BodyBold", 0, middle, nameColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 
@@ -71,7 +71,7 @@ local function paintName(button, _, height)
 
 	local warning = math.Clamp((root.bar - FULL_WARNING) / (1 - FULL_WARNING), 0, 1)
 
-	UI:Bar(x, middle - barHeight / 2, barWidth, barHeight, root.bar, UI:Blend(barColor, warning, colors.accent, colors.danger), colors.sunken)
+	UI:Bar(x, middle - barHeight / 2, barWidth, barHeight, root.bar, UI:Blend(barColor, warning, colors.accent, colors.warning), colors.sunken)
 	UI:Icon("edit", x + barWidth + gap, middle, editSize, UI:Tint(lineColor, colors.accent, ALPHA_MAX * button.hover), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 
 	return true

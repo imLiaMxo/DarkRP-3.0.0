@@ -159,7 +159,7 @@ local function addMention(items, entry, piece, italic)
 		entry.mentioned = true
 	end
 
-	addText(items, piece.text, candidate.everyone and UI.colors.warning or UI.colors.accent, {
+	addText(items, piece.text, candidate.everyone and UI.colors.warning or UI.colors.accentBright, {
 		font = Layout:FontFor(true, italic, false),
 		chip = true,
 		click = target and playerClick(target:EntIndex(), target:Nick()) or nil,

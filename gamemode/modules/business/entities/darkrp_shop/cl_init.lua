@@ -16,6 +16,6 @@ function ENT:Draw()
 	labelAngle.y = EyeAngles().y - FLAT_ROLL
 
 	cam.Start3D2D(self:GetPos() + LABEL_HEIGHT, labelAngle, LABEL_SCALE)
-		UI:ShadowText(self:GetLabel(), "Display", 0, 0, UI.colors.accent, TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
+		UI:ShadowText(self:GetLabel(), "Display", 0, 0, UI.colors.accentBright, TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
 	cam.End3D2D()
 end

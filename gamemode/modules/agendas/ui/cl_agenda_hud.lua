@@ -62,7 +62,7 @@ local function drawAgenda(ply)
 
 	interface:Surface(x, y, width, height, colors.background)
 	interface:Icon("clipboard_check", x + padding, y + titleHeight / 2, iconSize, colors.accent, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-	interface:Caption(shown.title, x + padding + iconSize + interface:Scale(ICON_GAP), y + titleHeight / 2, colors.accent, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	interface:Caption(shown.title, x + padding + iconSize + interface:Scale(ICON_GAP), y + titleHeight / 2, colors.accentBright, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	interface:Hairline(x, y + titleHeight, width)
 
 	for index, line in ipairs(shown.lines) do

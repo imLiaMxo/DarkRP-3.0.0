@@ -61,7 +61,7 @@ local function drawSpectating(ply, width)
 	local label = target ~= "" and L("admin.spectate_hud", target) or L("admin.spectate_hud_free")
 	local top = UI:Scale(SPECTATE_TOP)
 
-	UI:ShadowText(label, "Heading", width / 2, top, UI.colors.accent, TEXT_ALIGN_CENTER)
+	UI:ShadowText(label, "Heading", width / 2, top, UI.colors.accentBright, TEXT_ALIGN_CENTER)
 	UI:ShadowText(L("admin.spectate_hint"), "Small", width / 2, top + UI:Scale(SPECTATE_LINE), UI.colors.muted, TEXT_ALIGN_CENTER)
 end
 

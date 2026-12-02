@@ -61,7 +61,7 @@ MODULE:Config("voting.maxActive", {
 	min = 1,
 	max = 16,
 	category = "voting",
-	description = "Votes that may run at the same time.",
+	description = "Server-wide votes that may run at the same time, and questions one player may be asked at once.",
 })
 
 MODULE:Config("voting.polls", {
@@ -86,6 +86,14 @@ MODULE:Config("voting.pollCooldown", {
 	min = 0,
 	category = "voting",
 	description = "Seconds players must wait after a poll before another can start.",
+})
+
+MODULE:Config("voting.pollPlayerCooldown", {
+	type = "duration",
+	default = 600,
+	min = 0,
+	category = "voting",
+	description = "Seconds one player must wait after their own poll before starting another.",
 })
 
 Net:Define("voting/start", {
@@ -127,6 +135,7 @@ MODULE:Phrases("en", {
 	["voting.poll_short"] = "Ask a longer question.",
 	["voting.poll_long"] = "Keep the question under %s characters.",
 	["voting.poll_wait"] = "The next poll can start in %s.",
+	["voting.poll_own_wait"] = "You can start another poll in %s.",
 	["voting.poll_question"] = "%s asks: %s",
 	["voting.poll_started"] = "Your poll has started.",
 	["voting.cancel_none"] = "No votes are running.",

@@ -8,9 +8,11 @@ local Permissions = DarkRP.Permissions
 local Services = DarkRP.Services
 local Util = DarkRP.Util
 local POLL_ID = "poll"
+local POLL_CHANNEL = "poll"
 local MIN_LENGTH = 4
 
-Votes.nextPoll = Votes.nextPoll or 0
+Votes.lastPollEnd = Votes.lastPollEnd or -math.huge
+Votes.pollEnds = Votes.pollEnds or {}
 
 local function clean(text)
 	local chat = Services:Get("Chat")
@@ -20,9 +22,37 @@ local function clean(text)
 	return string.Trim(Util.CleanUtf8(text))
 end
 
+local function filter(ply, question)
+	local text = Events:Reduce("FilterChatText", clean(question), ply, POLL_CHANNEL)
+
+	if not isstring(text) then return nil end
+
+	text = Events:Reduce("FilterPollText", text, ply)
+
+	return isstring(text) and text or nil
+end
+
+local function forgetExpired(ends, before)
+	for steamId, endedAt in pairs(ends) do
+		if endedAt <= before then
+			ends[steamId] = nil
+		end
+	end
+end
+
+function Votes:PollWait()
+	return self.lastPollEnd + Config:Get("voting.pollCooldown") - CurTime()
+end
+
+function Votes:OwnPollWait(ply)
+	local endedAt = self.pollEnds[ply:SteamID64()]
+
+	return endedAt and endedAt + Config:Get("voting.pollPlayerCooldown") - CurTime() or 0
+end
+
 function Votes:CanStartPoll(ply, text)
 	local staff = Permissions:Has(ply, "voting.manage")
-	local wait = self.nextPoll - CurTime()
+	local wait, ownWait = self:PollWait(), self:OwnPollWait(ply)
 
 	if not Config:Get("voting.polls") and not staff then return false, "voting.polls_disabled" end
 	if not Permissions:Has(ply, "voting.poll") then return false, "core.no_permission" end
@@ -30,6 +60,10 @@ function Votes:CanStartPoll(ply, text)
 	if #text < MIN_LENGTH then return false, "voting.poll_short" end
 	if #text > self.MAX_POLL_LENGTH then return false, "voting.poll_long", self.MAX_POLL_LENGTH end
 	if wait > 0 and not staff then return false, "voting.poll_wait", Util.FormatDuration(math.ceil(wait)) end
+	if ownWait > 0 and not staff then return false, "voting.poll_own_wait", Util.FormatDuration(math.ceil(ownWait)) end
+
+	local heard, silenced = Events:Query("CanPlayerChat", ply, POLL_CHANNEL, text)
+	if heard == false then return false, silenced or "core.no_permission" end
 
 	local allowed, reason = Events:Query("CanStartPoll", ply, text)
 	if allowed == false then return false, reason or "voting.blocked" end
@@ -38,7 +72,10 @@ function Votes:CanStartPoll(ply, text)
 end
 
 function Votes:StartPoll(ply, question)
-	local text = Events:Reduce("FilterPollText", clean(question), ply)
+	local text = filter(ply, question)
+
+	if not text then return false, "voting.blocked" end
+
 	local ok, problem, detail = self:CanStartPoll(ply, text)
 	if not ok then return false, problem, detail end
 
@@ -59,7 +96,9 @@ function Votes:StartPoll(ply, question)
 
 	if not vote then return false, failure end
 
-	self.nextPoll = vote.endsAt + Config:Get("voting.pollCooldown")
+	forgetExpired(self.pollEnds, CurTime() - Config:Get("voting.pollPlayerCooldown"))
+	self.lastPollEnd = vote.endsAt
+	self.pollEnds[ply:SteamID64()] = vote.endsAt
 	Events:Emit("PollStarted", ply, text, vote)
 	Events:Emit("Audit", "voting", "poll", {actor = ply, data = {text = text}})
 

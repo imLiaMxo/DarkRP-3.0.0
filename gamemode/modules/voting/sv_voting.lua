@@ -107,17 +107,55 @@ function Votes:GetActive()
 	return list
 end
 
+function Votes:CountOpen()
+	local count = 0
+
+	for _, vote in pairs(self.active) do
+		if not vote.targeted then
+			count = count + 1
+		end
+	end
+
+	return count
+end
+
+function Votes:CountFor(ply)
+	local count = 0
+
+	for _, vote in pairs(self.active) do
+		if vote.voters[ply] then
+			count = count + 1
+		end
+	end
+
+	return count
+end
+
+function Votes:Busiest(voters)
+	local most = 0
+
+	for ply in pairs(voters) do
+		most = math.max(most, self:CountFor(ply))
+	end
+
+	return most
+end
+
 function Votes:Start(options)
 	local id = options.id
+	local targeted = options.voters ~= nil
+	local limit = Config:Get("voting.maxActive")
 
 	if id and self.byId[id] then return nil, "voting.already_running" end
-	if table.Count(self.active) >= Config:Get("voting.maxActive") then return nil, "voting.too_many" end
+	if not targeted and self:CountOpen() >= limit then return nil, "voting.too_many" end
 
 	local allowed, reason = Events:Query("CanStartVote", options)
 	if allowed == false then return nil, reason or "voting.blocked" end
 
 	local voters, total = collectVoters(options.voters, toSet(options.exclude))
+
 	if total == 0 then return nil, "voting.no_voters" end
+	if targeted and self:Busiest(voters) >= limit then return nil, "voting.too_many" end
 
 	local duration = math.Clamp(math.floor(options.duration or Config:Get("voting.duration")), 1, self.MAX_DURATION)
 	local handle = self:NextHandle()
@@ -128,6 +166,7 @@ function Votes:Start(options)
 		question = options.question,
 		args = stringify(options.args or EMPTY),
 		voters = voters,
+		targeted = targeted,
 		answers = {},
 		total = total,
 		yes = 0,

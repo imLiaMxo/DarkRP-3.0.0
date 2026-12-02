@@ -40,5 +40,5 @@ DarkRP.Config:SetMany({
 	["inventory.playerWeight"] = 40,
 
 	["players.customNames"] = true,
-	["sandbox.propLimit"] = 60,
+	["dpp.propLimit"] = 60,
 })

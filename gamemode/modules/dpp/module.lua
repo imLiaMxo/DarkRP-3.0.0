@@ -1,0 +1,26 @@
+return {
+	id = "dpp",
+	name = "DarkRP Prop Protection",
+	version = "1.0.0",
+	api = ">=3.0.0",
+	author = "DarkRP",
+	description = "Entity ownership, touch protection with buddies, spawn and tool restrictions, anti-spam and cleanup.",
+	dependencies = {playerdata = ">=1.0.0", permissions = ">=1.0.0"},
+	optional = {
+		notifications = ">=1.0.0",
+		interface = ">=1.0.0",
+		hud = ">=1.0.0",
+		world = ">=1.0.0",
+		audit = ">=1.0.0",
+	},
+	files = {
+		"sh_dpp.lua",
+		"sh_config.lua",
+		"sh_phrases.lua",
+		"sv_ownership.lua",
+		"sv_buddies.lua",
+		"sv_protection.lua",
+		"sv_antispam.lua",
+		"sv_spawning.lua",
+	},
+}

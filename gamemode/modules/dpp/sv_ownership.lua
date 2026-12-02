@@ -1,14 +1,13 @@
-local MODULE = DarkRP.Modules:Get("sandbox")
+local MODULE = DarkRP.Modules:Get("dpp")
+local DPP = DarkRP.DPP
 local Ownership = DarkRP.Ownership
 
-local Net = DarkRP.Net
 local Events = DarkRP.Events
 local Util = DarkRP.Util
 local PlayerData = DarkRP.PlayerData
+local Vars = DarkRP.Vars
 local DEFAULT_KIND = "other"
-local CPPI_DEFER = 100100
-local CPPI_NOT_IMPLEMENTED = 7080
-local CPPI_INTERFACE_VERSION = 1.3
+local COUNTED_KIND = "props"
 local EMPTY = {}
 
 local SPAWNED_HOOKS = {
@@ -25,16 +24,29 @@ Ownership.owners = Ownership.owners or {}
 Ownership.entities = Ownership.entities or {}
 Ownership.names = Ownership.names or {}
 
+function Ownership:PublishCount(steamId)
+	local ply = PlayerData:GetOnline(steamId)
+
+	if ply then
+		Vars:Set(ply, "propCount", self:Count(steamId, COUNTED_KIND))
+	end
+end
+
 function Ownership:ClearOwner(entity)
 	local steamId = self.owners[entity]
 	if not steamId then return false end
 
 	local owned = self.entities[steamId]
+	local counted = owned and owned[entity] == COUNTED_KIND
 
 	self.owners[entity] = nil
 
 	if owned then
 		owned[entity] = nil
+	end
+
+	if counted then
+		self:PublishCount(steamId)
 	end
 
 	return true
@@ -55,7 +67,12 @@ function Ownership:SetOwner(entity, owner, kind)
 		self.names[steamId] = owner:Nick()
 	end
 
+	if self.entities[steamId][entity] == COUNTED_KIND then
+		self:PublishCount(steamId)
+	end
+
 	Events:Emit("EntityOwnerChanged", entity, steamId)
+	hook.Run("CPPIAssignOwnership", isentity(owner) and owner or PlayerData:GetOnline(steamId), entity, steamId)
 
 	return true
 end
@@ -80,6 +97,12 @@ function Ownership:GetOwnerName(entity)
 	if ply then return ply:Nick() end
 
 	return self.names[steamId] or steamId
+end
+
+function Ownership:NameOf(steamId)
+	local ply = PlayerData:GetOnline(steamId)
+
+	return ply and ply:Nick() or self.names[steamId] or steamId
 end
 
 function Ownership:IsOwner(ply, entity)
@@ -140,18 +163,12 @@ for _, spawned in ipairs(SPAWNED_HOOKS) do
 		local entity = select(spawned.entityIndex - 1, ...)
 
 		Ownership:SetOwner(entity, ply, spawned.kind)
+		DPP:RegisterSpawn(ply, entity, spawned.kind)
 	end)
 end
 
 MODULE:Hook("EntityRemoved", "forget-owner", function(entity)
 	Ownership:ClearOwner(entity)
-end)
-
-MODULE:Receive("sandbox/owner-request", function(ply, index)
-	local entity = Entity(index)
-	if not IsValid(entity) or entity:IsPlayer() then return end
-
-	Net:Send("sandbox/owner", ply, index, Ownership:GetOwnerName(entity) or "")
 end)
 
 Ownership.cleanupAdd = Ownership.cleanupAdd or cleanup.Add
@@ -167,61 +184,3 @@ end
 MODULE:OnUnload(function()
 	cleanup.Add = Ownership.cleanupAdd
 end)
-
-local function installInterface()
-	local ENTITY = FindMetaTable("Entity")
-
-	if ENTITY.CPPIGetOwner and not Ownership.providesInterface then return end
-
-	Ownership.providesInterface = true
-
-	CPPI = {CPPI_DEFER = CPPI_DEFER, CPPI_NOTIMPLEMENTED = CPPI_NOT_IMPLEMENTED}
-
-	function CPPI:GetName()
-		return "DarkRP"
-	end
-
-	function CPPI:GetVersion()
-		return MODULE.version
-	end
-
-	function CPPI:GetInterfaceVersion()
-		return CPPI_INTERFACE_VERSION
-	end
-
-	function CPPI:GetNameFromUID()
-		return CPPI_NOT_IMPLEMENTED
-	end
-
-	function ENTITY:CPPIGetOwner()
-		local steamId, ply = Ownership:GetOwner(self)
-		if not steamId then return nil, nil end
-		if not ply then return nil, CPPI_NOT_IMPLEMENTED end
-
-		return ply, ply:UniqueID()
-	end
-
-	function ENTITY:CPPISetOwner(ply)
-		if not IsValid(ply) then return Ownership:ClearOwner(self) end
-
-		return Ownership:SetOwner(self, ply)
-	end
-
-	function ENTITY:CPPICanTool(ply)
-		return DarkRP.Sandbox:CanTouch(ply, self, "tool")
-	end
-
-	function ENTITY:CPPICanPhysgun(ply)
-		return DarkRP.Sandbox:CanTouch(ply, self, "physgun")
-	end
-
-	function ENTITY:CPPICanPickup(ply)
-		return DarkRP.Sandbox:CanTouch(ply, self, "gravgun")
-	end
-
-	function ENTITY:CPPICanPunt(ply)
-		return DarkRP.Sandbox:CanTouch(ply, self, "gravgun")
-	end
-end
-
-installInterface()

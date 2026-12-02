@@ -17,7 +17,7 @@ return {
 		jobs = ">=1.0.0",
 		notifications = ">=1.0.0",
 		interaction = ">=1.0.0",
-		sandbox = ">=1.0.0",
+		dpp = ">=1.0.0",
 		world = ">=1.0.0",
 		hud = ">=1.0.0",
 	},

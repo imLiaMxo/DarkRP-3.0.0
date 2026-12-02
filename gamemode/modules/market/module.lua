@@ -10,7 +10,7 @@ return {
 		jobs = ">=1.0.0",
 		inventory = ">=1.0.0",
 		property = ">=1.0.0",
-		sandbox = ">=1.0.0",
+		dpp = ">=1.0.0",
 		interface = ">=1.0.0",
 		notifications = ">=1.0.0",
 	},

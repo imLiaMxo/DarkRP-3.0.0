@@ -5,6 +5,7 @@ local Events = DarkRP.Events
 local Util = DarkRP.Util
 local SPAWN_LIFT = Vector(0, 0, 16)
 local SHIPMENT_CLASS = "darkrp_shipment"
+local PURCHASE_KIND = "purchase"
 
 local function spawnPosition(ply)
 	return Util.EyeTrace(ply, Config:Get("market.spawnRange")).HitPos + SPAWN_LIFT
@@ -14,7 +15,7 @@ local function assignOwner(entity, ply)
 	local ownership = DarkRP.Services:Get("Ownership")
 
 	if ownership then
-		ownership:SetOwner(entity, ply)
+		ownership:SetOwner(entity, ply, PURCHASE_KIND)
 	end
 
 	if entity.SetBuyer then

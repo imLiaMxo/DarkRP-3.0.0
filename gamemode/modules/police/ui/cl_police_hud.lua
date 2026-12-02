@@ -43,4 +43,10 @@ if hud then
 			return L("police.hud_wanted", Police:GetWantedReason(target)), UI.colors.danger
 		end,
 	})
+
+	DarkRP.Modules:Get("police"):OnUnload(function()
+		hud:Remove("police-arrest")
+		hud:Remove("police-lockdown")
+		hud:RemoveOverhead("wanted")
+	end)
 end

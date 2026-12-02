@@ -1,10 +1,10 @@
 return {
 	id = "chat",
 	name = "Chat",
-	version = "1.1.0",
+	version = "1.2.0",
 	api = ">=3.0.0",
 	author = "DarkRP",
-	description = "Proximity chat, radio, groups, private messages and adverts, shown in a chat box with formatting, mentions and name tags.",
+	description = "Proximity chat, radio, groups, private messages and adverts, shown in a chat box with formatting, mentions and name tags, and a bubble above players who are typing.",
 	dependencies = {playerdata = ">=1.0.0", permissions = ">=1.0.0"},
 	optional = {
 		jobs = ">=1.0.0",
@@ -25,6 +25,7 @@ return {
 		"sh_radio.lua",
 		"sh_channels.lua",
 		"sh_preferences.lua",
+		"sh_typing.lua",
 		"sv_chat.lua",
 		"sv_spam.lua",
 		"cl_chat.lua",

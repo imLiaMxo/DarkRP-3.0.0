@@ -12,7 +12,7 @@ Run `darkrp_ui_showcase` in the client console to see every control in game.
 
 ## Design language
 
-Surfaces are near-black and flat. What separates one from the next is a one pixel border, not a block of colour. The accent is used sparingly: a tinted fill and a coloured edge on the thing that is selected or the action that matters, never a solid slab. Type is small, labels above groups are tiny uppercase captions, and anything that changes state eases into it.
+Surfaces are dark grey and flat. What separates one from the next is a one pixel border, not a block of colour. The accent is red and used sparingly: a tinted fill and a coloured edge on the thing that is selected or the action that matters, and a solid fill only on the one main action of a window. Type is small, labels above groups are tiny uppercase captions, and anything that changes state eases into it.
 
 ## Theme
 
@@ -42,7 +42,15 @@ Metrics: `padding`, `gap`, `radius`, `radiusLarge`, `rowHeight`, `headerHeight`,
 
 Fonts: `Caption` (11, uppercase labels), `Small` (13), `Body` and `BodyBold` (15), `Button` (14), `Section` (13), `Heading` (18), `Title` (24), `Display` (34).
 
-Sizes are written for a 1080 pixel tall screen and scaled with `UI:Scale`. Override a colour or metric from your own client file; the accent is the `interface.accent` config key.
+Sizes are written for a 1080 pixel tall screen and scaled with `UI:Scale`. Override a colour or metric from your own client file; the accent is the `interface.accent` config key, red (`200 52 52`) unless you change it in `darkrp_config/settings.lua`:
+
+```lua
+DarkRP.Config:SetMany({
+	["interface.accent"] = Color(60, 130, 220),
+})
+```
+
+Text on an accent fill picks light or dark by itself, so a pale accent stays readable. Use `accent` for fills, borders, bars and icons, and the lighter `accentBright` for text drawn in the accent colour, which keeps small labels readable on dark surfaces. Status colours do not follow the accent: `danger` stays a brighter red than the default accent, and information notices use the accent while errors use `danger`.
 
 ## Drawing
 
@@ -115,8 +123,9 @@ Button variants:
 | Variant | Look | Use for |
 | --- | --- | --- |
 | `default` | Raised fill, hairline border | Secondary actions |
-| `solid` | Filled with the accent, dark text | The one main action of a window |
-| `primary`, `success`, `danger` | Tinted fill, coloured border and text | Actions repeated in a list, and destructive ones |
+| `solid` | Filled with the accent, text that contrasts with it | The one main action of a window |
+| `primary` | Accent tint, accent border, plain text | Actions repeated in a list, and the selected one of a set |
+| `success`, `danger` | Faint tint, coloured border and text | Positive and destructive actions |
 | `ghost` | Nothing until hovered | Toolbars and close buttons |
 
 ```lua

@@ -46,7 +46,7 @@
 	var BADGES = {
 		Server: "info",
 		Client: "orange",
-		Shared: "accent",
+		Shared: "success",
 		notification: "muted",
 		query: "warning",
 		filter: "purple"

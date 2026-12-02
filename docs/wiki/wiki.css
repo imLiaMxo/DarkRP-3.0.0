@@ -1,19 +1,21 @@
 :root {
-	--page: #0c0c0e;
-	--background: #151517;
-	--header: #1b1b1e;
-	--surface: #1d1d20;
-	--sunken: #111113;
-	--raised: #232327;
-	--hover: #2b2b30;
-	--border: #2d2d32;
-	--border-hover: #46464e;
-	--text: #ececef;
-	--muted: #94949c;
-	--faint: #62626a;
-	--accent: #4ade80;
-	--accent-tint: rgba(74, 222, 128, 0.095);
-	--accent-edge: rgba(74, 222, 128, 0.55);
+	--page: #111214;
+	--background: #1a1b1e;
+	--header: #202125;
+	--surface: #222327;
+	--sunken: #141517;
+	--raised: #2d2e33;
+	--hover: #3a3b41;
+	--border: #34353b;
+	--border-hover: #50515a;
+	--text: #f0f0f2;
+	--muted: #a0a2aa;
+	--faint: #6c6e76;
+	--accent: #c83434;
+	--accent-bright: #ec5858;
+	--accent-tint: rgba(200, 52, 52, 0.14);
+	--accent-edge: rgba(200, 52, 52, 0.6);
+	--success: #4ade80;
 	--danger: #ef4444;
 	--warning: #facc15;
 	--info: #60a5fa;
@@ -38,8 +40,8 @@ body {
 body {
 	margin: 0;
 	background:
-		radial-gradient(900px 600px at 8% -10%, rgba(74, 222, 128, 0.07), transparent 70%),
-		radial-gradient(900px 700px at 100% 110%, rgba(96, 165, 250, 0.05), transparent 70%),
+		radial-gradient(900px 600px at 8% -10%, rgba(200, 52, 52, 0.09), transparent 70%),
+		radial-gradient(900px 700px at 100% 110%, rgba(255, 255, 255, 0.025), transparent 70%),
 		var(--page);
 	color: var(--text);
 	font: 500 15px/1.6 var(--sans);
@@ -47,7 +49,7 @@ body {
 }
 
 a {
-	color: var(--accent);
+	color: var(--accent-bright);
 	text-decoration: none;
 }
 
@@ -63,7 +65,7 @@ svg {
 }
 
 ::selection {
-	background: rgba(74, 222, 128, 0.3);
+	background: rgba(200, 52, 52, 0.4);
 }
 
 * {
@@ -124,7 +126,7 @@ svg {
 	top: -70px;
 	width: 190px;
 	height: 190px;
-	background: radial-gradient(closest-side, rgba(74, 222, 128, 0.1), transparent);
+	background: radial-gradient(closest-side, rgba(200, 52, 52, 0.16), transparent);
 	pointer-events: none;
 }
 
@@ -296,7 +298,7 @@ kbd {
 }
 
 .search-result mark {
-	color: var(--accent);
+	color: var(--accent-bright);
 	background: transparent;
 }
 
@@ -531,7 +533,7 @@ kbd {
 }
 
 .heading-anchor:hover {
-	color: var(--accent);
+	color: var(--accent-bright);
 	text-decoration: none;
 }
 
@@ -601,7 +603,7 @@ code {
 }
 
 .code .icon-button.done {
-	color: var(--accent);
+	color: var(--success);
 }
 
 .token-comment {
@@ -685,7 +687,12 @@ tbody tr:hover {
 }
 
 .badge-accent {
-	color: var(--accent);
+	color: var(--accent-bright);
+	background: rgba(200, 52, 52, 0.12);
+}
+
+.badge-success {
+	color: var(--success);
 	background: rgba(74, 222, 128, 0.1);
 }
 

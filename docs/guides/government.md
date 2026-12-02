@@ -32,10 +32,12 @@ The mayor types `/lottery [ticket price]`. Everyone is asked whether they want a
 - The price must lie between `lottery.minCost` and `lottery.maxCost`, and defaults to the minimum.
 - Tickets are sold for `lottery.duration` seconds, and the next lottery must wait `lottery.cooldown`.
 - `lottery.treasuryCut` is the percent of the pot the city keeps.
-- If staff cancel the vote, every ticket is refunded.
+- A player who leaves before the draw gets their ticket back and is out of it. A shutdown or map change returns every ticket the same way.
+- If staff cancel the vote, every ticket is refunded. The same happens when the prize cannot be paid to anyone, for instance because every entrant's account is frozen.
+- A winner whose wallet is full under `economy.maxWallet` is paid into their current account instead.
 - Staff with `lottery.start` can run one without being the mayor.
 
-The query `CanStartLottery` (`ply, cost`) can refuse one; `LotteryStarted`, `PlayerEnteredLottery` and `LotteryFinished` (`winner, prize`) report what happened.
+The query `CanStartLottery` (`ply, cost`) can refuse one; `LotteryStarted`, `PlayerEnteredLottery`, `PlayerLeftLottery` (`ply, cost`), `LotteryFinished` (`winner, prize`) and `LotteryCancelled` report what happened. `DarkRP.Lottery:Withdraw(ply)` takes a player out and refunds them.
 
 ## Gun licences
 
@@ -65,9 +67,13 @@ Any player can ask the whole server something:
 /vote Should the mayor lower taxes?
 ```
 
-One poll runs at a time, for `voting.pollDuration` seconds, and the next must wait `voting.pollCooldown`. Turn `voting.polls` off to leave polls to staff, or take the `voting.poll` permission away from the groups that should not have it.
+One poll runs at a time, for `voting.pollDuration` seconds, and the next must wait `voting.pollCooldown`. The player who asked must also wait `voting.pollPlayerCooldown` (ten minutes) before asking again, so one person cannot take every turn. Turn `voting.polls` off to leave polls to staff, or take the `voting.poll` permission away from the groups that should not have it.
 
-Staff with `voting.manage` skip the wait and can end every running vote, job votes and lotteries included, with `/cancelvotes`.
+A poll is something a player says to the whole server, so it is treated like chat: a muted player cannot start one, and anything listening to `FilterChatText` (it is passed the channel `"poll"`) cleans the question the way it cleans chat. `FilterPollText` (`text, ply`) and the query `CanStartPoll` (`ply, text`) are there for rules that apply to polls only.
+
+Staff with `voting.manage` skip both waits and can end every running vote, job votes and lotteries included, with `/cancelvotes`.
+
+`voting.maxActive` (4) limits how many server-wide votes run at once. Questions put to chosen players, such as a licence request to the mayor, do not use up those places; instead no player is asked more than that many things at the same time.
 
 Start a vote from code:
 
@@ -87,4 +93,4 @@ DarkRP.Votes:Start({
 
 `question` is a phrase key and `args` fill it in. `voters` defaults to everyone, `exclude` leaves players out, `passRatio` and `minimumTurnout` override the settings, and a vote is cancelled when its `initiator` leaves unless `cancelWithInitiator` is `false`.
 
-`DarkRP.createVote` and `DarkRP.createQuestion` from DarkRP 2 run on the same system, so old addons keep working.
+`DarkRP.createVote` and `DarkRP.createQuestion` from DarkRP 2 run on the same system, so old addons keep working. A question that cannot be asked, because its target has left or is already answering too many, calls back with `0` like one that went unanswered. `DarkRP.destroyLastVote` only ever ends a vote made with `DarkRP.createVote`.

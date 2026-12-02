@@ -77,7 +77,7 @@ Item fields: `name`, `description`, `model`, `category`, `weight`, `stack`, `rar
 
 Instances carry `id`, `def`, `amount`, `durability`, `meta`, `serial` and `owner`. Work with them through `Inventory:GetPlayerInventory(ply)`, `ItemList(inventory)`, `SetMeta(item, key, value)`, `Damage(item, n)`, `Repair(item, n)`, `Use`, `Equip`, `Store`, `Drop`, `Sell`, `Sort`.
 
-Inventories: `Inventory:RegisterType(id, {slots, maxWeight, persistent})`, `Create(type, ownerType, ownerId)`, `LoadOwner(ownerType, ownerId, callback)`, `AddViewer(ply, inventory, {anchor = entity})`. A player's inventory is split into bags: `GetBags(ply)`, `SetBags(ply, n)`, `BuyBag(ply)`. With a player as target, `Count` and `Take` cover the bags and any weapon item held in the hands (`HeldItems(ply)`).
+Inventories: `Inventory:RegisterType(id, {slots, maxWeight, persistent})`, `Create(type, ownerType, ownerId)`, `LoadOwner(ownerType, ownerId, callback)`, `AddViewer(ply, inventory, {anchor = entity})`. A player's inventory is split into bags: `GetBags(ply)`, `SetBags(ply, n)`, `BuyBag(ply)`. With a player as target, `Count` and `Take` cover the bags and any weapon item held in the hands (`HeldItems(ply)`). A weapon handed out with `ply:Give` is issued and cannot be stored: `IsIssued(weapon)`, `SetIssued(weapon, false)`.
 
 Trading: `DarkRP.Trading:Request(a, b)`. Crafting: `DarkRP.Crafting:RegisterRecipe(id, {name, inputs = {{item, amount}}, tools, outputs, time, station, jobs, flags})`, `Crafting:Craft(ply, id, stationEntity)`.
 

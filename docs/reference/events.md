@@ -38,7 +38,7 @@ Generated from the source. The arguments are named after what the code passes at
 | `CanPlayerBuyFromBusiness` | query | `buyer, business, itemId` | business (server) |
 | `CanPlayerChangeJob` | query | `ply, job` | jobs (server) |
 | `CanPlayerChangeName` | query | `ply, name` | playerdata (server) |
-| `CanPlayerChat` | query | `ply, id, text` | chat (server) |
+| `CanPlayerChat` | query | `ply, id, text` | chat (server), voting (server) |
 | `CanPlayerCraft` | query | `ply, recipe, station` | crafting (server) |
 | `CanPlayerDemote` | query | `actor, target, reason` | jobs (server) |
 | `CanPlayerDestroyItem` | query | `ply, item` | inventory (server) |
@@ -102,8 +102,8 @@ Generated from the source. The arguments are named after what the code passes at
 | `EntityUnghosted` | notification | `entity` | dpp (server) |
 | `FilterAgendaText` | filter | `text, actor, agenda` | agendas (server) |
 | `FilterBagName` | filter | `cleanName, ply, bag` | inventory (server) |
-| `FilterChatText` | filter | `text, ply, channelId` | chat (server), police (server), property (server) |
-| `FilterPollText` | filter | `clean, ply` | voting (server) |
+| `FilterChatText` | filter | `text, ply, channelId` | chat (server), police (server), property (server), voting (server) |
+| `FilterPollText` | filter | `text, ply` | voting (server) |
 | `HitAccepted` | notification | `hitman, target, customer, price` | hitman (server) |
 | `HitCompleted` | notification | `hitman, target, customer, price` | hitman (server) |
 | `HitFailed` | notification | `hitman, target, customer, reason` | hitman (server) |
@@ -198,6 +198,7 @@ Generated from the source. The arguments are named after what the code passes at
 | `PlayerJobBanned` | notification | `steamId, job, expires, actor` | jobs (server) |
 | `PlayerJobLoadout` | notification | `ply, job` | jobs (server) |
 | `PlayerJobUnbanned` | notification | `steamId, job, actor` | jobs (server) |
+| `PlayerLeftLottery` | notification | `ply, cost` | lottery (server) |
 | `PlayerLicenseChanged` | notification | `ply, granted, actor` | jobs (server) |
 | `PlayerLockpicked` | notification | `owner, door` | property (server) |
 | `PlayerLosingWeapons` | notification | `ply, "spectate"` | admin (server), jobs (server), police (server) |

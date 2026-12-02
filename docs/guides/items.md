@@ -36,7 +36,7 @@ Registering an item does not put it in the shop. Add a [shop entry](shop.md) wit
 | `weight` | number | `0` | Per item, against the inventory's weight limit when one is set |
 | `stack` | number | `1` | Most per slot |
 | `rarity` | string | `common` | `common`, `uncommon`, `rare`, `epic`, `legendary`, or one you register |
-| `price` | number | none | Base value: what it is worth, what quick sell is worked out from, and the price key `item:<id>` |
+| `price` | number | none | Base value: what it is worth and the price key `item:<id>`. Quick sell is worked out from it, or from the cheapest shop price when that is lower |
 | `sellable` | boolean | `true` | Set to `false` to stop it being quick sold |
 | `maxDurability` | number | none | Gives each instance a condition. Forces `stack = 1` |
 | `weapon` | string | none | Weapon class the player gets when they use the item. Forces `stack = 1` unless you set `stack` |

@@ -425,11 +425,12 @@ Keys marked *client* are replicated to players.
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `voting.duration` | duration | `20` | Seconds a vote stays open when the caller does not specify a duration. |
-| `voting.maxActive` | integer | `4` | Votes that may run at the same time. |
+| `voting.maxActive` | integer | `4` | Server-wide votes that may run at the same time, and questions one player may be asked at once. |
 | `voting.minimumTurnout` | number | `0` | Share of eligible voters that must answer for a vote to count. |
 | `voting.passRatio` | number | `0.5` | Share of the cast votes that yes must exceed for a vote to pass. |
 | `voting.pollCooldown` | duration | `120` | Seconds players must wait after a poll before another can start. |
 | `voting.pollDuration` | duration | `30` | Seconds a poll stays open. |
+| `voting.pollPlayerCooldown` | duration | `600` | Seconds one player must wait after their own poll before starting another. |
 | `voting.polls` | boolean | `true` | Let players ask the server a yes or no question with /vote. |
 
 ## world

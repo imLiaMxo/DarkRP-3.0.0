@@ -150,6 +150,8 @@ end,
 
 Return `true` from it to skip `jobs.defaultWeapons`, `weapons` and `ammo` entirely.
 
+Weapons a job hands out, from `weapons` or from `loadout`, are issued to the player and [cannot be put in the inventory](inventory.md#issued-weapons).
+
 ## Spawn points
 
 Members of a job spawn at the job's own spawn points when it has any, and at the map's otherwise. Stand where the spawn should be, look the way players should face, and type:

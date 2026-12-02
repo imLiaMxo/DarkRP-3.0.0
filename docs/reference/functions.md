@@ -971,6 +971,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:AddRestriction(id, check)` | Server | `gamemode/modules/inventory/sv_restrictions.lua` |
 | `Inventory:AddViewer(ply, inventory, options)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:AdoptPersistentContainer(entity)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
+| `Inventory:AdoptRetired(retired, target, done)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:AllocateHandle()` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:BagCount(meta)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:BagLimit()` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
@@ -993,6 +994,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:CheckHolder(holder, inventory, definition, restrictions)` | Server | `gamemode/modules/inventory/sv_restrictions.lua` |
 | `Inventory:CheckOwnership(ply, item, definition, destination)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:CheckRestrictions(holder, inventory, definition)` | Server | `gamemode/modules/inventory/sv_restrictions.lua` |
+| `Inventory:ClearWaiting(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:CloneItem(item, amount)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:CloseAll(ply)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:CloseOutOfRange(ply, viewed)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
@@ -1048,11 +1050,13 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:HeldWeapon(ply, item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:Hold(ply, item, weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:HolderOf(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:HomeOf(item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:InRange(ply, anchor)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:Insert(target, item)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Inspect(steamId, callback)` | Server | `gamemode/modules/inventory/sv_inspect.lua` |
 | `Inventory:InspectStored(steamId, callback)` | Server | `gamemode/modules/inventory/sv_inspect.lua` |
 | `Inventory:IsBroken(durability, itemId)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
+| `Inventory:IsIssued(weapon)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:IsItemBroken(item)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:IsLoaded(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:IsLocked(inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
@@ -1065,6 +1069,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:IsWorn(durability, itemId)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:ItemList(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:ItemOfWeapon(weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:LeaveInWorld(item, position, dropper)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:LoadItems(pending, ids, callback)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:LoadOwner(ownerType, ownerId, callback)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:LoadPersistentContainer(entity, ownerId)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
@@ -1084,13 +1089,17 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:OpenOwn(ply)` | Server | `gamemode/modules/inventory/sv_players.lua` |
 | `Inventory:OpenStash(ply, entity)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
 | `Inventory:PanelSize(slotSize, chrome)` | Client | `gamemode/modules/inventory/ui/cl_panel.lua` |
+| `Inventory:Park(inventory, item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:PickUp(ply, entity)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:Place(inventory, slot, item, options)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Pour(target, item, definition)` | Server | `gamemode/modules/inventory/sv_sorting.lua` |
 | `Inventory:PredictMove(source, sourceSlot, destination, destinationSlot, amount)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
-| `Inventory:PutAway(ply, item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
-| `Inventory:PutAwayAll(ply)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:PutAway(ply, item, leaving)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:PutAwayAll(ply, leaving)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:QueueRestore(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Recipients(inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
+| `Inventory:Reconcile(item, weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:ReconcileLater(item, weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:RecordOf(item)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:Refresh(inventory)` | Server | `gamemode/modules/inventory/sv_sorting.lua` |
 | `Inventory:RegisterType(id, definition)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
@@ -1121,6 +1130,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:Resolve(target)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Restore(inventory, row)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:RestoreSlot(inventory, row)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:RestoreWaiting(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Room(inventory, definition)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:SaveInventory(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:SaveItem(item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
@@ -1130,7 +1140,9 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:SetAmount(item, amount)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:SetBags(ply, bags)` | Server | `gamemode/modules/inventory/sv_bags.lua` |
 | `Inventory:SetContainerLocked(entity, locked)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
+| `Inventory:SetIssued(weapon, issued)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:SetMeta(item, key, value)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:SettleDeath(ply)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:Snapshot(inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:Sort(inventory, mode)` | Server | `gamemode/modules/inventory/sv_sorting.lua` |
 | `Inventory:SpawnItem(itemId, amount, position, options)` | Server | `gamemode/modules/inventory/sv_world.lua` |
@@ -1169,6 +1181,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:WielderOf(item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:WorldItemCount()` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:WorldItemsOf(steamId)` | Server | `gamemode/modules/inventory/sv_world.lua` |
+| `Inventory:WriteItem(item, inventory, slot)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 
 ## DarkRP.Items
 
@@ -1185,6 +1198,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Items:GetName(item)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:GetPrice(id, ply, context)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:GetRarity(id)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
+| `Items:GetSellValue(id)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:GetValue(id)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:Register(id, definition)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:RegisterRarity(id, definition)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
@@ -1272,15 +1286,17 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 
 | Function | Realm | Defined in |
 | --- | --- | --- |
-| `Lottery:Award(lottery, winner)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:Award(lottery)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 | `Lottery:CanStart(ply, cost)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 | `Lottery:Enter(ply)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 | `Lottery:Finish(lottery, cancelled)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 | `Lottery:GetCurrent()` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 | `Lottery:IsRunning()` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 | `Lottery:MayStart(ply)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:PayWinner(lottery, prize)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 | `Lottery:Refund(lottery)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 | `Lottery:Start(ply, cost)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:Withdraw(ply)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 
 ## DarkRP.Market
 
@@ -1288,13 +1304,16 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | --- | --- | --- |
 | `Market:Buy(ply, id)` | Server | `gamemode/modules/market/sv_market.lua` |
 | `Market:CanBuy(ply, entry)` | Server | `gamemode/modules/market/sv_market.lua` |
+| `Market:CheapestUnitPrice(itemId)` | Shared | `gamemode/modules/market/sh_market.lua` |
 | `Market:CountOwned(ply, entry)` | Server | `gamemode/modules/market/sv_market.lua` |
 | `Market:Get(id)` | Shared | `gamemode/modules/market/sh_market.lua` |
 | `Market:GetAll()` | Shared | `gamemode/modules/market/sh_market.lua` |
+| `Market:GetBasePrice(entry)` | Shared | `gamemode/modules/market/sh_market.lua` |
 | `Market:GetName(entry)` | Shared | `gamemode/modules/market/sh_market.lua` |
 | `Market:GetPrice(entry, ply)` | Shared | `gamemode/modules/market/sh_market.lua` |
 | `Market:IsAllowed(ply, entry)` | Shared | `gamemode/modules/market/sh_market.lua` |
 | `Market:ItemFor(entry)` | Server | `gamemode/modules/market/sv_delivery.lua` |
+| `Market:ItemIdOf(entry)` | Shared | `gamemode/modules/market/sh_market.lua` |
 | `Market:Register(id, definition)` | Shared | `gamemode/modules/market/sh_market.lua` |
 | `Market:RegisterDelivery(kind, delivery)` | Server | `gamemode/modules/market/sv_market.lua` |
 | `Market:Remove(id)` | Shared | `gamemode/modules/market/sh_market.lua` |
@@ -1747,10 +1766,13 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | Function | Realm | Defined in |
 | --- | --- | --- |
 | `Votes:AnswerNext(answer)` | Client | `gamemode/modules/voting/cl_voting.lua` |
+| `Votes:Busiest(voters)` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:CanStartPoll(ply, text)` | Server | `gamemode/modules/voting/sv_polls.lua` |
 | `Votes:Cancel(target)` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:CancelAll()` | Server | `gamemode/modules/voting/sv_polls.lua` |
 | `Votes:Cast(handle, answer)` | Client, Server | `gamemode/modules/voting/cl_voting.lua` |
+| `Votes:CountFor(ply)` | Server | `gamemode/modules/voting/sv_voting.lua` |
+| `Votes:CountOpen()` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:Expire()` | Client | `gamemode/modules/voting/cl_voting.lua` |
 | `Votes:Finish(vote, cancelled)` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:Forget(ply)` | Server | `gamemode/modules/voting/sv_voting.lua` |
@@ -1759,6 +1781,8 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Votes:IsRunning(id)` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:NextHandle()` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:Outcome(vote)` | Server | `gamemode/modules/voting/sv_voting.lua` |
+| `Votes:OwnPollWait(ply)` | Server | `gamemode/modules/voting/sv_polls.lua` |
+| `Votes:PollWait()` | Server | `gamemode/modules/voting/sv_polls.lua` |
 | `Votes:RemoveVoter(vote, ply)` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:Start(options)` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:StartPoll(ply, question)` | Server | `gamemode/modules/voting/sv_polls.lua` |

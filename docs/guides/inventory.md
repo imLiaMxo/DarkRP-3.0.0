@@ -30,12 +30,29 @@ Dropped items lie on the ground as `darkrp_item` entities. Press use on one to p
 Using a weapon takes it out of the inventory and puts it in your hands, with the rounds that were in its magazine when it was stored. The **store** button, `/holster` or the console command `darkrp_inventory_store` puts the weapon you are holding back.
 
 - A weapon in your hands is **lost when you die**. What is in the inventory is never touched by death. Turn on `inventory.deathKeepsWeapons` to send held weapons back to the inventory instead.
-- Leaving the server, changing job, being arrested and spectating put the weapons you took out back in the inventory first, so only dying costs you a weapon. If the inventory is full the weapon is left at your feet.
+- Changing job, being arrested and spectating put the weapons you took out back in the inventory first, so only dying costs you a weapon. If the inventory is full the weapon is left at your feet.
+- Leaving the server puts them back too. With a full inventory the weapon is kept for you instead of dropped: you are told it is waiting when you return, and it comes back the moment a slot is free.
+- A weapon in your hands is saved along with the rest of your inventory, so a crash or a restart puts it back in the bag rather than losing it.
 - `/drop` on a weapon that came from the inventory leaves it on the ground as an item, serial number and all.
-- Weapons a job hands out cannot be stored, so a free loadout can never be turned into items.
 - You can carry one weapon of each kind. Equipping a second pistol while you hold one is refused.
 
-Any weapon can be stored, not only the ones with an item of their own. A scripted weapon without one gets an item made for it, named after the weapon and using its world model. That is also how weapon shipments from DarkRP 2 content end up in the inventory.
+Any weapon you pick up can be stored, not only the ones with an item of their own. A scripted weapon without one gets an item made for it, named after the weapon and using its world model. That is also how weapon shipments from DarkRP 2 content end up in the inventory.
+
+### Issued weapons
+
+A weapon that was handed straight to a player is **issued** and cannot be stored, so nothing that is free can be turned into items and sold. That covers the weapons in a job's `weapons` list, anything a job's `loadout` function gives, the spawn menu, and any command or addon that calls `ply:Give`. Dropping an issued weapon and picking it up again does not change that, for the player who dropped it or for anyone else.
+
+Weapons that came out of the inventory, and weapons found lying in the world, can be stored.
+
+An addon that takes payment and then hands the weapon over with `ply:Give` should say so, or its customers cannot put their purchase away:
+
+```lua
+local weapon = ply:Give("weapon_shotgun")
+
+DarkRP.Inventory:SetIssued(weapon, false)
+```
+
+To refuse a weapon that would otherwise be accepted, such as one an NPC dropped, return `false` from `CanPlayerStoreWeapon`.
 
 ## Bags
 
@@ -45,7 +62,9 @@ A bag is one page of `inventory.bagSlots` slots (60). Everyone starts with `inve
 
 Quick sell pays `inventory.sellRate` percent of an item's price (50 by default). Set it to `0` to turn selling off. Items without a price, items that cannot be traded and items registered with `sellable = false` cannot be sold.
 
-The price used is the item's base price, including any override in `economy.prices`, but not discounts given to particular players. Keep such discounts smaller than the sell rate, or buying and selling back becomes a way to print money.
+The price used is what the item is worth: its base price, including any override in `economy.prices`, or the cheapest price the shop sells one for when that is lower. A shipment of ten pistols for 2,400 makes a pistol worth 240 to quick sell, whatever a single pistol costs, so buying in bulk and selling back can never pay more than was spent.
+
+Discounts given to particular players are not taken into account. Keep such discounts smaller than the sell rate, or buying and selling back becomes a way to print money.
 
 ## Containers and stashes
 
@@ -66,7 +85,7 @@ A container's owner can lock it with the padlock button. Staff place containers 
 | `/drop` | Drop the weapon you are holding |
 | `/giveitem <player> <item> [amount]` | Give an item. Needs `inventory.manage` |
 | `/takeitem <player> <item> [amount]` | Take an item. Needs `inventory.manage` |
-| `/clearinventory <player>` | Destroy everything a player carries, in the bag and in their hands. Needs `inventory.manage` |
+| `/clearinventory <player>` | Destroy everything a player carries: the bag, their hands and anything waiting for room. Needs `inventory.manage` |
 
 ## Preferences
 
@@ -111,10 +130,13 @@ Inventory:Store(ply, ply:GetActiveWeapon())
 Inventory:HeldItems(ply)                   -- item instances currently in the hands
 Inventory:ItemOfWeapon(weapon)             -- the item behind a weapon entity, if any
 Inventory:PutAwayAll(ply)                  -- return every held weapon to the bag
+Inventory:IsIssued(weapon)                 -- handed out for free, so not storable
+Inventory:SetIssued(weapon, false)         -- mark a weapon you sold as storable
 
 Inventory:GetBags(ply)
 Inventory:SetBags(ply, 3)
 Inventory:Sell(ply, item, amount)
+DarkRP.Items:GetSellValue("weapon_pistol") -- what quick sell takes its share of
 Inventory:Sort(Inventory:GetPlayerInventory(ply), "value")
 ```
 
@@ -140,3 +162,7 @@ ply:StripWeapons()
 | `PlayerLosingWeapons` | notification | `ply, reason` |
 
 Defining items of your own is covered in [Items and crafting](items.md).
+
+## Upgrading
+
+Earlier builds kept equipped weapons in separate equipment slots. Those slots are gone. Anything a player still had in them moves into their bag the first time they join, and waits for room if the bag is full.

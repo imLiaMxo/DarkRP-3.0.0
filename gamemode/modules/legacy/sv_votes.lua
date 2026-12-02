@@ -115,7 +115,11 @@ function DarkRP.destroyLastVote()
 
 	local active = votes:GetActive()
 
-	return active[#active] ~= nil and votes:Cancel(active[#active])
+	for index = #active, 1, -1 do
+		if kindOf(active[index]) == VOTE_KIND then return votes:Cancel(active[index]) end
+	end
+
+	return false
 end
 
 function DarkRP.createQuestion(question, id, target, delay, callback, fromPlayer, toPlayer, ...)
@@ -124,12 +128,25 @@ function DarkRP.createQuestion(question, id, target, delay, callback, fromPlayer
 	local votes = Legacy:Service("Votes")
 	local extra, extraCount = {...}, select("#", ...)
 	local voteId = QUESTION_PREFIX .. tostring(id)
+	local answerWith = callback or nothing
 
-	if not votes then return end
+	local function report(answer)
+		answerWith(answer, target, fromPlayer, toPlayer, unpack(extra, 1, extraCount))
+	end
+
+	local function reportUnanswered()
+		timer.Simple(0, function() report(UNANSWERED) end)
+	end
+
+	if not votes then
+		reportUnanswered()
+
+		return
+	end
 
 	votes:Cancel(voteId)
 
-	votes:Start({
+	local started = votes:Start({
 		id = voteId,
 		question = RAW_PHRASE,
 		args = {tostring(question)},
@@ -145,9 +162,13 @@ function DarkRP.createQuestion(question, id, target, delay, callback, fromPlayer
 				answer = yes > 0
 			end
 
-			callback(answer, target, fromPlayer, toPlayer, unpack(extra, 1, extraCount))
+			report(answer)
 		end,
 	})
+
+	if not started then
+		reportUnanswered()
+	end
 end
 
 function DarkRP.destroyQuestion(id)

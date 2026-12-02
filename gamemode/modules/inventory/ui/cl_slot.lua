@@ -40,6 +40,7 @@ local PULSE_MAX = 255
 local BACK_OVERSHOOT = 1.70158
 local THOUSAND = 1000
 local MILLION = 1000000
+local TENTHS = 10
 local SLOT_FONT = "Caption"
 local FALLBACK_ICON = "box"
 
@@ -67,11 +68,19 @@ local function progress(start, duration)
 	return math.Clamp((SysTime() - start) / duration, 0, 1)
 end
 
+local function shorten(amount, unit, suffix)
+	local tenths = math.floor(amount / unit * TENTHS) / TENTHS
+
+	if tenths % 1 == 0 then return string.format("%d%s", tenths, suffix) end
+
+	return string.format("%.1f%s", tenths, suffix)
+end
+
 function Inventory:FormatAmount(amount)
 	if amount < THOUSAND then return tostring(amount) end
-	if amount < MILLION then return string.format("%.1fK", amount / THOUSAND) end
+	if amount < MILLION then return shorten(amount, THOUSAND, "K") end
 
-	return string.format("%.1fM", amount / MILLION)
+	return shorten(amount, MILLION, "M")
 end
 
 function SLOT:Init()

@@ -227,6 +227,7 @@ function Context:Hide()
 	if not IsValid(panel) or not panel:IsVisible() then return end
 
 	if panel.ownPopup and isTyping() then return end
+	if not panel.ownPopup and IsValid(g_ContextMenu) and g_ContextMenu:GetHangOpen() then return end
 
 	if not panel.ownPopup then
 		panel:SetParent(vgui.GetWorldPanel())

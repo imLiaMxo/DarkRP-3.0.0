@@ -246,10 +246,17 @@ function Context:Remove()
 end
 
 MODULE:Hook("OnContextMenuOpen", "show-inventory", function()
-	timer.Simple(0, function() Context:Show() end)
+	Context.wanted = true
+
+	timer.Simple(0, function()
+		if Context.wanted then
+			Context:Show()
+		end
+	end)
 end)
 
 MODULE:Hook("OnContextMenuClose", "hide-inventory", function()
+	Context.wanted = false
 	Context:Hide()
 end)
 

@@ -120,6 +120,7 @@ function Models:Draw(model, x, y, width, height, yaw, alpha)
 	camera:SetUnpacked(distance * pitchCos, 0, distance * pitchSin)
 	entity:SetAngles(modelAngle)
 	entity:SetPos(centre)
+	entity:SetupBones()
 
 	cam.Start3D(camera, lookAngle, FIELD_OF_VIEW, x, y, width, height, NEAR_PLANE, distance * FAR_SCALE)
 	render.SuppressEngineLighting(true)

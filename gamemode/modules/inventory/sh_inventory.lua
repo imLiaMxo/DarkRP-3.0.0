@@ -6,9 +6,16 @@ local Config = DarkRP.Config
 local Items = DarkRP.Items
 local DEFAULT_SLOTS = 20
 local WEIGHT_EPSILON = 0.0001
+local MAX_BAGS = 8
+local BAG_COLUMNS = 12
+local BAG_NAME_LENGTH = 24
 
 Inventory.types = Inventory.types or {}
 Inventory.WEIGHT_EPSILON = WEIGHT_EPSILON
+Inventory.MAX_BAGS = MAX_BAGS
+Inventory.BAG_COLUMNS = BAG_COLUMNS
+Inventory.BAG_NAME_LENGTH = BAG_NAME_LENGTH
+Inventory.SORT_MODES = {"rarity", "value", "name", "type"}
 
 MODULE:Permission("inventory.manage", {
 	description = "Give and take items, clear inventories and open locked containers.",
@@ -31,24 +38,38 @@ function Inventory:GetType(id)
 	return self.types[id]
 end
 
-function Inventory:EquipmentSlots()
-	return Config:Get("inventory.equipmentSlots")
+function Inventory:BagSlots()
+	return Config:Get("inventory.bagSlots")
 end
 
-function Inventory:EquipmentSlotIndex(name)
-	for index, slotName in ipairs(self:EquipmentSlots()) do
-		if slotName == name then return index end
-	end
+function Inventory:BagLimit()
+	return math.Clamp(math.max(Config:Get("inventory.maxBags"), Config:Get("inventory.startingBags")), 1, MAX_BAGS)
 end
 
-function Inventory:EquipmentSlotName(index)
-	return self:EquipmentSlots()[index]
+function Inventory:BagCount(meta)
+	local stored = meta and tonumber(meta.bags) or 0
+
+	return math.Clamp(math.floor(math.max(stored, Config:Get("inventory.startingBags"))), 1, MAX_BAGS)
 end
 
-function Inventory:TypeSlots(id)
+function Inventory:BagOf(slot)
+	return math.floor((slot - 1) / self:BagSlots()) + 1
+end
+
+function Inventory:BagRange(bag)
+	local size = self:BagSlots()
+
+	return (bag - 1) * size + 1, bag * size
+end
+
+function Inventory:BagPrice(owned)
+	return Config:Get("inventory.bagPrice") * math.max(owned - Config:Get("inventory.startingBags") + 1, 1)
+end
+
+function Inventory:TypeSlots(id, meta)
 	local definition = self.types[id]
 	if not definition then return DEFAULT_SLOTS end
-	if definition.equipment then return #self:EquipmentSlots() end
+	if definition.bags then return self:BagCount(meta) * self:BagSlots() end
 	if definition.slotsConfig then return Config:Get(definition.slotsConfig) end
 
 	return definition.slots or DEFAULT_SLOTS
@@ -88,15 +109,16 @@ function Inventory:IsBroken(durability, itemId)
 	return definition ~= nil and definition.maxDurability ~= nil and (durability or 0) <= 0
 end
 
+function Inventory:IsWorn(durability, itemId)
+	local definition = Items:Get(itemId)
+
+	return definition ~= nil and definition.maxDurability ~= nil and (durability or 0) < definition.maxDurability
+end
+
 Inventory:RegisterType("player", {
 	name = "inventory.type_player",
-	slotsConfig = "inventory.playerSlots",
+	bags = true,
 	weightConfig = "inventory.playerWeight",
-})
-
-Inventory:RegisterType("equipment", {
-	name = "inventory.type_equipment",
-	equipment = true,
 })
 
 Inventory:RegisterType("container", {

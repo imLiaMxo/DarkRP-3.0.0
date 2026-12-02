@@ -3,6 +3,7 @@ local Inventory = DarkRP.Inventory
 local Database = DarkRP.Database
 local INVENTORIES_TABLE = Inventory.INVENTORIES_TABLE
 local ITEMS_TABLE = Inventory.ITEMS_TABLE
+local HELD_TYPE = "hands"
 
 local function describeLoaded(inventory)
 	local items = {}
@@ -18,6 +19,19 @@ local function describeLoaded(inventory)
 	end
 
 	return {id = inventory.id, type = inventory.type, slots = inventory.slots, items = items}
+end
+
+local function describeHeld(ply)
+	local held = ply and Inventory:HeldItems(ply) or {}
+	local items = {}
+
+	if #held == 0 then return nil end
+
+	for index, item in ipairs(held) do
+		items[index] = {slot = index, item = item.def, amount = item.amount, durability = item.durability, serial = item.serial}
+	end
+
+	return {id = 0, type = HELD_TYPE, slots = #items, items = items}
 end
 
 local function describeStored(rows, itemRows)
@@ -76,5 +90,6 @@ function Inventory:Inspect(steamId, callback)
 		inventories[#inventories + 1] = describeLoaded(inventory)
 	end
 
+	inventories[#inventories + 1] = describeHeld(DarkRP.PlayerData:GetOnline(steamId))
 	callback({inventories = inventories})
 end

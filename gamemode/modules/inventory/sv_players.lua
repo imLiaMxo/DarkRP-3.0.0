@@ -7,19 +7,14 @@ function Inventory:EnsurePlayerInventories(steamId)
 	if not self:GetOwned("player", steamId, "player") then
 		self:Create("player", "player", steamId)
 	end
-
-	if not self:GetOwned("player", steamId, "equipment") then
-		self:Create("equipment", "player", steamId)
-	end
 end
 
 function Inventory:OpenOwn(ply)
-	local inventory, equipment = self:GetPlayerInventory(ply), self:GetEquipment(ply)
-
-	if not inventory or not equipment then return end
+	local inventory = self:GetPlayerInventory(ply)
+	if not inventory then return end
 
 	self:AddViewer(ply, inventory)
-	self:AddViewer(ply, equipment)
+	self:SyncBags(ply)
 end
 
 PlayerData:RegisterLoader("inventory", function(ply, steamId, done)
@@ -40,12 +35,7 @@ MODULE:On("PlayerReady", "open-own-inventories", function(ply)
 end)
 
 MODULE:On("PlayerDataUnloading", "close-inventories", function(ply)
-	Inventory:CaptureClips(ply)
-
-	for _, item in ipairs(Inventory:EquippedItems(ply)) do
-		item.givenWeapon = nil
-	end
-
+	Inventory:PutAwayAll(ply)
 	Inventory:CloseAll(ply)
 end)
 

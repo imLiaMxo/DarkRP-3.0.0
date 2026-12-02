@@ -2,7 +2,7 @@ local MODULE = DarkRP.Modules:Get("trading")
 local Trading = MODULE:Service("Trading")
 
 local Net = DarkRP.Net
-local SLOT_BITS = 8
+local SLOT_BITS = 10
 local AMOUNT_BITS = 16
 local SERIAL_LENGTH = 16
 local MAX_LINES = 63

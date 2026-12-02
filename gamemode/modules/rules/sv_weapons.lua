@@ -6,17 +6,8 @@ local Config = DarkRP.Config
 local Commands = DarkRP.Commands
 local Services = DarkRP.Services
 local WILDCARD = "*"
-local EMPTY = {}
 
 local undroppable = {exact = {}, prefixes = {}}
-
-local function contains(list, class)
-	for _, entry in ipairs(list or EMPTY) do
-		if entry == class then return true end
-	end
-
-	return false
-end
 
 function Rules:IsUndroppable(class)
 	if undroppable.exact[class] then return true end
@@ -30,11 +21,8 @@ end
 
 function Rules:IsLoadoutWeapon(ply, class)
 	local jobs = Services:Get("Jobs")
-	if not jobs then return false end
 
-	local job = jobs:Of(ply)
-
-	return contains(Config:Get("jobs.defaultWeapons"), class) or contains(job and job.weapons, class)
+	return jobs ~= nil and jobs:IsLoadoutWeapon(ply, class)
 end
 
 function Rules:CanDropWeapon(ply, weapon)

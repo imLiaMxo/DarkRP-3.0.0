@@ -26,11 +26,26 @@ local function register(kind, id, entry, source)
 	return service:Register(id, entry)
 end
 
+function Legacy:PriceWeaponItem(class, price)
+	local items = self:Service("Items")
+	if not items or not isstring(class) or price <= 0 then return end
+
+	local generated = items.WEAPON_PREFIX .. class
+	local key = items.PRICE_PREFIX .. generated
+	local known = items.byWeapon[class]
+
+	if (known and known ~= generated) or DarkRP.Economy.Prices:IsDefined(key) then return end
+
+	DarkRP.Economy.Prices:Define(key, price, {category = "weapons"})
+end
+
 function Legacy:CreateShipment(name, definition)
 	local id = ENTRY_PREFIX .. self:Slug(name)
 	local jobs, customCheck = restrictions(definition)
+	local amount = math.max(definition.amount or 1, 1)
 
 	definition.name = name
+	self:PriceWeaponItem(definition.entity, definition.pricesep or (definition.price or 0) / amount)
 
 	if not definition.noship then
 		register("Shipment", id, {

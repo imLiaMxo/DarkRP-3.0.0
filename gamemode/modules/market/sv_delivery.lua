@@ -39,10 +39,12 @@ function Market:ItemFor(entry)
 	local items = DarkRP.Services:Get("Items")
 	local inventory = DarkRP.Services:Get("Inventory")
 
-	if not items or not inventory or not entry.item then return nil end
-	if not items:Get(entry.item) then return nil end
+	if not items or not inventory then return nil end
 
-	return entry.item, inventory
+	local definition = entry.item and items:Get(entry.item) or (entry.weapon and items:ForWeapon(entry.weapon))
+	if not definition then return nil end
+
+	return definition.id, inventory
 end
 
 Market:RegisterDelivery("entity", {

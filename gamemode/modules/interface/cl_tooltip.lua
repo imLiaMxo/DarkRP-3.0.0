@@ -16,6 +16,12 @@ function UI:Tooltip(panel, title, text)
 	panel.darkrpTooltip = {title = title, text = text}
 end
 
+function UI:RefreshTooltip(panel)
+	if current.panel == panel then
+		current.panel = nil
+	end
+end
+
 local function sourceOf(panel)
 	while IsValid(panel) do
 		if panel.darkrpTooltip then return panel end

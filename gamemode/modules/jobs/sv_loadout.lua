@@ -4,6 +4,7 @@ local Jobs = DarkRP.Jobs
 local Events = DarkRP.Events
 local Config = DarkRP.Config
 local Commands = DarkRP.Commands
+local EMPTY = {}
 
 local STOCK_WEAPONS = {
 	weapon_physgun = true,
@@ -47,11 +48,26 @@ function Jobs:GiveWeapon(ply, class)
 	return false
 end
 
+function Jobs:IsLoadoutWeapon(ply, class)
+	local job = self:Of(ply)
+
+	for _, default in ipairs(Config:Get("jobs.defaultWeapons")) do
+		if default == class then return true end
+	end
+
+	for _, issued in ipairs(job and job.weapons or EMPTY) do
+		if issued == class then return true end
+	end
+
+	return false
+end
+
 function Jobs:Equip(ply, strip)
 	local job = self:Of(ply)
 	if not job then return end
 
 	if strip then
+		Events:Emit("PlayerLosingWeapons", ply, "loadout")
 		ply:StripWeapons()
 		ply:StripAmmo()
 	end

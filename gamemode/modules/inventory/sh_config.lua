@@ -2,27 +2,86 @@ local MODULE = DarkRP.Modules:Get("inventory")
 
 local MAX_SLOTS = 120
 local MAX_PERCENT = 100
+local MAX_BAGS = 8
+local MAX_BAG_SLOTS = 120
+local BAG_COLUMNS = 12
 
 local function define(key, definition)
 	definition.category = "inventory"
 	MODULE:Config("inventory." .. key, definition)
 end
 
-define("playerSlots", {
+define("bagSlots", {
 	type = "integer",
-	default = 30,
-	min = 1,
-	max = MAX_SLOTS,
+	default = 60,
+	min = BAG_COLUMNS,
+	max = MAX_BAG_SLOTS,
 	replicated = true,
-	description = "Slots in a player's inventory.",
+	restart = true,
+	description = "Slots in one bag of a player's inventory.",
+})
+
+define("startingBags", {
+	type = "integer",
+	default = 1,
+	min = 1,
+	max = MAX_BAGS,
+	replicated = true,
+	description = "Bags every player has without buying any.",
+})
+
+define("maxBags", {
+	type = "integer",
+	default = 2,
+	min = 1,
+	max = MAX_BAGS,
+	replicated = true,
+	description = "Bags a player can own in total, counting the ones they start with.",
+})
+
+define("bagPrice", {
+	type = "money",
+	default = 25000,
+	min = 0,
+	replicated = true,
+	description = "Price of the first extra bag. The second costs twice this, and so on.",
 })
 
 define("playerWeight", {
 	type = "number",
-	default = 40,
+	default = 0,
 	min = 0,
 	replicated = true,
 	description = "Weight a player can carry. Zero is unlimited.",
+})
+
+define("sellRate", {
+	type = "number",
+	default = 50,
+	min = 0,
+	max = MAX_PERCENT,
+	replicated = true,
+	description = "Percent of an item's price paid when it is quick sold. Zero turns quick selling off.",
+})
+
+define("contextMenu", {
+	type = "boolean",
+	default = true,
+	replicated = true,
+	description = "Let players hold the context menu key to show their inventory along the bottom of the screen.",
+})
+
+define("deathKeepsWeapons", {
+	type = "boolean",
+	default = false,
+	description = "Put the weapons a player took out of their inventory back when they die instead of losing them.",
+})
+
+define("unstorableWeapons", {
+	type = "list",
+	default = {"weapon_physgun", "weapon_physcannon", "gmod_tool", "gmod_camera", "weapon_fists", "darkrp_keys"},
+	replicated = true,
+	description = "Weapon classes that can never be put away in an inventory.",
 })
 
 define("containerSlots", {
@@ -53,14 +112,6 @@ define("stashWeight", {
 	default = 200,
 	min = 0,
 	description = "Weight a personal stash can hold. Zero is unlimited.",
-})
-
-define("equipmentSlots", {
-	type = "list",
-	default = {"primary", "secondary", "melee", "armor", "accessory"},
-	replicated = true,
-	restart = true,
-	description = "Named equipment slots every player has.",
 })
 
 define("containerRange", {
@@ -101,10 +152,10 @@ define("worldItemLifetime", {
 
 define("weaponWear", {
 	type = "number",
-	default = 0.05,
+	default = 0,
 	min = 0,
 	max = MAX_PERCENT,
-	description = "Durability a weapon item loses per shot.",
+	description = "Condition a weapon loses per shot. Zero turns wear off.",
 })
 
 define("breakRemoves", {

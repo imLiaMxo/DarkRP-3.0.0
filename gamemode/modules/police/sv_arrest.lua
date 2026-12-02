@@ -37,6 +37,7 @@ local function jail(ply)
 	end
 
 	if Config:Get("police.stripOnArrest") then
+		Events:Emit("PlayerLosingWeapons", ply, "arrest")
 		ply:StripWeapons()
 	end
 end

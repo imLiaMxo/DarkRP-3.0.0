@@ -30,6 +30,16 @@ MODULE:Command("inventory", {
 	end,
 })
 
+MODULE:Command("holster", {
+	aliases = {"invholster", "storeweapon"},
+	description = "Put the weapon you are holding away in your inventory.",
+	playerOnly = true,
+	cooldown = 0.5,
+	run = function(ply)
+		Inventory:StoreByClass(ply, "")
+	end,
+})
+
 MODULE:Command("giveitem", {
 	description = "Give an item to a player.",
 	permission = "inventory.manage",
@@ -95,11 +105,14 @@ MODULE:Command("clearinventory", {
 
 		local removed = 0
 
-		for _, owned in ipairs({inventory, Inventory:GetEquipment(args.target)}) do
-			for _, item in ipairs(Inventory:ItemList(owned)) do
-				removed = removed + item.amount
-				Inventory:Destroy(item)
-			end
+		for _, item in ipairs(Inventory:ItemList(inventory)) do
+			removed = removed + item.amount
+			Inventory:Destroy(item)
+		end
+
+		for _, item in ipairs(Inventory:HeldItems(args.target)) do
+			removed = removed + item.amount
+			Inventory:LoseHeld(item)
 		end
 
 		audit("admin_clear", actor, args.target, {removed = removed})

@@ -115,6 +115,7 @@ function Jobs:Refit(ply)
 	if not ply:Alive() then return end
 
 	if Config:Get("jobs.respawnOnChange") then
+		Events:Emit("PlayerLosingWeapons", ply, "loadout")
 		ply:KillSilent()
 		ply:Spawn()
 

@@ -29,7 +29,7 @@ function UI:Prompt(options)
 
 	local function submit()
 		local text = string.Trim(entry:GetText())
-		if text == "" then return end
+		if text == "" and not options.allowEmpty then return end
 
 		frame:Close()
 		options.onSubmit(text)

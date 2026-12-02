@@ -11,6 +11,7 @@ MODULE:Table(Inventory.INVENTORIES_TABLE, {
 		{"owner_type", "string", length = 16},
 		{"owner_id", "string", length = 32},
 		{"type", "string", length = 32},
+		{"meta", "json", nullable = true},
 		{"created_at", "time"},
 	},
 	primary = {"id"},

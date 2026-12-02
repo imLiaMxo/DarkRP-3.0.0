@@ -54,12 +54,15 @@ function Inventory:Create(typeId, ownerType, ownerId, options)
 		persistent = options.persistent
 	end
 
+	local meta = options.meta or {}
+
 	local inventory = {
 		id = options.id or Database:NextId(),
 		type = typeId,
 		ownerType = ownerType,
 		ownerId = ownerId,
-		slots = options.slots or self:TypeSlots(typeId),
+		meta = meta,
+		slots = options.slots or self:TypeSlots(typeId, meta),
 		maxWeight = options.maxWeight or self:TypeWeight(typeId),
 		items = {},
 		weight = 0,
@@ -90,8 +93,14 @@ function Inventory:SaveInventory(inventory)
 		owner_type = inventory.ownerType,
 		owner_id = inventory.ownerId,
 		type = inventory.type,
+		meta = inventory.meta,
 		created_at = inventory.createdAt,
 	})
+end
+
+function Inventory:Resize(inventory, slots)
+	inventory.slots = math.Clamp(math.floor(slots), 1, self.MAX_SLOTS)
+	self:Refresh(inventory)
 end
 
 function Inventory:Forget(inventory)
@@ -193,10 +202,6 @@ function Inventory:GetPlayerInventory(ply)
 	return self:GetOwned("player", ply:SteamID64(), "player")
 end
 
-function Inventory:GetEquipment(ply)
-	return self:GetOwned("player", ply:SteamID64(), "equipment")
-end
-
 function Inventory:HolderOf(inventory)
 	if inventory.ownerType ~= "player" then return nil end
 
@@ -274,7 +279,6 @@ function Inventory:Place(inventory, slot, item, options)
 	self:SaveItem(item)
 	self:SyncSlot(inventory, slot)
 	Events:Emit("ItemAdded", inventory, item)
-	self:AfterPlaced(inventory, item)
 end
 
 function Inventory:Detach(item)
@@ -287,7 +291,6 @@ function Inventory:Detach(item)
 	self:UpdateWeight(inventory)
 	self:SyncSlot(inventory, slot)
 	Events:Emit("ItemRemoved", inventory, item, slot)
-	self:AfterDetached(inventory, item)
 
 	return true
 end
@@ -351,26 +354,15 @@ function Inventory:CountIn(inventory, itemId)
 	return total
 end
 
-function Inventory:Holdings(target)
-	local holdings = {}
-
-	if not isPlayer(target) then
-		holdings[1] = self:Resolve(target)
-
-		return holdings
-	end
-
-	holdings[#holdings + 1] = self:GetPlayerInventory(target)
-	holdings[#holdings + 1] = self:GetEquipment(target)
-
-	return holdings
-end
-
 function Inventory:Count(target, itemId)
-	local total = 0
+	local total = self:CountIn(self:Resolve(target), itemId)
 
-	for _, inventory in ipairs(self:Holdings(target)) do
-		total = total + self:CountIn(inventory, itemId)
+	if not isPlayer(target) then return total end
+
+	for _, item in ipairs(self:HeldItems(target)) do
+		if item.def == itemId then
+			total = total + item.amount
+		end
 	end
 
 	return total
@@ -473,16 +465,16 @@ end
 function Inventory:Take(target, itemId, amount, options)
 	amount = amount or 1
 
-	local holdings = self:Holdings(target)
+	local inventory = self:Resolve(target)
 
-	if #holdings == 0 then return false, "inventory.not_found" end
+	if not inventory then return false, "inventory.not_found" end
 	if not isValidAmount(amount) then return false, "inventory.invalid_amount" end
 	if self:Count(target, itemId) < amount then return false, "inventory.not_enough" end
 
-	local remaining = amount
+	local remaining = self:TakeFrom(inventory, itemId, amount)
 
-	for _, inventory in ipairs(holdings) do
-		remaining = self:TakeFrom(inventory, itemId, remaining)
+	if remaining > 0 and isPlayer(target) then
+		self:TakeHeld(target, itemId, remaining)
 	end
 
 	Events:Emit("ItemsTaken", target, itemId, amount, options or EMPTY)
@@ -569,7 +561,7 @@ function Inventory:LoadOwner(ownerType, ownerId, callback)
 
 		for _, row in ipairs(rows) do
 			if not self.inventories[row.id] and self.types[row.type] then
-				pending[row.id] = self:Create(row.type, ownerType, ownerId, {id = row.id, loaded = true})
+				pending[row.id] = self:Create(row.type, ownerType, ownerId, {id = row.id, loaded = true, meta = row.meta})
 				ids[#ids + 1] = row.id
 			end
 		end

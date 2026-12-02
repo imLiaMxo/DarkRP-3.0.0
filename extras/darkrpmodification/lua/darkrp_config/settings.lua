@@ -36,8 +36,9 @@ DarkRP.Config:SetMany({
 	["chat.range.yell"] = 550,
 	["voice.range.talk"] = 550,
 
-	["inventory.playerSlots"] = 30,
-	["inventory.playerWeight"] = 40,
+	["inventory.maxBags"] = 2,
+	["inventory.bagPrice"] = 25000,
+	["inventory.sellRate"] = 50,
 
 	["players.customNames"] = true,
 	["dpp.propLimit"] = 60,

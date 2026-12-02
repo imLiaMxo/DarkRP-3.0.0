@@ -86,6 +86,7 @@ function Admin:Spectate(ply, target)
 	if not session then
 		if not ply:Alive() then return false, "core.must_be_alive" end
 
+		Events:Emit("PlayerLosingWeapons", ply, "spectate")
 		session = {saved = snapshot(ply), mode = OBS_MODE_IN_EYE}
 		self.spectators[ply] = session
 		ply:StripWeapons()

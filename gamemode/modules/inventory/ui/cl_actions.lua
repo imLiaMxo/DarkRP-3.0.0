@@ -241,7 +241,8 @@ function Actions:StorableWeapons()
 	for _, weapon in ipairs(ply:GetWeapons()) do
 		local class = weapon:GetClass()
 		local definition = Items:ForWeapon(class)
-		local allowed = definition and not contains(blocked, class) and not contains(job and job.weapons, class)
+		local free = Inventory:IsIssued(weapon) or contains(job and job.weapons, class)
+		local allowed = definition and not contains(blocked, class) and not free
 
 		if allowed then
 			choices[#choices + 1] = {label = Items:GetName(definition), value = class, icon = "crosshair"}

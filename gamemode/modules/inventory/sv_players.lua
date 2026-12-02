@@ -15,6 +15,10 @@ function Inventory:OpenOwn(ply)
 
 	self:AddViewer(ply, inventory)
 	self:SyncBags(ply)
+
+	if #inventory.waiting > 0 then
+		DarkRP.Commands:Reply(ply, "warning", "inventory.waiting", #inventory.waiting)
+	end
 end
 
 PlayerData:RegisterLoader("inventory", function(ply, steamId, done)
@@ -35,7 +39,7 @@ MODULE:On("PlayerReady", "open-own-inventories", function(ply)
 end)
 
 MODULE:On("PlayerDataUnloading", "close-inventories", function(ply)
-	Inventory:PutAwayAll(ply)
+	Inventory:PutAwayAll(ply, true)
 	Inventory:CloseAll(ply)
 end)
 

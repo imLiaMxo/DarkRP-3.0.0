@@ -8,6 +8,9 @@ local PlayerData = DarkRP.PlayerData
 local Util = DarkRP.Util
 local INVENTORIES_TABLE = Inventory.INVENTORIES_TABLE
 local ITEMS_TABLE = Inventory.ITEMS_TABLE
+local RETIRED_TYPES = {equipment = true}
+local RETIRED_TARGET = "player"
+local RESTORE_DELAY = 0
 local EMPTY = {}
 
 Inventory.inventories = Inventory.inventories or {}
@@ -65,6 +68,7 @@ function Inventory:Create(typeId, ownerType, ownerId, options)
 		slots = options.slots or self:TypeSlots(typeId, meta),
 		maxWeight = options.maxWeight or self:TypeWeight(typeId),
 		items = {},
+		waiting = {},
 		weight = 0,
 		viewers = {},
 		persistent = persistent,
@@ -101,6 +105,7 @@ end
 function Inventory:Resize(inventory, slots)
 	inventory.slots = math.Clamp(math.floor(slots), 1, self.MAX_SLOTS)
 	self:Refresh(inventory)
+	self:QueueRestore(inventory)
 end
 
 function Inventory:Forget(inventory)
@@ -291,6 +296,7 @@ function Inventory:Detach(item)
 	self:UpdateWeight(inventory)
 	self:SyncSlot(inventory, slot)
 	Events:Emit("ItemRemoved", inventory, item, slot)
+	self:QueueRestore(inventory)
 
 	return true
 end
@@ -534,7 +540,17 @@ end
 
 function Inventory:LoadItems(pending, ids, callback)
 	Database:Select(ITEMS_TABLE, {where = {inventory_id = ids}, order = "slot ASC"}, function(rows)
+		local unplaced = {}
+
 		for _, row in ipairs(rows) do
+			if row.slot >= 1 then
+				self:Restore(pending[row.inventory_id], row)
+			else
+				unplaced[#unplaced + 1] = row
+			end
+		end
+
+		for _, row in ipairs(unplaced) do
 			self:Restore(pending[row.inventory_id], row)
 		end
 
@@ -552,29 +568,65 @@ function Inventory:LoadItems(pending, ids, callback)
 	end)
 end
 
+function Inventory:AdoptRetired(retired, target, done)
+	if #retired == 0 or not target then
+		done()
+
+		return
+	end
+
+	Database:Select(ITEMS_TABLE, {where = {inventory_id = retired}, order = "slot ASC"}, function(rows)
+		for _, row in ipairs(rows) do
+			row.inventory_id = target.id
+			row.slot = self.HELD_SLOT
+			Database:QueueUpdate(ITEMS_TABLE, {inventory_id = target.id, slot = self.HELD_SLOT}, {id = row.id})
+			self:Restore(target, row)
+		end
+
+		for _, id in ipairs(retired) do
+			Database:QueueDelete(INVENTORIES_TABLE, {id = id})
+		end
+
+		self:UpdateWeight(target)
+		done()
+	end, done)
+end
+
 function Inventory:LoadOwner(ownerType, ownerId, callback)
 	Database:Select(INVENTORIES_TABLE, {where = {owner_type = ownerType, owner_id = ownerId}}, function(rows)
 		local key = ownerKey(ownerType, ownerId)
-		local pending, ids = {}, {}
+		local pending, ids, retired = {}, {}, {}
 
 		self.owners[key] = self.owners[key] or {}
 
 		for _, row in ipairs(rows) do
-			if not self.inventories[row.id] and self.types[row.type] then
+			if RETIRED_TYPES[row.type] then
+				retired[#retired + 1] = row.id
+			elseif not self.inventories[row.id] and self.types[row.type] then
 				pending[row.id] = self:Create(row.type, ownerType, ownerId, {id = row.id, loaded = true, meta = row.meta})
 				ids[#ids + 1] = row.id
 			end
 		end
 
+		local function finish(ok)
+			if not ok then
+				callback(nil)
+
+				return
+			end
+
+			self:AdoptRetired(retired, self:GetOwned(ownerType, ownerId, RETIRED_TARGET), function()
+				callback(self:GetOwnedList(ownerType, ownerId))
+			end)
+		end
+
 		if #ids == 0 then
-			callback(self:GetOwnedList(ownerType, ownerId))
+			finish(true)
 
 			return
 		end
 
-		self:LoadItems(pending, ids, function(ok)
-			callback(ok and self:GetOwnedList(ownerType, ownerId) or nil)
-		end)
+		self:LoadItems(pending, ids, finish)
 	end, function() callback(nil) end)
 end
 
@@ -615,26 +667,26 @@ end
 
 function Inventory:Restore(inventory, row)
 	local definition = Items:Get(row.item_def)
-	if not inventory or not definition then return end
+	if not inventory or not definition then return nil end
 
 	if self.instances[row.id] then
 		quarantine(row, "already loaded elsewhere")
 
-		return
+		return nil
 	end
 
 	if row.serial_no and self.serials[row.serial_no] then
 		quarantine(row, "duplicate serial number")
 
-		return
+		return nil
 	end
 
 	local slot = self:RestoreSlot(inventory, row)
 
 	if not slot then
-		MODULE:Warn("no room to restore item %s into inventory %s", Util.FormatId(row.id), Util.FormatId(inventory.id))
+		inventory.waiting[#inventory.waiting + 1] = row
 
-		return
+		return nil
 	end
 
 	local item = {
@@ -654,4 +706,53 @@ function Inventory:Restore(inventory, row)
 	if slot ~= row.slot then
 		self:SaveItem(item)
 	end
+
+	return item
+end
+
+function Inventory:RestoreWaiting(inventory)
+	local rows = inventory.waiting
+	local holder = self:HolderOf(inventory)
+
+	inventory.waiting = {}
+	inventory.restoreQueued = nil
+
+	for _, row in ipairs(rows) do
+		local item = self:Restore(inventory, row)
+
+		if item then
+			self:UpdateWeight(inventory)
+			self:SyncSlot(inventory, item.slot)
+			Events:Emit("ItemAdded", inventory, item)
+		end
+
+		if item and holder then
+			DarkRP.Commands:Reply(holder, "info", "inventory.returned", Items:GetName(item.def))
+		end
+	end
+end
+
+function Inventory:ClearWaiting(inventory)
+	local removed = 0
+
+	for _, row in ipairs(inventory.waiting) do
+		removed = removed + row.amount
+		Database:QueueDelete(ITEMS_TABLE, {id = row.id})
+	end
+
+	inventory.waiting = {}
+
+	return removed
+end
+
+function Inventory:QueueRestore(inventory)
+	if #inventory.waiting == 0 or inventory.restoreQueued then return end
+
+	inventory.restoreQueued = true
+
+	timer.Simple(RESTORE_DELAY, function()
+		if self:IsLoaded(inventory) then
+			self:RestoreWaiting(inventory)
+		end
+	end)
 end

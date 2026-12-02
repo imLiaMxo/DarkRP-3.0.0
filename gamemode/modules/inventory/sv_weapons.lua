@@ -7,7 +7,7 @@ local Items = DarkRP.Items
 local Services = DarkRP.Services
 local ENGINE_WEAPON_PREFIX = "weapon_"
 local NO_CLIP = -1
-local REMOVE_DELAY = 0
+local RECONCILE_DELAY = 0
 local DROP_HEIGHT = Vector(0, 0, 10)
 local EMPTY = {}
 
@@ -44,6 +44,10 @@ function Inventory:WeaponExists(class)
 	if weapons.GetStored(class) then return true end
 
 	return string.sub(class, 1, #ENGINE_WEAPON_PREFIX) == ENGINE_WEAPON_PREFIX
+end
+
+function Inventory:SetIssued(weapon, issued)
+	weapon:SetNWBool(self.ISSUED_FLAG, issued == true)
 end
 
 function Inventory:HeldItems(ply)
@@ -116,7 +120,6 @@ function Inventory:TakeOne(item)
 	if item.amount > 1 then return self:Split(item, 1) end
 
 	self:Detach(item)
-	self:SaveItem(item)
 
 	return item
 end
@@ -131,7 +134,7 @@ function Inventory:Equip(ply, item)
 
 	local weapon = ply:Give(definition.weapon, true)
 
-	if not IsValid(weapon) or weapon:GetOwner() ~= ply then
+	if not IsValid(weapon) or ply:GetWeapon(definition.weapon) ~= weapon then
 		SafeRemoveEntity(weapon)
 
 		return false, "inventory.cannot_carry"
@@ -140,6 +143,8 @@ function Inventory:Equip(ply, item)
 	local taken = self:TakeOne(item)
 
 	self:Hold(ply, taken, weapon)
+	self:SetIssued(weapon, false)
+	self:SaveItem(taken)
 
 	if weapon:Clip1() ~= NO_CLIP then
 		weapon:SetClip1(taken.meta.clip or definition.defaultClip or 0)
@@ -157,7 +162,7 @@ function Inventory:Equip(ply, item)
 end
 
 function Inventory:CanStore(ply, weapon)
-	if not IsValid(weapon) or weapon:GetOwner() ~= ply then return false, "inventory.not_carrying" end
+	if not IsValid(weapon) or ply:GetWeapon(weapon:GetClass()) ~= weapon then return false, "inventory.not_carrying" end
 	if self:ItemOfWeapon(weapon) then return true end
 
 	local class = weapon:GetClass()
@@ -165,6 +170,7 @@ function Inventory:CanStore(ply, weapon)
 
 	if contains(Config:Get("inventory.unstorableWeapons"), class) then return false, "inventory.cannot_store" end
 	if isLoadoutWeapon(ply, class) then return false, "inventory.cannot_store_loadout" end
+	if self:IsIssued(weapon) then return false, "inventory.cannot_store_issued" end
 	if rules and not rules:CanDropWeapon(ply, weapon) then return false, "inventory.cannot_store" end
 	if not Items:ForWeapon(class) then return false, "inventory.cannot_store" end
 
@@ -209,7 +215,13 @@ function Inventory:Store(ply, weapon)
 	return true, nil, item
 end
 
-function Inventory:PutAway(ply, item)
+function Inventory:LeaveInWorld(item, position, dropper)
+	self:SaveItem(item)
+
+	return self:SpawnWorldItem(item, position, dropper)
+end
+
+function Inventory:PutAway(ply, item, leaving)
 	local weapon = self:HeldWeapon(ply, item)
 	local inventory = self:GetPlayerInventory(ply)
 
@@ -224,15 +236,16 @@ function Inventory:PutAway(ply, item)
 	end
 
 	if inventory and self:Insert(inventory, item) == 0 then return true end
+	if inventory and leaving and self:Park(inventory, item) then return true end
 
-	self:SpawnWorldItem(item, ply:GetPos() + DROP_HEIGHT, ply)
+	self:LeaveInWorld(item, ply:GetPos() + DROP_HEIGHT, ply)
 
 	return false
 end
 
-function Inventory:PutAwayAll(ply)
+function Inventory:PutAwayAll(ply, leaving)
 	for _, item in ipairs(self:HeldItems(ply)) do
-		self:PutAway(ply, item)
+		self:PutAway(ply, item, leaving)
 	end
 end
 
@@ -243,7 +256,7 @@ function Inventory:DropHeld(ply, item, weapon)
 	self:Release(item)
 	takeFromHands(ply, weapon)
 
-	local entity = self:SpawnWorldItem(item, self:DropPosition(ply), ply)
+	local entity = self:LeaveInWorld(item, self:DropPosition(ply), ply)
 
 	if definition and definition.onDrop then
 		definition.onDrop(ply, item, entity)
@@ -286,38 +299,85 @@ function Inventory:TakeHeld(ply, itemId, remaining)
 	return remaining
 end
 
+function Inventory:SettleDeath(ply)
+	if Config:Get("inventory.deathKeepsWeapons") then
+		self:PutAwayAll(ply)
+	else
+		self:LoseAllHeld(ply)
+	end
+end
+
+function Inventory:Reconcile(item, weapon)
+	if item.destroyed or not item.wielder then return end
+
+	local ply = self:WielderOf(item)
+	local exists = IsValid(weapon) and weapon.darkrpItemId == item.id
+
+	if exists and ply and ply:GetWeapon(weapon:GetClass()) == weapon then return end
+
+	if exists then
+		rememberClip(item, weapon)
+		self:Release(item)
+		weapon.darkrpItemId = nil
+		self:LeaveInWorld(item, weapon:GetPos(), ply)
+		weapon:Remove()
+
+		return
+	end
+
+	if ply and not ply:Alive() then
+		self:SettleDeath(ply)
+
+		return
+	end
+
+	self:LoseHeld(item)
+end
+
+function Inventory:ReconcileLater(item, weapon)
+	timer.Simple(RECONCILE_DELAY, function()
+		self:Reconcile(item, weapon)
+	end)
+end
+
+MODULE:Hook("WeaponEquip", "mark-issued-weapons", function(weapon)
+	if weapon:GetCreationTime() >= CurTime() then
+		Inventory:SetIssued(weapon, true)
+	end
+end)
+
+MODULE:Hook("PlayerSpawnedSWEP", "mark-spawned-weapons", function(_, weapon)
+	Inventory:SetIssued(weapon, true)
+end)
+
 MODULE:Hook("DoPlayerDeath", "keep-held-weapons", function(ply)
 	if Config:Get("inventory.deathKeepsWeapons") then
 		Inventory:PutAwayAll(ply)
 	end
 end)
 
-MODULE:Hook("PostPlayerDeath", "lose-held-weapons", function(ply)
-	Inventory:LoseAllHeld(ply)
+MODULE:Hook("PostPlayerDeath", "settle-held-weapons", function(ply)
+	Inventory:SettleDeath(ply)
 end)
 
-MODULE:Hook("PlayerSilentDeath", "lose-held-weapons", function(ply)
-	Inventory:LoseAllHeld(ply)
+MODULE:Hook("PlayerSilentDeath", "settle-held-weapons", function(ply)
+	Inventory:SettleDeath(ply)
 end)
 
-MODULE:Hook("EntityRemoved", "lose-held-weapon", function(entity)
+MODULE:Hook("EntityRemoved", "reconcile-removed-weapon", function(entity)
 	local item = entity.darkrpItemId and Inventory.instances[entity.darkrpItemId]
 
 	if item and item.wielder then
-		entity.darkrpItemId = nil
-		Inventory:LoseHeld(item)
+		Inventory:ReconcileLater(item, entity)
 	end
 end)
 
-MODULE:Hook("PlayerDroppedWeapon", "drop-held-item", function(ply, weapon)
+MODULE:Hook("PlayerDroppedWeapon", "reconcile-dropped-weapon", function(_, weapon)
 	local item = Inventory:ItemOfWeapon(weapon)
-	if not item or not item.wielder then return end
 
-	rememberClip(item, weapon)
-	Inventory:Release(item)
-	weapon.darkrpItemId = nil
-	Inventory:SpawnWorldItem(item, weapon:GetPos(), ply)
-	SafeRemoveEntityDelayed(weapon, REMOVE_DELAY)
+	if item and item.wielder then
+		Inventory:ReconcileLater(item, weapon)
+	end
 end)
 
 MODULE:Hook("EntityFireBullets", "wear-weapons", function(shooter)

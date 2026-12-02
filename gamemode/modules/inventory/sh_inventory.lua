@@ -9,6 +9,7 @@ local WEIGHT_EPSILON = 0.0001
 local MAX_BAGS = 8
 local BAG_COLUMNS = 12
 local BAG_NAME_LENGTH = 24
+local ISSUED_FLAG = "DarkRPIssued"
 
 Inventory.types = Inventory.types or {}
 Inventory.WEIGHT_EPSILON = WEIGHT_EPSILON
@@ -16,6 +17,7 @@ Inventory.MAX_BAGS = MAX_BAGS
 Inventory.BAG_COLUMNS = BAG_COLUMNS
 Inventory.BAG_NAME_LENGTH = BAG_NAME_LENGTH
 Inventory.SORT_MODES = {"rarity", "value", "name", "type"}
+Inventory.ISSUED_FLAG = ISSUED_FLAG
 
 MODULE:Permission("inventory.manage", {
 	description = "Give and take items, clear inventories and open locked containers.",
@@ -106,13 +108,17 @@ end
 function Inventory:IsBroken(durability, itemId)
 	local definition = Items:Get(itemId)
 
-	return definition ~= nil and definition.maxDurability ~= nil and (durability or 0) <= 0
+	return definition ~= nil and definition.maxDurability ~= nil and durability ~= nil and durability <= 0
 end
 
 function Inventory:IsWorn(durability, itemId)
 	local definition = Items:Get(itemId)
 
-	return definition ~= nil and definition.maxDurability ~= nil and (durability or 0) < definition.maxDurability
+	return definition ~= nil and definition.maxDurability ~= nil and durability ~= nil and durability < definition.maxDurability
+end
+
+function Inventory:IsIssued(weapon)
+	return IsValid(weapon) and weapon:GetNWBool(ISSUED_FLAG, false)
 end
 
 Inventory:RegisterType("player", {

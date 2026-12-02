@@ -8,10 +8,12 @@ local SERIAL_BASE = 36
 local SERIAL_DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 local SERIAL_LENGTH = 10
 local SERIAL_GROUP = 5
+local HELD_SLOT = 0
 local EMPTY = {}
 
 Inventory.instances = Inventory.instances or {}
 Inventory.serials = Inventory.serials or {}
+Inventory.HELD_SLOT = HELD_SLOT
 
 function Inventory:SerialFor(id)
 	local remaining = id
@@ -86,19 +88,19 @@ function Inventory:CloneItem(item, amount)
 	})
 end
 
-function Inventory:SaveItem(item)
-	local inventory = item.inventory
+function Inventory:HomeOf(item)
+	if item.inventory then return item.inventory end
 
-	if not inventory or not inventory.persistent then
-		Database:QueueDelete(ITEMS_TABLE, {id = item.id})
+	local wielder = self:WielderOf(item)
 
-		return
-	end
+	return wielder and self:GetPlayerInventory(wielder) or nil
+end
 
+function Inventory:WriteItem(item, inventory, slot)
 	Database:QueueUpsert(ITEMS_TABLE, {
 		id = item.id,
 		inventory_id = inventory.id,
-		slot = item.slot,
+		slot = slot,
 		item_def = item.def,
 		amount = item.amount,
 		durability = item.durability,
@@ -107,6 +109,28 @@ function Inventory:SaveItem(item)
 		meta = item.meta,
 		created_at = item.createdAt,
 	})
+end
+
+function Inventory:SaveItem(item)
+	local home = self:HomeOf(item)
+
+	if not home or not home.persistent then
+		Database:QueueDelete(ITEMS_TABLE, {id = item.id})
+
+		return
+	end
+
+	self:WriteItem(item, home, item.slot or HELD_SLOT)
+end
+
+function Inventory:Park(inventory, item)
+	if not inventory.persistent then return false end
+
+	self:WriteItem(item, inventory, HELD_SLOT)
+	self:Untrack(item)
+	item.unloaded = true
+
+	return true
 end
 
 function Inventory:Discard(item)

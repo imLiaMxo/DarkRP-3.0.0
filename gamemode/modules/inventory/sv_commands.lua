@@ -103,7 +103,7 @@ MODULE:Command("clearinventory", {
 		local inventory = targetInventory(actor, args.target)
 		if not inventory then return end
 
-		local removed = 0
+		local removed = Inventory:ClearWaiting(inventory)
 
 		for _, item in ipairs(Inventory:ItemList(inventory)) do
 			removed = removed + item.amount

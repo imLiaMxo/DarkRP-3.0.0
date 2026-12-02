@@ -11,6 +11,7 @@ local Services = DarkRP.Services
 local Votes = DarkRP.Votes
 local Util = DarkRP.Util
 local VOTE_ID = "lottery"
+local FALLBACK_ACCOUNT = "checking"
 local PERCENT = 100
 
 Lottery.readyAt = Lottery.readyAt or 0
@@ -29,16 +30,38 @@ local function announce(kind, phrase, ...)
 	end
 end
 
-local function present(players)
-	local list = {}
+local function shuffled(list)
+	local copy = {}
 
-	for _, ply in ipairs(players) do
-		if IsValid(ply) then
-			list[#list + 1] = ply
-		end
+	for index, value in ipairs(list) do
+		copy[index] = value
 	end
 
-	return list
+	for index = #copy, 2, -1 do
+		local other = math.random(index)
+
+		copy[index], copy[other] = copy[other], copy[index]
+	end
+
+	return copy
+end
+
+local function deposit(ply, amount, reason)
+	local options = {reason = reason, source = "lottery"}
+
+	if not IsValid(ply) then return false end
+	if Economy:AddMoney(ply, amount, options) then return true end
+
+	options.account = FALLBACK_ACCOUNT
+
+	return Economy:AddMoney(ply, amount, options) == true
+end
+
+local function reportLost(ply, amount)
+	local steamId = IsValid(ply) and ply:SteamID64() or nil
+
+	MODULE:Error("a lottery ticket of %s could not be returned to %s", Currency:FormatMajor(amount), steamId or "a player who left")
+	Events:Emit("Audit", "lottery", "refund_failed", {target = steamId, data = {amount = amount}})
 end
 
 function Lottery:IsRunning()
@@ -108,6 +131,7 @@ end
 
 function Lottery:Enter(ply)
 	local lottery = self.current
+
 	if not lottery or lottery.entrants[ply] then return false end
 
 	local paid, problem = Economy:TakeMoney(ply, lottery.cost, {reason = "lottery_ticket", source = "lottery", actor = ply})
@@ -126,22 +150,50 @@ function Lottery:Enter(ply)
 	return true
 end
 
+function Lottery:Withdraw(ply)
+	local lottery = self.current
+
+	if not lottery or not lottery.entrants[ply] then return false end
+
+	lottery.entrants[ply] = nil
+	table.RemoveByValue(lottery.order, ply)
+
+	if not deposit(ply, lottery.cost, "lottery_refund") then
+		reportLost(ply, lottery.cost)
+	end
+
+	Events:Emit("PlayerLeftLottery", ply, lottery.cost)
+
+	return true
+end
+
 function Lottery:Refund(lottery)
-	for _, ply in ipairs(present(lottery.order)) do
-		Economy:AddMoney(ply, lottery.cost, {reason = "lottery_refund", source = "lottery"})
+	for _, ply in ipairs(lottery.order) do
+		if not deposit(ply, lottery.cost, "lottery_refund") then
+			reportLost(ply, lottery.cost)
+		end
 	end
 
 	announce("warning", "lottery.cancelled")
 	Events:Emit("LotteryCancelled", lottery)
 end
 
-function Lottery:Award(lottery, winner)
+function Lottery:PayWinner(lottery, prize)
+	for _, ply in ipairs(shuffled(lottery.order)) do
+		if deposit(ply, prize, "lottery_win") then return ply end
+	end
+
+	return nil
+end
+
+function Lottery:Award(lottery)
 	local pot = Currency:ToMinor(lottery.cost) * #lottery.order
 	local treasury = Economy:GetSystemAccount()
 	local cut = treasury and math.floor(pot * Config:Get("lottery.treasuryCut") / PERCENT) or 0
 	local prize = Currency:ToMajor(pot - cut)
+	local winner = self:PayWinner(lottery, prize)
 
-	Economy:AddMoney(winner, prize, {reason = "lottery_win", source = "lottery"})
+	if not winner then return false end
 
 	if cut > 0 then
 		Economy:Post({to = treasury, amount = cut, reason = "lottery_cut", source = "lottery"})
@@ -150,6 +202,8 @@ function Lottery:Award(lottery, winner)
 	announce("success", "lottery.won", winner:Nick(), Currency:FormatMajor(prize))
 	Events:Emit("LotteryFinished", winner, prize, lottery)
 	Events:Emit("Audit", "lottery", "won", {actor = winner, data = {prize = prize, tickets = #lottery.order}})
+
+	return true
 end
 
 function Lottery:Finish(lottery, cancelled)
@@ -163,17 +217,21 @@ function Lottery:Finish(lottery, cancelled)
 		return
 	end
 
-	local entrants = present(lottery.order)
-
-	if #entrants == 0 then
+	if #lottery.order == 0 then
 		announce("info", "lottery.nobody")
 		Events:Emit("LotteryFinished", nil, 0, lottery)
 
 		return
 	end
 
-	self:Award(lottery, entrants[math.random(#entrants)])
+	if not self:Award(lottery) then
+		self:Refund(lottery)
+	end
 end
+
+MODULE:On("PlayerDataUnloading", "return-ticket-on-leave", function(ply)
+	Lottery:Withdraw(ply)
+end)
 
 MODULE:On("VoteCast", "buy-lottery-ticket", function(vote, ply, answer)
 	local lottery = Lottery.current

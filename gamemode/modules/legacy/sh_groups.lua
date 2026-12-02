@@ -69,8 +69,41 @@ function DarkRP.addHitmanTeam(teamIndex)
 	end
 end
 
-Legacy:Stub("createAgenda", "agendas are not part of this gamemode")
-Legacy:Stub("removeAgenda", "agendas are not part of this gamemode")
+local function jobIds(teams)
+	local jobs = Legacy:Service("Jobs")
+	local ids = {}
+
+	for _, teamIndex in ipairs(istable(teams) and teams or {teams}) do
+		local job = jobs and jobs:GetByTeam(teamIndex)
+
+		if job then
+			ids[#ids + 1] = job.id
+		end
+	end
+
+	return ids
+end
+
+function DarkRP.createAgenda(title, managers, listeners)
+	local agendas = Legacy:Service("Agendas")
+
+	Legacy:Deprecated("DarkRP.createAgenda", "DarkRP.Agendas:Register")
+
+	if not agendas then return end
+
+	agendas:Register(Legacy:Slug(title), {title = title, managers = jobIds(managers), listeners = jobIds(listeners)})
+end
+
+function DarkRP.removeAgenda(title)
+	local agendas = Legacy:Service("Agendas")
+
+	Legacy:Deprecated("DarkRP.removeAgenda", "DarkRP.Agendas:Remove")
+
+	if agendas then
+		agendas:Remove(Legacy:Slug(title))
+	end
+end
+
 Legacy:Stub("removeGroupChat", "remove the group with DarkRP.Chat:RemoveGroup")
 Legacy:Stub("removeEntityGroup", "door groups are registered with DarkRP.Property:RegisterGroup")
 Legacy:Stub("removeDemoteGroup", "demote groups are not used")

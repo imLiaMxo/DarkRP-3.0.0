@@ -15,6 +15,8 @@ return {
 		voting = ">=1.0.0",
 		inventory = ">=1.0.0",
 		notifications = ">=1.0.0",
+		agendas = ">=1.0.0",
+		hitman = ">=1.0.0",
 	},
 	files = {
 		"sh_legacy.lua",

@@ -41,6 +41,8 @@ With the `interface` module loaded, chat is drawn in its own panel above the HUD
 
 Tab accepts a suggestion, Enter sends and Escape closes. Each player can switch back to the default chat box, change how long messages stay on screen and turn off the mention sound under Preferences.
 
+While a player has the chat box open, a bubble with three pulsing dots floats above their head for everyone close enough to see their name. It works with the default chat box too. `chat.typingIndicator` turns it off, and `DarkRP.Chat:IsTyping(ply)` answers the question from code on either side.
+
 ### Name tags
 
 A tag is a small label in front of a player's name. Every permission group above the default one is shown as a tag in the group's colour, so staff are recognisable without any setup. Add your own in a shared file:
@@ -218,4 +220,4 @@ Voice uses distance too. `/voicemode` changes how far a player's voice carries, 
 
 ## Settings
 
-`chat.range.talk`, `chat.range.whisper`, `chat.range.yell`, `chat.ooc.enabled`, `chat.ooc.cooldown`, `chat.advert.cost` and `chat.advert.cooldown` shape the channels. `chat.formatting`, `chat.links`, `chat.mentions` and `chat.tags` switch the chat box features off one by one, and `chat.maxLength` is the longest message accepted. See the [configuration reference](../reference/config.md).
+`chat.range.talk`, `chat.range.whisper`, `chat.range.yell`, `chat.ooc.enabled`, `chat.ooc.cooldown`, `chat.advert.cost` and `chat.advert.cooldown` shape the channels. `chat.formatting`, `chat.links`, `chat.mentions`, `chat.tags` and `chat.typingIndicator` switch the chat box features off one by one, and `chat.maxLength` is the longest message accepted. See the [configuration reference](../reference/config.md).

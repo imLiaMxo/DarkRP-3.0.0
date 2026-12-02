@@ -446,6 +446,26 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Admin:Teleport(ply, position)` | Server | `gamemode/modules/admin/sv_state.lua` |
 | `Admin:VisibleViews()` | Client | `gamemode/modules/admin/cl_admin.lua` |
 
+## DarkRP.Agendas
+
+| Function | Realm | Defined in |
+| --- | --- | --- |
+| `Agendas:AddText(agenda, text, actor)` | Server | `gamemode/modules/agendas/sv_agendas.lua` |
+| `Agendas:Compose(lines)` | Server | `gamemode/modules/agendas/sv_agendas.lua` |
+| `Agendas:Get(id)` | Shared | `gamemode/modules/agendas/sh_agendas.lua` |
+| `Agendas:GetAll()` | Shared | `gamemode/modules/agendas/sh_agendas.lua` |
+| `Agendas:IsManager(ply, agenda)` | Shared | `gamemode/modules/agendas/sh_agendas.lua` |
+| `Agendas:Lines(text)` | Server | `gamemode/modules/agendas/sv_agendas.lua` |
+| `Agendas:Members(agenda)` | Server | `gamemode/modules/agendas/sv_agendas.lua` |
+| `Agendas:Of(ply)` | Shared | `gamemode/modules/agendas/sh_agendas.lua` |
+| `Agendas:OfJob(jobId)` | Shared | `gamemode/modules/agendas/sh_agendas.lua` |
+| `Agendas:Publish(ply)` | Server | `gamemode/modules/agendas/sv_agendas.lua` |
+| `Agendas:Rebuild()` | Shared | `gamemode/modules/agendas/sh_agendas.lua` |
+| `Agendas:Register(id, definition)` | Shared | `gamemode/modules/agendas/sh_agendas.lua` |
+| `Agendas:Remove(id)` | Shared | `gamemode/modules/agendas/sh_agendas.lua` |
+| `Agendas:SetLines(agenda, lines, actor)` | Server | `gamemode/modules/agendas/sv_agendas.lua` |
+| `Agendas:SetText(agenda, text, actor)` | Server | `gamemode/modules/agendas/sv_agendas.lua` |
+
 ## DarkRP.Audit
 
 | Function | Realm | Defined in |
@@ -532,6 +552,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Chat:IsFloodMuted(ply)` | Server | `gamemode/modules/chat/sv_spam.lua` |
 | `Chat:IsGroupMember(ply, id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
 | `Chat:IsRadioMember(ply, id)` | Shared | `gamemode/modules/chat/sh_radio.lua` |
+| `Chat:IsTyping(ply)` | Shared | `gamemode/modules/chat/sh_typing.lua` |
 | `Chat:LifeDenial(ply, channel)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:LocalIndex()` | Client | `gamemode/modules/chat/cl_chat.lua` |
 | `Chat:OnChannelRegistered(channel)` | Server | `gamemode/modules/chat/sv_commands.lua` |
@@ -559,6 +580,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Chat:Sanitize(text)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:Say(ply, text, teamOnly)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:Send(channelId, speaker, text, context)` | Server | `gamemode/modules/chat/sv_chat.lua` |
+| `Chat:SetTyping(ply, typing)` | Server | `gamemode/modules/chat/sv_typing.lua` |
 | `Chat:Speak(ply, channelId, text, context)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:SpeakGroup(ply, text)` | Server | `gamemode/modules/chat/sv_chat.lua` |
 | `Chat:StartCooldown(ply, channel)` | Server | `gamemode/modules/chat/sv_chat.lua` |
@@ -625,6 +647,70 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Currency:Symbol()` | Shared | `gamemode/modules/economy/sh_currency.lua` |
 | `Currency:ToMajor(minor)` | Shared | `gamemode/modules/economy/sh_currency.lua` |
 | `Currency:ToMinor(major)` | Shared | `gamemode/modules/economy/sh_currency.lua` |
+
+## DarkRP.DPP
+
+| Function | Realm | Defined in |
+| --- | --- | --- |
+| `DPP:BuddyList(identity)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:CanSpawn(ply, kind, identifier)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:CanTouch(ply, entity, action)` | Server | `gamemode/modules/dpp/sv_protection.lua` |
+| `DPP:CanTouchContraption(ply, entity, action)` | Server | `gamemode/modules/dpp/sv_protection.lua` |
+| `DPP:CanTouchPlayer(ply, target, action)` | Server | `gamemode/modules/dpp/sv_protection.lua` |
+| `DPP:CanTouchUnowned(ply, entity, group)` | Server | `gamemode/modules/dpp/sv_protection.lua` |
+| `DPP:CanUseTool(ply, tool)` | Server | `gamemode/modules/dpp/sv_tools.lua` |
+| `DPP:CancelCleanup(steamId)` | Server | `gamemode/modules/dpp/sv_cleanup.lua` |
+| `DPP:Carry(ply, entity)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:CheckSpawn(ply, kind, identifier, problemFor)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:Cleanup(identity, mode, kinds)` | Server | `gamemode/modules/dpp/sv_cleanup.lua` |
+| `DPP:CleanupDisconnected()` | Server | `gamemode/modules/dpp/sv_cleanup.lua` |
+| `DPP:ConsumeCooldown(ply)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:DamageSource(damage)` | Server | `gamemode/modules/dpp/sv_damage.lua` |
+| `DPP:Deny(ply, problem, ...)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:DupeEntryProblem(ply, entry)` | Server | `gamemode/modules/dpp/sv_tools.lua` |
+| `DPP:DupeProblem(ply, tool)` | Server | `gamemode/modules/dpp/sv_tools.lua` |
+| `DPP:EntityProblem(ply, class)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:ForgetBuddies(steamId)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:Friends(ply)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:GetBuddies(identity)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:GetBuddyFlags(steamId)` | Client, Server | `gamemode/modules/dpp/cl_buddies.lua` |
+| `DPP:GetBuddyList()` | Client | `gamemode/modules/dpp/cl_buddies.lua` |
+| `DPP:GetPropLimit(ply)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:Ghost(entity, reason)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:HasFlag(flags, action)` | Shared | `gamemode/modules/dpp/sh_dpp.lua` |
+| `DPP:Heat(ply)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:Hint(ply, phrase, ...)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:IsBuddy(ownerId, ply, action)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:IsEnabled()` | Shared | `gamemode/modules/dpp/sh_dpp.lua` |
+| `DPP:IsEntityBlocked(class)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:IsGhosted(entity)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:IsModelBlocked(model)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:IsPropDamage(damage)` | Server | `gamemode/modules/dpp/sv_damage.lua` |
+| `DPP:IsProtected(action)` | Server | `gamemode/modules/dpp/sv_protection.lua` |
+| `DPP:IsToolRestricted(tool)` | Server | `gamemode/modules/dpp/sv_tools.lua` |
+| `DPP:LoadBuddies(ply)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:ModelProblem(ply, kind, model)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:NormalizeModel(model)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:Overview()` | Server | `gamemode/modules/dpp/sv_cleanup.lua` |
+| `DPP:PendingDupe(ply)` | Server | `gamemode/modules/dpp/sv_tools.lua` |
+| `DPP:PublishLimit(ply)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:PublishLimits()` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:RegisterBigProp(ply, entity, state)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:RegisterSpawn(ply, entity, kind)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:Release(entity)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:ScheduleCleanup(ply)` | Server | `gamemode/modules/dpp/sv_cleanup.lua` |
+| `DPP:SetBuddy(owner, buddy, flags)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:SetBuddyFlags(steamId, flags)` | Client | `gamemode/modules/dpp/cl_buddies.lua` |
+| `DPP:SetModelListed(model, listed)` | Server | `gamemode/modules/dpp/sv_spawning.lua` |
+| `DPP:Settle(entity)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:SettleAll()` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:ShouldCleanup(entity, steamId)` | Server | `gamemode/modules/dpp/sv_cleanup.lua` |
+| `DPP:StoreBuddies(owner)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:SyncBuddies(owner)` | Server | `gamemode/modules/dpp/sv_buddies.lua` |
+| `DPP:ToggleBuddy(steamId, action)` | Client | `gamemode/modules/dpp/cl_buddies.lua` |
+| `DPP:TouchFlags(ply, entity)` | Server | `gamemode/modules/dpp/sv_protection.lua` |
+| `DPP:TouchesPlayer(entity)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
+| `DPP:Unghost(entity)` | Server | `gamemode/modules/dpp/sv_antispam.lua` |
 
 ## DarkRP.Dev
 
@@ -796,6 +882,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `HUD:Register(id, element)` | Client | `gamemode/modules/hud/cl_hud.lua` |
 | `HUD:RegisterOverhead(id, line)` | Client | `gamemode/modules/hud/cl_overhead.lua` |
 | `HUD:Remove(id)` | Client | `gamemode/modules/hud/cl_hud.lua` |
+| `HUD:RemoveOverhead(id)` | Client | `gamemode/modules/hud/cl_overhead.lua` |
 | `HUD:ReservedTop()` | Client | `gamemode/modules/hud/cl_status.lua` |
 | `HUD:Show(name)` | Client | `gamemode/modules/hud/cl_hud.lua` |
 | `HUD:VitalsBounds()` | Client | `gamemode/modules/hud/cl_vitals.lua` |
@@ -884,27 +971,33 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:AddRestriction(id, check)` | Server | `gamemode/modules/inventory/sv_restrictions.lua` |
 | `Inventory:AddViewer(ply, inventory, options)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:AdoptPersistentContainer(entity)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
-| `Inventory:AfterDetached(inventory, item)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
-| `Inventory:AfterPlaced(inventory, item)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
 | `Inventory:AllocateHandle()` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:BagCount(meta)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
+| `Inventory:BagLimit()` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
+| `Inventory:BagOf(slot)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
+| `Inventory:BagPrice(owned)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
+| `Inventory:BagRange(bag)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
+| `Inventory:BagSlots()` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:Break(item)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
+| `Inventory:BuyBag(ply)` | Server | `gamemode/modules/inventory/sv_bags.lua` |
 | `Inventory:CanAccess(ply, inventory, write)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
+| `Inventory:CanBuyBag()` | Client, Server | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:CanEquip(ply, item, definition)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:CanFit(target, itemId, amount)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:CanOpenContainer(ply, entity)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
-| `Inventory:CanReceive(ply, destination, slot, item, amount, freedWeight)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
+| `Inventory:CanReceive(ply, destination, item, amount, freedWeight)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:CanStack(occupant, item)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:CanStore(ply, weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:CanUse(ply, item, definition)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
-| `Inventory:CaptureClip(ply, item, definition)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
-| `Inventory:CaptureClips(ply)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
 | `Inventory:CheckGlobal(holder, inventory, definition)` | Server | `gamemode/modules/inventory/sv_restrictions.lua` |
 | `Inventory:CheckHolder(holder, inventory, definition, restrictions)` | Server | `gamemode/modules/inventory/sv_restrictions.lua` |
 | `Inventory:CheckOwnership(ply, item, definition, destination)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:CheckRestrictions(holder, inventory, definition)` | Server | `gamemode/modules/inventory/sv_restrictions.lua` |
-| `Inventory:CheckSlotRule(inventory, slot, item, definition)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:CloneItem(item, amount)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:CloseAll(ply)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:CloseOutOfRange(ply, viewed)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:CloseViewers(inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
+| `Inventory:ContextEnabled()` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:Count(target, itemId)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:CountIn(inventory, itemId)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:CountOwn(itemId)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
@@ -917,24 +1010,26 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:Detach(item)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Discard(item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:Drop(ply, item, amount)` | Server | `gamemode/modules/inventory/sv_world.lua` |
+| `Inventory:DropHeld(ply, item, weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:DropPosition(ply)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:DropToWorld(ply, item, amount, position)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:EnsurePlayerInventories(steamId)` | Server | `gamemode/modules/inventory/sv_players.lua` |
-| `Inventory:Equip(ply, item)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
-| `Inventory:EquipmentSlotIndex(name)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
-| `Inventory:EquipmentSlotName(index)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
-| `Inventory:EquipmentSlots()` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
-| `Inventory:EquippedItems(ply)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
+| `Inventory:Equip(ply, item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:Fill(inventory, definition, amount, options)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:FindBySerial(serial)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
+| `Inventory:FindFreeSlot(view, first, last)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:FindStackSlot(view, record)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:FindView(typeId, mine)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:Forget(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:FormatAmount(amount)` | Client | `gamemode/modules/inventory/ui/cl_slot.lua` |
 | `Inventory:FreeSlot(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:FreeSlotIn(inventory, first, last)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:Get(id)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:GetBagCount()` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:GetBagName(bag)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:GetBagNames(ply)` | Server | `gamemode/modules/inventory/sv_bags.lua` |
+| `Inventory:GetBags(ply)` | Server | `gamemode/modules/inventory/sv_bags.lua` |
 | `Inventory:GetByHandle(handle)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
-| `Inventory:GetEquipment(ply)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
-| `Inventory:GetEquipmentView()` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
-| `Inventory:GetEquipped(ply, slotName)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
 | `Inventory:GetExternal()` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:GetItem(id)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:GetOwn()` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
@@ -946,10 +1041,13 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:GetView(handle)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:Give(target, itemId, amount, options)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:GiveOrDrop(ply, itemId, amount, options)` | Server | `gamemode/modules/inventory/sv_world.lua` |
-| `Inventory:GiveWeapon(ply, item, definition)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
+| `Inventory:GridSize(slotSize, count)` | Client | `gamemode/modules/inventory/ui/cl_grid.lua` |
 | `Inventory:Has(target, itemId, amount)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:HasBagName(bag)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:HeldItems(ply)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:HeldWeapon(ply, item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:Hold(ply, item, weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:HolderOf(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
-| `Inventory:Holdings(target)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:InRange(ply, anchor)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:Insert(target, item)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Inspect(steamId, callback)` | Server | `gamemode/modules/inventory/sv_inspect.lua` |
@@ -959,85 +1057,116 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Inventory:IsLoaded(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:IsLocked(inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:IsOwn(ply, inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:IsOwnView(view)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:IsOwnerLoaded(ownerType, ownerId)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:IsShown(panel)` | Client | `gamemode/modules/inventory/ui/cl_drag.lua` |
 | `Inventory:IsValidSlot(inventory, slot)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:IsViewer(ply, inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
+| `Inventory:IsWorn(durability, itemId)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:ItemList(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:ItemOfWeapon(weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:LoadItems(pending, ids, callback)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:LoadOwner(ownerType, ownerId, callback)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:LoadPersistentContainer(entity, ownerId)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
+| `Inventory:LoseAllHeld(ply)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:LoseHeld(item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:MergeInto(inventory, item, definition)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:MergeStacks(inventory)` | Server | `gamemode/modules/inventory/sv_sorting.lua` |
 | `Inventory:MetaEquals(left, right)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:Model(inventory)` | Server | `gamemode/modules/inventory/sv_model.lua` |
 | `Inventory:Move(ply, source, sourceSlot, destination, destinationSlot, amount)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:MoveMerge(ply, item, occupant, amount)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:MoveSwap(ply, item, occupant)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:MoveToEmpty(ply, item, destination, slot, amount)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
+| `Inventory:NextBagPrice()` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:OpenContainer(ply, entity)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
-| `Inventory:OpenMenu()` | Client | `gamemode/modules/inventory/ui/cl_inventory_panel.lua` |
+| `Inventory:OpenMenu()` | Client | `gamemode/modules/inventory/ui/cl_window.lua` |
 | `Inventory:OpenOwn(ply)` | Server | `gamemode/modules/inventory/sv_players.lua` |
 | `Inventory:OpenStash(ply, entity)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
+| `Inventory:PanelSize(slotSize, chrome)` | Client | `gamemode/modules/inventory/ui/cl_panel.lua` |
 | `Inventory:PickUp(ply, entity)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:Place(inventory, slot, item, options)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:Pour(target, item, definition)` | Server | `gamemode/modules/inventory/sv_sorting.lua` |
+| `Inventory:PredictMove(source, sourceSlot, destination, destinationSlot, amount)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:PutAway(ply, item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:PutAwayAll(ply)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:Recipients(inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:RecordOf(item)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
+| `Inventory:Refresh(inventory)` | Server | `gamemode/modules/inventory/sv_sorting.lua` |
 | `Inventory:RegisterType(id, definition)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:Rehome(inventory, ownerType, ownerId, persistent)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:Release(item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:ReleaseContainer(entity)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
 | `Inventory:ReleaseWorldItem(entity)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:RemoveRestriction(id)` | Server | `gamemode/modules/inventory/sv_restrictions.lua` |
 | `Inventory:RemoveViewer(ply, inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
+| `Inventory:RenameBag(ply, bag, name)` | Server | `gamemode/modules/inventory/sv_bags.lua` |
 | `Inventory:Repair(item, amount)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:ReplyOpenFailure(ply, problem)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
+| `Inventory:RequestBuyBag()` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:RequestClose(handle)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:RequestDestroy(handle, slot)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:RequestDrop(handle, slot, amount)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
-| `Inventory:RequestEquip(handle, slot)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:RequestLock(handle)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:RequestMove(sourceHandle, sourceSlot, destinationHandle, destinationSlot, amount)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
-| `Inventory:RequestUnequip(slot)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:RequestMoveToBag(slot, bag)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:RequestRenameBag(bag, name)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:RequestSell(handle, slot, amount)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:RequestSort(mode)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:RequestSplit(handle, slot, amount)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:RequestStore(class)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:RequestTransfer(view, slot, target)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:RequestUse(handle, slot)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
+| `Inventory:Resize(inventory, slots)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Resolve(target)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Restore(inventory, row)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
-| `Inventory:RestoreEquipment(ply)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
 | `Inventory:RestoreSlot(inventory, row)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
-| `Inventory:RevalidateEquipment(ply)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
 | `Inventory:Room(inventory, definition)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:SaveInventory(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:SaveItem(item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
+| `Inventory:Sell(ply, item, amount)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:SendSnapshot(ply, inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:SerialFor(id)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:SetAmount(item, amount)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
+| `Inventory:SetBags(ply, bags)` | Server | `gamemode/modules/inventory/sv_bags.lua` |
 | `Inventory:SetContainerLocked(entity, locked)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
 | `Inventory:SetMeta(item, key, value)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Snapshot(inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
+| `Inventory:Sort(inventory, mode)` | Server | `gamemode/modules/inventory/sv_sorting.lua` |
 | `Inventory:SpawnItem(itemId, amount, position, options)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:SpawnWorldItem(item, position, dropper)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:SpillItems(inventory, position)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:Split(item, amount)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
-| `Inventory:Stow(ply, item)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
-| `Inventory:StripEquipment(ply)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
+| `Inventory:SplitStack(ply, item, amount)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
+| `Inventory:StorageSize(slotSize, slots)` | Client | `gamemode/modules/inventory/ui/cl_storage.lua` |
+| `Inventory:Store(ply, weapon)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:StoreByClass(ply, class)` | Server | `gamemode/modules/inventory/sv_requests.lua` |
+| `Inventory:SyncBags(ply)` | Server | `gamemode/modules/inventory/sv_bags.lua` |
 | `Inventory:SyncLock(inventory)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:SyncSlot(inventory, slot)` | Server | `gamemode/modules/inventory/sv_sync.lua` |
 | `Inventory:Take(target, itemId, amount, options)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:TakeFrom(inventory, itemId, remaining)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
-| `Inventory:TakeWeapon(ply, item, definition)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
+| `Inventory:TakeHeld(ply, itemId, remaining)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
+| `Inventory:TakeOne(item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:ToggleContainerLock(ply, inventory)` | Server | `gamemode/modules/inventory/sv_containers.lua` |
-| `Inventory:ToggleEquip(ply, item)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
-| `Inventory:ToggleMenu()` | Client | `gamemode/modules/inventory/ui/cl_inventory_panel.lua` |
+| `Inventory:ToggleMenu()` | Client | `gamemode/modules/inventory/ui/cl_window.lua` |
 | `Inventory:Touch(item)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Track(item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
-| `Inventory:TypeSlots(id)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
+| `Inventory:Trash(ply, item)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
+| `Inventory:TypeName(typeId)` | Client | `gamemode/modules/inventory/ui/cl_actions.lua` |
+| `Inventory:TypeSlots(id, meta)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:TypeWeight(id)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
-| `Inventory:Unequip(ply, item)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
 | `Inventory:UnitsByWeight(maxWeight, weight, unitWeight)` | Shared | `gamemode/modules/inventory/sh_inventory.lua` |
 | `Inventory:Unload(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:UnloadOwner(ownerType, ownerId)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Untrack(item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
 | `Inventory:UpdateWeight(inventory)` | Server | `gamemode/modules/inventory/sv_inventory.lua` |
 | `Inventory:Use(ply, item)` | Server | `gamemode/modules/inventory/sv_operations.lua` |
+| `Inventory:UsedSlots(view, first, last)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
 | `Inventory:ViewWeight(view)` | Client | `gamemode/modules/inventory/cl_inventory.lua` |
-| `Inventory:WeaponExists(class)` | Server | `gamemode/modules/inventory/sv_equipment.lua` |
+| `Inventory:WeaponExists(class)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:WeightOf(item)` | Server | `gamemode/modules/inventory/sv_instances.lua` |
+| `Inventory:WielderOf(item)` | Server | `gamemode/modules/inventory/sv_weapons.lua` |
 | `Inventory:WorldItemCount()` | Server | `gamemode/modules/inventory/sv_world.lua` |
 | `Inventory:WorldItemsOf(steamId)` | Server | `gamemode/modules/inventory/sv_world.lua` |
 
@@ -1045,15 +1174,23 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 
 | Function | Realm | Defined in |
 | --- | --- | --- |
+| `Items:CanSell(definition)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
+| `Items:ForWeapon(class)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
+| `Items:GenerateWeapon(class)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
+| `Items:GenerateWeapons()` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:Get(id)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:GetAll()` | Shared | `gamemode/modules/inventory/sh_items.lua` |
+| `Items:GetCategoryName(definition)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:GetDescription(item)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:GetName(item)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:GetPrice(id, ply, context)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:GetRarity(id)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
+| `Items:GetValue(id)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:Register(id, definition)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:RegisterRarity(id, definition)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 | `Items:Remove(id)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
+| `Items:SellPrice(definition, amount)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
+| `Items:UseLabel(definition)` | Shared | `gamemode/modules/inventory/sh_items.lua` |
 
 ## DarkRP.Jobs
 
@@ -1067,6 +1204,8 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:CanBecome(ply, job, options)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:CanDemote(actor, target, reason)` | Server | `gamemode/modules/jobs/sv_demote.lua` |
 | `Jobs:CanGrantLicense(ply)` | Server | `gamemode/modules/jobs/sv_license.lua` |
+| `Jobs:CanRequestLicense(ply, issuer)` | Server | `gamemode/modules/jobs/sv_license_votes.lua` |
+| `Jobs:CanVoteLicense(actor, target, reason)` | Server | `gamemode/modules/jobs/sv_license_votes.lua` |
 | `Jobs:CategoryName(category)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:ChooseModel(ply, job, index)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:ClearSpawns(jobId)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
@@ -1078,6 +1217,8 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:Find(text)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:FinishDemoteVote(actor, target, job, reason, passed)` | Server | `gamemode/modules/jobs/sv_demote.lua` |
 | `Jobs:FinishJobVote(ply, job, passed)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
+| `Jobs:FinishLicenseRequest(ply, issuer, passed)` | Server | `gamemode/modules/jobs/sv_license_votes.lua` |
+| `Jobs:FinishLicenseVote(actor, target, passed)` | Server | `gamemode/modules/jobs/sv_license_votes.lua` |
 | `Jobs:Get(id)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:GetAll()` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:GetBans(identity, callback)` | Server | `gamemode/modules/jobs/sv_bans.lua` |
@@ -1092,7 +1233,10 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:Initialize(ply)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:IsBanned(ply, jobId)` | Server | `gamemode/modules/jobs/sv_bans.lua` |
 | `Jobs:IsFull(job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
+| `Jobs:IsLoadoutWeapon(ply, class)` | Server | `gamemode/modules/jobs/sv_loadout.lua` |
 | `Jobs:IsWeaponAvailable(class)` | Server | `gamemode/modules/jobs/sv_loadout.lua` |
+| `Jobs:LicenseIssuers()` | Server | `gamemode/modules/jobs/sv_license.lua` |
+| `Jobs:LicenseTarget(ply, named)` | Server | `gamemode/modules/jobs/sv_license.lua` |
 | `Jobs:Limit(job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:LoadSpawns()` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:MissingPlaytime(ply, job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
@@ -1109,6 +1253,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:Remove(id)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:Request(ply, id)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:RequestJob(id)` | Client | `gamemode/modules/jobs/cl_jobs.lua` |
+| `Jobs:RequestLicense(ply, issuer)` | Server | `gamemode/modules/jobs/sv_license_votes.lua` |
 | `Jobs:RequestModel(id, index)` | Client | `gamemode/modules/jobs/cl_jobs.lua` |
 | `Jobs:SalaryOf(ply)` | Server | `gamemode/modules/jobs/sv_payday.lua` |
 | `Jobs:SetJob(ply, id, options)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
@@ -1116,11 +1261,26 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Jobs:SetSpawn(jobId, position, yaw)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:StartDemoteVote(actor, target, reason)` | Server | `gamemode/modules/jobs/sv_demote.lua` |
 | `Jobs:StartJobVote(ply, job)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
+| `Jobs:StartLicenseVote(actor, target, reason)` | Server | `gamemode/modules/jobs/sv_license_votes.lua` |
 | `Jobs:StateOf(ply)` | Server | `gamemode/modules/jobs/sv_jobs.lua` |
 | `Jobs:Unban(identity, jobId, options)` | Server | `gamemode/modules/jobs/sv_bans.lua` |
 | `Jobs:Unindex(job)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
 | `Jobs:UseSpawn(ply)` | Server | `gamemode/modules/jobs/sv_spawns.lua` |
 | `Jobs:WithFlag(flag)` | Shared | `gamemode/modules/jobs/sh_jobs.lua` |
+
+## DarkRP.Lottery
+
+| Function | Realm | Defined in |
+| --- | --- | --- |
+| `Lottery:Award(lottery, winner)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:CanStart(ply, cost)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:Enter(ply)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:Finish(lottery, cancelled)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:GetCurrent()` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:IsRunning()` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:MayStart(ply)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:Refund(lottery)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
+| `Lottery:Start(ply, cost)` | Server | `gamemode/modules/lottery/sv_lottery.lua` |
 
 ## DarkRP.Market
 
@@ -1166,16 +1326,20 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 
 | Function | Realm | Defined in |
 | --- | --- | --- |
-| `Ownership:ClearOwner(entity)` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
-| `Ownership:Count(identity, kind)` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
-| `Ownership:GetEntities(identity, kind)` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
-| `Ownership:GetKind(entity)` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
-| `Ownership:GetOwner(entity)` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
-| `Ownership:GetOwnerName(entity)` | Client, Server | `gamemode/modules/sandbox/cl_ownership.lua` |
-| `Ownership:IsOwner(ply, entity)` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
-| `Ownership:Owners()` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
-| `Ownership:SetOwner(entity, owner, kind)` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
-| `Ownership:Summary(identity)` | Server | `gamemode/modules/sandbox/sv_ownership.lua` |
+| `Ownership:CanTouch(entity, action)` | Client | `gamemode/modules/dpp/cl_ownership.lua` |
+| `Ownership:ClearOwner(entity)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:Count(identity, kind)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:GetEntities(identity, kind)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:GetKind(entity)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:GetOwner(entity)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:GetOwnerName(entity)` | Client, Server | `gamemode/modules/dpp/cl_ownership.lua` |
+| `Ownership:IsOwner(ply, entity)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:Lookup(entity)` | Client | `gamemode/modules/dpp/cl_ownership.lua` |
+| `Ownership:NameOf(steamId)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:Owners()` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:PublishCount(steamId)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:SetOwner(entity, owner, kind)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
+| `Ownership:Summary(identity)` | Server | `gamemode/modules/dpp/sv_ownership.lua` |
 
 ## DarkRP.Permissions
 
@@ -1386,32 +1550,23 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Property:UseKeys(ply, lock)` | Server | `gamemode/modules/property/sv_property.lua` |
 | `Property:ValueOf(owned)` | Server | `gamemode/modules/property/sv_tax.lua` |
 
-## DarkRP.Sandbox
+## DarkRP.Rules
 
 | Function | Realm | Defined in |
 | --- | --- | --- |
-| `Sandbox:CanNoclip(ply)` | Server | `gamemode/modules/sandbox/sv_rules.lua` |
-| `Sandbox:CanSpawn(ply, kind, identifier)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:CanTouch(ply, entity, action)` | Server | `gamemode/modules/sandbox/sv_protection.lua` |
-| `Sandbox:CanTouchPlayer(ply, target)` | Server | `gamemode/modules/sandbox/sv_protection.lua` |
-| `Sandbox:CanTouchUnowned(ply, entity, action)` | Server | `gamemode/modules/sandbox/sv_protection.lua` |
-| `Sandbox:CanUseTool(ply, tool)` | Server | `gamemode/modules/sandbox/sv_protection.lua` |
-| `Sandbox:CancelCleanup(steamId)` | Server | `gamemode/modules/sandbox/sv_cleanup.lua` |
-| `Sandbox:CheckSpawn(ply, kind, identifier, problemFor)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:Cleanup(identity, mode)` | Server | `gamemode/modules/sandbox/sv_cleanup.lua` |
-| `Sandbox:CleanupDisconnected()` | Server | `gamemode/modules/sandbox/sv_cleanup.lua` |
-| `Sandbox:ConsumeCooldown(ply)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:Deny(ply, problem, ...)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:EntityProblem(ply, class)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:GetPropLimit(ply)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:IsEntityBlocked(class)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:IsModelBlocked(model)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:IsProtectionEnabled()` | Server | `gamemode/modules/sandbox/sv_protection.lua` |
-| `Sandbox:IsToolRestricted(tool)` | Server | `gamemode/modules/sandbox/sv_protection.lua` |
-| `Sandbox:ModelProblem(ply, kind, model)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:NormalizeModel(model)` | Server | `gamemode/modules/sandbox/sv_spawning.lua` |
-| `Sandbox:ScheduleCleanup(steamId)` | Server | `gamemode/modules/sandbox/sv_cleanup.lua` |
-| `Sandbox:ShouldCleanup(entity, steamId)` | Server | `gamemode/modules/sandbox/sv_cleanup.lua` |
+| `Rules:ApplyAllSpeeds()` | Server | `gamemode/modules/rules/sv_movement.lua` |
+| `Rules:ApplySpeeds(ply)` | Server | `gamemode/modules/rules/sv_movement.lua` |
+| `Rules:CanDropWeapon(ply, weapon)` | Server | `gamemode/modules/rules/sv_weapons.lua` |
+| `Rules:CanNoclip(ply)` | Server | `gamemode/modules/rules/sv_sandbox.lua` |
+| `Rules:CanRespawn(ply)` | Server | `gamemode/modules/rules/sv_respawn.lua` |
+| `Rules:Deny(ply, problem, ...)` | Server | `gamemode/modules/rules/sv_sandbox.lua` |
+| `Rules:DropWeapon(ply, weapon)` | Server | `gamemode/modules/rules/sv_weapons.lua` |
+| `Rules:IsLoadoutWeapon(ply, class)` | Server | `gamemode/modules/rules/sv_weapons.lua` |
+| `Rules:IsProtected(ply)` | Server | `gamemode/modules/rules/sv_protection.lua` |
+| `Rules:IsUndroppable(class)` | Server | `gamemode/modules/rules/sv_weapons.lua` |
+| `Rules:Protect(ply, duration)` | Server | `gamemode/modules/rules/sv_protection.lua` |
+| `Rules:SpeedsFor(ply)` | Server | `gamemode/modules/rules/sv_movement.lua` |
+| `Rules:Unprotect(ply)` | Server | `gamemode/modules/rules/sv_protection.lua` |
 
 ## DarkRP.Trading
 
@@ -1506,6 +1661,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `UI:Prompt(options)` | Client | `gamemode/modules/interface/cl_dialogs.lua` |
 | `UI:RebuildFonts()` | Client | `gamemode/modules/interface/cl_theme.lua` |
 | `UI:Rect(x, y, width, height, color)` | Client | `gamemode/modules/interface/cl_draw.lua` |
+| `UI:RefreshTooltip(panel)` | Client | `gamemode/modules/interface/cl_tooltip.lua` |
 | `UI:RegisterFont(name, font)` | Client | `gamemode/modules/interface/cl_theme.lua` |
 | `UI:RegisterIcon(name, path)` | Client | `gamemode/modules/interface/cl_icons.lua` |
 | `UI:RemoveBind(bind, id)` | Client | `gamemode/modules/interface/cl_input.lua` |
@@ -1591,7 +1747,9 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | Function | Realm | Defined in |
 | --- | --- | --- |
 | `Votes:AnswerNext(answer)` | Client | `gamemode/modules/voting/cl_voting.lua` |
+| `Votes:CanStartPoll(ply, text)` | Server | `gamemode/modules/voting/sv_polls.lua` |
 | `Votes:Cancel(target)` | Server | `gamemode/modules/voting/sv_voting.lua` |
+| `Votes:CancelAll()` | Server | `gamemode/modules/voting/sv_polls.lua` |
 | `Votes:Cast(handle, answer)` | Client, Server | `gamemode/modules/voting/cl_voting.lua` |
 | `Votes:Expire()` | Client | `gamemode/modules/voting/cl_voting.lua` |
 | `Votes:Finish(vote, cancelled)` | Server | `gamemode/modules/voting/sv_voting.lua` |
@@ -1603,6 +1761,7 @@ The object returned by `DarkRP.Modules:Get(id)`. Everything registered through i
 | `Votes:Outcome(vote)` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:RemoveVoter(vote, ply)` | Server | `gamemode/modules/voting/sv_voting.lua` |
 | `Votes:Start(options)` | Server | `gamemode/modules/voting/sv_voting.lua` |
+| `Votes:StartPoll(ply, question)` | Server | `gamemode/modules/voting/sv_polls.lua` |
 
 ## DarkRP.World
 

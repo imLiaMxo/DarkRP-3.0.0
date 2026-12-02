@@ -3,12 +3,17 @@
   - [Getting started](../getting-started.md "play")
   - [Configuration](../guides/configuration.md "sliders")
   - [Architecture](../architecture.md "diagram")
+- Running a server
+  - [Inventory](../guides/inventory.md "bag")
+  - [Prop protection](../guides/prop-protection.md "shield")
+  - [Player rules](../guides/player-rules.md "menu")
+  - [Government and votes](../guides/government.md "check")
 - Adding content
   - [Jobs](../guides/jobs.md "briefcase")
   - [Shop entries](../guides/shop.md "cart")
   - [Entities](../guides/entities.md "box")
   - [Shipments](../guides/shipments.md "truck")
-  - [Items and crafting](../guides/items.md "bag")
+  - [Items and crafting](../guides/items.md "grid")
   - [Doors and property](../guides/doors.md "door")
   - [Chat and radio](../guides/chat.md "chat")
   - [Hitman](../guides/hitman.md "crosshair")

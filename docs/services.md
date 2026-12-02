@@ -73,15 +73,15 @@ Inventory:CanFit(ply, "medkit", 3)
 Inventory:GiveOrDrop(ply, "medkit", 1)
 ```
 
-Item fields: `name`, `description`, `model`, `category`, `weight`, `stack`, `rarity`, `maxDurability`, `equipSlot`, `weapon`, `illegal`, `tradeable`, `droppable`, `serialized`, `defaultMeta`, `price`, `restrictions = {jobs, flags, permission, maxPerInventory, inventoryTypes, check}`, and the callbacks `onUse`, `canUse`, `onEquip`, `onUnequip`, `onDrop`. `onUse` returns how many to consume, or `false` to cancel.
+Item fields: `name`, `description`, `model`, `category`, `weight`, `stack`, `rarity`, `maxDurability`, `weapon`, `defaultClip`, `illegal`, `tradeable`, `droppable`, `sellable`, `serialized`, `defaultMeta`, `price`, `useLabel`, `restrictions = {jobs, flags, permission, maxPerInventory, inventoryTypes, check}`, and the callbacks `onUse`, `canUse`, `onEquip`, `onDrop`. `onUse` returns how many to consume, or `false` to cancel. An item with a `weapon` is taken into the hands when used.
 
-Instances carry `id`, `def`, `amount`, `durability`, `meta`, `serial` and `owner`. Work with them through `Inventory:GetPlayerInventory(ply)`, `ItemList(inventory)`, `SetMeta(item, key, value)`, `Damage(item, n)`, `Repair(item, n)`, `Use`, `Equip`, `Unequip`, `Drop`.
+Instances carry `id`, `def`, `amount`, `durability`, `meta`, `serial` and `owner`. Work with them through `Inventory:GetPlayerInventory(ply)`, `ItemList(inventory)`, `SetMeta(item, key, value)`, `Damage(item, n)`, `Repair(item, n)`, `Use`, `Equip`, `Store`, `Drop`, `Sell`, `Sort`.
 
-Inventories: `Inventory:RegisterType(id, {slots, maxWeight, persistent})`, `Create(type, ownerType, ownerId)`, `LoadOwner(ownerType, ownerId, callback)`, `AddViewer(ply, inventory, {anchor = entity})`. With a player as target, `Count` and `Take` cover the bag and equipped items.
+Inventories: `Inventory:RegisterType(id, {slots, maxWeight, persistent})`, `Create(type, ownerType, ownerId)`, `LoadOwner(ownerType, ownerId, callback)`, `AddViewer(ply, inventory, {anchor = entity})`. A player's inventory is split into bags: `GetBags(ply)`, `SetBags(ply, n)`, `BuyBag(ply)`. With a player as target, `Count` and `Take` cover the bags and any weapon item held in the hands (`HeldItems(ply)`).
 
 Trading: `DarkRP.Trading:Request(a, b)`. Crafting: `DarkRP.Crafting:RegisterRecipe(id, {name, inputs = {{item, amount}}, tools, outputs, time, station, jobs, flags})`, `Crafting:Craft(ply, id, stationEntity)`.
 
-Events: `ItemAdded`, `ItemRemoved`, `ItemMoved`, `PlayerUsedItem`, `PlayerDroppedItem`, `PlayerPickedUpItem`, `PlayerEquippedItem`, `PlayerCraftedItem`, `TradeCompleted`; queries `CanPlayerHoldItem`, `CanPlayerUseItem`, `CanPlayerDropItem`, `CanPlayerMoveItem`, `CanPlayersTrade`, `CanPlayerCraft`.
+Events: `ItemAdded`, `ItemRemoved`, `ItemMoved`, `PlayerUsedItem`, `PlayerDroppedItem`, `PlayerPickedUpItem`, `PlayerEquippedItem`, `PlayerStoredWeapon`, `PlayerSoldItem`, `PlayerBoughtBag`, `PlayerLosingWeapons`, `PlayerCraftedItem`, `TradeCompleted`; queries `CanPlayerHoldItem`, `CanPlayerUseItem`, `CanPlayerEquipItem`, `CanPlayerStoreWeapon`, `CanPlayerDropItem`, `CanPlayerMoveItem`, `CanPlayerSellItem`, `CanPlayerDestroyItem`, `CanPlayersTrade`, `CanPlayerCraft`. See the [inventory guide](guides/inventory.md).
 
 ## Jobs
 

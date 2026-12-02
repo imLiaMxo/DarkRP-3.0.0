@@ -148,6 +148,8 @@ UI:Tooltip(panel, L("my_addon.tip_title"), L("my_addon.tip_text"))
 UI:Tooltip(panel, function(target) return title, text end)
 ```
 
+`UI:Prompt` ignores an empty answer unless you pass `allowEmpty = true`. When a tooltip function depends on where the cursor is inside the panel, call `UI:RefreshTooltip(panel)` to have it asked again.
+
 A context menu closes when the player clicks anywhere else. `row:SetColor(UI.colors.danger)` on the row `AddOption` returns marks a destructive option. `menu:Pin(parent, x, y)` embeds a menu in a panel instead.
 
 ## The main menu
@@ -170,3 +172,24 @@ UI.Menu:RegisterTab("bounties", {
 `DarkRP.HUD:Register(id, {order, shouldDraw, draw})` adds an element. The built-in ones are the player panel (`vitals`, bottom left, where the default health display was), the server status strip (`status`, top right) and notifications, which stack below the strip.
 
 `HUD:VitalsBounds()` returns the position and size of the player panel and `HUD:ReservedTop()` the height the status strip takes, so your own elements can stay clear of them.
+
+Lines above other players' heads are registered the same way. A line is either text or something you draw yourself:
+
+```lua
+DarkRP.HUD:RegisterOverhead("bounty", {
+	order = 4,
+	text = function(target, viewer)
+		if not Bounties:Has(target) then return nil end
+
+		return L("bounties.overhead"), UI.colors.warning
+	end,
+})
+
+DarkRP.HUD:RegisterOverhead("rank-badge", {
+	order = 1,
+	measure = function(target, viewer) return Ranks:Has(target) and UI:Scale(24) or nil end,
+	draw = function(target, viewer, x, y, height) UI:Icon("star", x, y, height, UI.colors.accent, TEXT_ALIGN_CENTER) end,
+})
+```
+
+Lower `order` is drawn higher up. A line that returns `nil` takes no room, and the stack always sits directly above the head. `HUD:RemoveOverhead(id)` takes a line away again. The name, the job, the wanted notice and the typing bubble are all lines of this kind.

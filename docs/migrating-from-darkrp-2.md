@@ -26,14 +26,17 @@ Drop it into `addons/` unchanged. These are read from the same places as before:
 
 ### Settings that carry over
 
-`startingmoney`, `paydelay`, `changejobtime`, `DefaultWeapons`, `maxdoors`, `doorcost`, `vehiclecost`, `jailtimer`, `wantedtime`, `searchtime`, `lockdowndelay`, `talkDistance`, `whisperDistance`, `yellDistance`, `ooc`, `voiceDistance`, `voiceradius`, `allowrpnames`, `currency`, `currencyLeft`, `currencyThousandSeparator`, `dropmoneyondeath`, `maxlaws`, `DisabledCustomModules`.
+`startingmoney`, `paydelay`, `changejobtime`, `demotetime`, `DefaultWeapons`, `maxdoors`, `doorcost`, `vehiclecost`, `jailtimer`, `wantedtime`, `searchtime`, `lockdowndelay`, `talkDistance`, `whisperDistance`, `yellDistance`, `ooc`, `voiceDistance`, `voiceradius`, `allowrpnames`, `currency`, `currencyLeft`, `currencyThousandSeparator`, `dropmoneyondeath`, `maxlaws`, `walkspeed`, `runspeed`, `arrestspeed`, `respawntime`, `babygod`, `babygodtime`, `deathblack`, `dropweapondeath`, `allowsprays`, `realisticfalldamage`, `lottery`, `minlotterycost`, `maxlotterycost`, `DisabledCustomModules`.
 
 ### Things that are different
 
 - **Weapons.** Tool weapons were renamed and are translated in job definitions: `keys`, `arrest_stick`, `unarrest_stick`, `door_ram`, `lockpick`, `stunstick`. The pocket, weapon checker and medkit SWEPs are gone (the inventory, the police search and health kit items replace them) and are dropped from loadouts. The CS:S weapon pack is not bundled; shipments that reference classes you do not have installed will not deliver.
+- **Inventory instead of the pocket.** Bought weapons and shipment contents go into the player's [inventory](guides/inventory.md), opened by holding the context menu key. Using a weapon there takes it into the hands and `/holster` puts it back. Every scripted weapon gets an inventory item automatically, so your shipments need no changes.
+- **Prop protection.** FPP is replaced by [DPP](guides/prop-protection.md), which speaks CPPI. Addons that call CPPI functions keep working; addons that reach into `FPP` tables directly do not. Buddies, the blocked model list and tool restrictions have to be set up again.
 - **Money.** Balances have sub units. `ply:addMoney(100)` and `ply:getDarkRPVar("money")` still work in main units.
 - **Hits.** `DarkRP.addHitmanTeam(TEAM_X)` still works and sets the `hitman` flag on the job. Contracts are handled by the [hitman](guides/hitman.md) module: the fee is held when the hitman accepts and paid out on the kill.
-- **Not included.** Hunger mod, agendas, lottery and AFK mode. Their creation functions are accepted and report themselves as unsupported.
+- **Agendas, lottery, licences and votes** are all here: see [Government, votes and licences](guides/government.md). `DarkRP.createAgenda`, `DarkRP.createVote` and `DarkRP.createQuestion` keep working.
+- **Not included.** The hunger mod and AFK mode. Their creation functions are accepted and report themselves as unsupported.
 - **Admin jobs.** `admin = 1` and `admin = 2` become the permission nodes `legacy.job.admin` and `legacy.job.superadmin`.
 
 ## API equivalents
@@ -54,6 +57,10 @@ Drop it into `addons/` unchanged. These are read from the same places as before:
 | `ent:keysLock()` | `DarkRP.Property:SetLocked(ent, true)` |
 | `DarkRP.notify(ply, type, len, msg)` | `DarkRP.Notify:Send(ply, {type, phrase or text})` |
 | `DarkRP.defineChatCommand` | `MODULE:Command` |
+| `DarkRP.createAgenda(title, managers, listeners)` | `DarkRP.Agendas:Register(id, {title, managers, listeners})` |
+| `DarkRP.createVote`, `DarkRP.createQuestion` | `DarkRP.Votes:Start({question, voters, duration, onResult})` |
+| `ent:CPPIGetOwner()`, `FPP` | `DarkRP.Ownership:GetOwner(ent)`, `DarkRP.DPP:CanTouch(ply, ent, action)` |
+| the pocket | `DarkRP.Inventory:Give`, `Take`, `Equip`, `Store` |
 | `DarkRP.formatMoney(n)` | `DarkRP.Currency:FormatMajor(n)` |
 | `DarkRP.getPhrase(key, ...)` | `DarkRP.L(key, ...)` |
 | hook `playerBoughtDoor` | event `PlayerBoughtDoor` |

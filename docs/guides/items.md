@@ -1,6 +1,6 @@
 # Items and crafting
 
-Items live in inventories: a player's bag, their equipment slots, a stash, a container. Each item has a definition, registered once, and instances that players actually hold.
+Items live in inventories: a player's bags, a stash, a container, a shop's stock. Each item has a definition, registered once, and instances that players actually hold. How players use them is covered in [Inventory](inventory.md).
 
 ## Add an item
 
@@ -9,9 +9,9 @@ In `addons/darkrpmodification/lua/darkrp_customthings/items.lua`:
 ```lua
 DarkRP.Items:Register("toolkit", {
 	name = "Repair Toolkit",
-	description = "Restores the durability of the weapon you are holding.",
+	description = "Patches up your armour.",
 	model = "models/props_c17/tools_wrench01a.mdl",
-	category = "equipment",
+	category = "tools",
 	weight = 2,
 	stack = 3,
 	price = 220,
@@ -31,17 +31,19 @@ Registering an item does not put it in the shop. Add a [shop entry](shop.md) wit
 | --- | --- | --- | --- |
 | `name` | string | the id | May be a phrase key |
 | `description` | string | none | Shown in the tooltip |
-| `model` | string | a box | World model when dropped |
-| `category` | string | `misc` | Used for grouping and price categories |
-| `weight` | number | `0` | Per item, against the inventory's weight limit |
+| `model` | string | a box | Shown in the slot and used when the item is dropped |
+| `category` | string | `misc` | Shown in the tooltip, used by sorting and for price categories |
+| `weight` | number | `0` | Per item, against the inventory's weight limit when one is set |
 | `stack` | number | `1` | Most per slot |
-| `rarity` | string | `common` | `common`, `uncommon`, `rare`, or one you register |
-| `price` | number | none | Base value, used by businesses and as a price key `item:<id>` |
-| `maxDurability` | number | none | Gives each instance durability. Forces `stack = 1` |
-| `equipSlot` | string | none | Slot it can be worn in: `primary`, `secondary`, `melee`, `armor`, `accessory` |
-| `weapon` | string | none | Weapon class given while it is equipped |
+| `rarity` | string | `common` | `common`, `uncommon`, `rare`, `epic`, `legendary`, or one you register |
+| `price` | number | none | Base value: what it is worth, what quick sell is worked out from, and the price key `item:<id>` |
+| `sellable` | boolean | `true` | Set to `false` to stop it being quick sold |
+| `maxDurability` | number | none | Gives each instance a condition. Forces `stack = 1` |
+| `weapon` | string | none | Weapon class the player gets when they use the item. Forces `stack = 1` unless you set `stack` |
+| `defaultClip` | number | `0` | Rounds in the magazine the first time the weapon is equipped |
+| `useLabel` | string | by kind | Phrase for the use option. Weapons say Equip, food Eat, ammo Load |
 | `illegal` | boolean | `false` | Found by police searches |
-| `tradeable` | boolean | `true` | Can be offered in a trade |
+| `tradeable` | boolean | `true` | Can be offered in a trade or put in a container that is not yours |
 | `droppable` | boolean | `true` | Can be dropped on the ground |
 | `serialized` | boolean | `false` | Every instance gets a unique serial number. Forces `stack = 1` |
 | `defaultMeta` | table | none | Starting metadata for new instances |
@@ -53,8 +55,7 @@ Registering an item does not put it in the shop. Add a [shop entry](shop.md) wit
 | --- | --- | --- |
 | `onUse` | `ply, item` | How many to consume, or `false` to cancel |
 | `canUse` | `ply, item` | `false` to refuse |
-| `onEquip` | `ply, item` | |
-| `onUnequip` | `ply, item` | |
+| `onEquip` | `ply, item` | Called after a weapon item was taken into the hands |
 | `onDrop` | `ply, item, entity` | |
 
 `item` is the instance: `item.id`, `item.def` (the definition id), `item.amount`, `item.durability`, `item.meta`, `item.serial`.
@@ -72,13 +73,33 @@ restrictions = {
 }
 ```
 
-## Rarities
+## Weapons
+
+An item with a `weapon` is taken into the hands when used and goes back with `/holster`:
 
 ```lua
-DarkRP.Items:RegisterRarity("legendary", {
-	name = "Legendary",
-	color = Color(250, 204, 21),
-	order = 40,
+DarkRP.Items:Register("weapon_deagle", {
+	name = "Desert Eagle",
+	model = "models/weapons/w_pist_deagle.mdl",
+	category = "weapons",
+	weapon = "weapon_deagle",
+	serialized = true,
+	rarity = "rare",
+	price = 1500,
+})
+```
+
+You only need this when you want a custom name, price, rarity or restrictions. A scripted weapon without an item gets one made for it under the id `weapon:<class>`, which is what `DarkRP.Items:ForWeapon(class)` returns.
+
+## Rarities
+
+Rarity sets the colour of an item's strip and name, and is one of the ways the inventory can be sorted.
+
+```lua
+DarkRP.Items:RegisterRarity("mythic", {
+	name = "Mythic",
+	color = Color(244, 114, 182),
+	order = 60,
 })
 ```
 
@@ -96,7 +117,7 @@ Inventory:CanFit(ply, "toolkit", 3)
 Inventory:GiveOrDrop(ply, "toolkit", 1)
 ```
 
-`Give` fails when there is no room, so nothing is ever lost silently. Use `GiveOrDrop` when the player must receive the item one way or another.
+`Give` fails when there is no room, so nothing is ever lost silently. Use `GiveOrDrop` when the player must receive the item one way or another. `Count` and `Take` include a weapon item the player is holding in their hands.
 
 Your own storage:
 
@@ -155,7 +176,9 @@ Any entity whose class is listed opens the station's recipes when used. The buil
 | --- | --- | --- |
 | `CanPlayerHoldItem` | query | `holder, definition, inventory` |
 | `CanPlayerUseItem` | query | `ply, item, definition` |
+| `CanPlayerEquipItem` | query | `ply, item, definition` |
 | `CanPlayerDropItem` | query | `ply, item, amount` |
+| `CanPlayerSellItem` | query | `ply, item, amount, payout` |
 | `CanPlayerCraft` | query | `ply, recipe, station` |
 | `PlayerUsedItem` | notification | `ply, item, definition` |
 | `PlayerDroppedItem` | notification | `ply, item, entity` |
@@ -166,4 +189,4 @@ The full list is in the [event reference](../reference/events.md).
 
 ## Settings
 
-`inventory.playerSlots`, `inventory.playerWeight`, `inventory.blockedItems`, `inventory.maxWorldItems` and `crafting.timeScale` are the ones most servers touch. See the [configuration reference](../reference/config.md).
+`inventory.maxBags`, `inventory.bagPrice`, `inventory.sellRate`, `inventory.blockedItems`, `inventory.maxWorldItems` and `crafting.timeScale` are the ones most servers touch. See [Inventory](inventory.md) and the [configuration reference](../reference/config.md).

@@ -51,9 +51,10 @@ docs/                       the wiki: guides, reference and the site that render
 | Foundation | `playerdata`, `permissions`, `audit`, `notifications`, `preferences`, `interface`, `hud`, `world` |
 | Economy | `economy`, `market`, `business`, `property` |
 | Items | `inventory`, `trading`, `crafting` |
-| Roles | `jobs`, `voting`, `police`, `hitman` |
+| Roles | `jobs`, `voting`, `police`, `hitman`, `agendas`, `lottery` |
 | Social | `chat`, `voice`, `interaction`, `scoreboard` |
-| Staff and developers | `admin`, `sandbox`, `devtools` |
+| Building and rules | `dpp`, `rules` |
+| Staff and developers | `admin`, `devtools` |
 | Compatibility | `legacy` |
 
 Each one can be disabled, replaced by an addon module with the same id, or extended through events and services.

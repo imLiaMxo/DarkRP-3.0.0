@@ -68,6 +68,7 @@ Keys marked *client* are replicated to players.
 | `chat.repeatWindow` | duration | `10` | Seconds after which a repeated message is allowed again. |
 | `chat.staff.cooldown` | duration | `5` | Seconds a non-staff player waits between staff messages. |
 | `chat.tags` | boolean | `true` | Show name tags such as the staff rank in front of names. *(client)* |
+| `chat.typingIndicator` | boolean | `true` | Show a bubble above players who have their chat box open. *(client)* |
 
 ## core
 
@@ -113,6 +114,47 @@ Keys marked *client* are replicated to players.
 | `dev.logBuffer` | integer | `256` | Log lines held between batches before the oldest are skipped. |
 | `dev.logStreamInterval` | number | `0.5` | Seconds between batches of log lines sent to developer consoles. |
 | `dev.maxOutputLines` | integer | `400` | Most lines a single command may print to a player's console. |
+
+## dpp
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dpp.allowedProperties` | list | `["remover","extinguish","keepupright","gravity","collisio...` | Context menu properties everyone may use on their own entities. The rest need the dpp.properties.restricted permission. |
+| `dpp.allowedTools` | list | `{}` | When not empty, every tool outside this list needs the dpp.tools.restricted permission. |
+| `dpp.antispam.bigPropVolume` | number | `100000` | Volume above which a prop counts as big and spawns ghosted. Zero disables it. |
+| `dpp.antispam.bigPropWait` | duration | `1` | Seconds a player waits between big props. |
+| `dpp.antispam.decay` | number | `3` | Rapid spawns forgiven per second. |
+| `dpp.antispam.denyAfter` | integer | `6` | Rapid spawns after which new props are refused. |
+| `dpp.antispam.enabled` | boolean | `true` | Ghost or refuse props that are spawned too quickly or are very large. |
+| `dpp.antispam.ghostAfter` | integer | `2` | Rapid spawns after which new props appear ghosted until their owner touches them. |
+| `dpp.blockedEntities` | list | `["darkrp_*"]` | Entity classes that need the dpp.spawn.restricted permission, also inside duplications. A trailing * matches a prefix. |
+| `dpp.blockedModels` | list | `["models/cranes/crane_frame.mdl","models/props_c17/oildru...` | Models nobody may spawn. *(client)* |
+| `dpp.blockedTools` | list | `["creator","duplicator","dynamite","ignite"]` | Tools that need the dpp.tools.restricted permission. |
+| `dpp.buddies` | boolean | `true` | Let players share their entities with buddies. *(client)* |
+| `dpp.checkConstrained` | boolean | `true` | Refuse to move or edit a contraption that contains entities the player may not touch. |
+| `dpp.cleanupDelay` | duration | `120` | Seconds after a disconnect before a player's entities are cleaned up. Zero keeps them. |
+| `dpp.cleanupMode` | enum | `"remove"` | Whether the entities of a disconnected player are removed or frozen in place. |
+| `dpp.cleanupStaff` | boolean | `true` | Also clean up the entities of staff who disconnect. |
+| `dpp.damage.protect` | boolean | `true` | Protect entities from other players using weapons and other damage on them. |
+| `dpp.damage.world` | boolean | `true` | Let every player use weapons and other damage on entities that belong to the map. |
+| `dpp.dupeWeapons` | boolean | `false` | Allow duplications that contain weapons. |
+| `dpp.enabled` | boolean | `true` | Enable touch protection. Turn it off when another prop protection addon is installed. |
+| `dpp.ghostHeld` | boolean | `true` | Props carried with the physics gun pass through players, so they cannot be used to push or trap them. |
+| `dpp.gravgun.protect` | boolean | `true` | Protect entities from other players using the gravity gun on them. |
+| `dpp.gravgun.world` | boolean | `true` | Let every player use the gravity gun on entities that belong to the map. |
+| `dpp.gravgunPunt` | boolean | `false` | Allow launching entities with the gravity gun. |
+| `dpp.groupPropLimits` | map | `{}` | Prop limit overrides keyed by permission group id. |
+| `dpp.modelWhitelist` | boolean | `false` | Treat the model list as the only models that may be spawned. *(client)* |
+| `dpp.ownerDisplayRange` | number | `600` | Distance at which the owner of the entity you aim at is shown while holding a building tool. Zero disables it. *(client)* |
+| `dpp.physgun.protect` | boolean | `true` | Protect entities from other players using the physics gun on them. |
+| `dpp.physgun.world` | boolean | `false` | Let every player use the physics gun on entities that belong to the map. |
+| `dpp.propDamage` | boolean | `false` | Let physics props hurt players. Off stops prop killing. |
+| `dpp.propLimit` | integer | `50` | Props a player may own at once. Zero is unlimited. |
+| `dpp.spawnCooldown` | number | `0.3` | Seconds a player must wait between spawns. |
+| `dpp.tool.protect` | boolean | `true` | Protect entities from other players using the tool gun and context menu on them. |
+| `dpp.tool.world` | boolean | `false` | Let every player use the tool gun and context menu on entities that belong to the map. |
+| `dpp.use.protect` | boolean | `false` | Protect entities from other players using the use key on them. |
+| `dpp.use.world` | boolean | `true` | Let every player use the use key on entities that belong to the map. |
 
 ## economy
 
@@ -189,6 +231,8 @@ Keys marked *client* are replicated to players.
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
+| `inventory.bagPrice` | money | `25000` | Price of the first extra bag. The second costs twice this, and so on. *(client)* |
+| `inventory.bagSlots` | integer | `60` | Slots in one bag of a player's inventory. *(client)* |
 | `inventory.blockedItems` | list | `{}` | Item ids nobody may hold. |
 | `inventory.breakRemoves` | boolean | `false` | Destroy items that reach zero durability instead of leaving them broken. |
 | `inventory.containerModel` | string | `"models/props_junk/wood_crate001a.mdl"` | Model used by storage containers. |
@@ -196,17 +240,21 @@ Keys marked *client* are replicated to players.
 | `inventory.containerSlots` | integer | `20` | Slots in a storage container. |
 | `inventory.containerSpill` | boolean | `true` | Drop the contents of a container when it is removed. |
 | `inventory.containerWeight` | number | `100` | Weight a storage container can hold. Zero is unlimited. |
-| `inventory.equipmentSlots` | list | `["primary","secondary","melee","armor","accessory"]` | Named equipment slots every player has. *(client)* |
+| `inventory.contextMenu` | boolean | `true` | Let players hold the context menu key to show their inventory along the bottom of the screen. *(client)* |
+| `inventory.deathKeepsWeapons` | boolean | `false` | Put the weapons a player took out of their inventory back when they die instead of losing them. |
 | `inventory.itemModel` | string | `"models/props_junk/cardboard_box004a.mdl"` | Model used by dropped items that do not define one. |
+| `inventory.maxBags` | integer | `2` | Bags a player can own in total, counting the ones they start with. *(client)* |
 | `inventory.maxWorldItems` | integer | `300` | Dropped items allowed in the world at once. |
 | `inventory.maxWorldItemsPerPlayer` | integer | `30` | Dropped items one player may have lying in the world at once. |
-| `inventory.playerSlots` | integer | `30` | Slots in a player's inventory. *(client)* |
-| `inventory.playerWeight` | number | `40` | Weight a player can carry. Zero is unlimited. *(client)* |
+| `inventory.playerWeight` | number | `0` | Weight a player can carry. Zero is unlimited. *(client)* |
+| `inventory.sellRate` | number | `50` | Percent of an item's price paid when it is quick sold. Zero turns quick selling off. *(client)* |
+| `inventory.startingBags` | integer | `1` | Bags every player has without buying any. *(client)* |
 | `inventory.stashModel` | string | `"models/props_c17/lockers001a.mdl"` | Model used by personal stashes. |
 | `inventory.stashSlots` | integer | `40` | Slots in a personal stash. |
 | `inventory.stashWeight` | number | `200` | Weight a personal stash can hold. Zero is unlimited. |
+| `inventory.unstorableWeapons` | list | `["weapon_physgun","weapon_physcannon","gmod_tool","gmod_c...` | Weapon classes that can never be put away in an inventory. *(client)* |
 | `inventory.useCooldown` | number | `0.5` | Seconds between item uses. |
-| `inventory.weaponWear` | number | `0.05` | Durability a weapon item loses per shot. |
+| `inventory.weaponWear` | number | `0` | Condition a weapon loses per shot. Zero turns wear off. |
 | `inventory.worldItemLifetime` | duration | `600` | Seconds before a dropped item disappears. Zero keeps it forever. |
 
 ## jobs
@@ -223,12 +271,26 @@ Keys marked *client* are replicated to players.
 | `jobs.demoteReasonLength` | integer | `4` | Shortest reason accepted for a demotion vote. |
 | `jobs.keepLicense` | boolean | `false` | Let players keep a granted gun licence when they change job. |
 | `jobs.licenseRange` | number | `200` | Distance within which a gun licence can be handed over. |
+| `jobs.licenseRequestCooldown` | duration | `30` | Seconds a player must wait before asking for a gun licence again. |
+| `jobs.licenseRequestTime` | duration | `20` | Seconds an official has to answer a request for a gun licence. |
+| `jobs.licenseVoteStrips` | boolean | `true` | Take the weapons of a player whose gun licence is voted away and hand back their job loadout. |
 | `jobs.paydayInterval` | duration | `300` | Seconds between salary payments. *(client)* |
 | `jobs.persistJob` | boolean | `false` | Put returning players back into the job they last held. |
 | `jobs.resetOnDeath` | boolean | `true` | Return players to the default job when they die in a job marked resetOnDeath. |
 | `jobs.respawnOnChange` | boolean | `false` | Respawn players when they change job instead of re-equipping them in place. |
 | `jobs.voteCooldown` | duration | `60` | Seconds a player must wait before asking for another job vote. |
 | `jobs.voteDuration` | duration | `20` | Seconds a vote for a job stays open. |
+
+## lottery
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `lottery.cooldown` | duration | `300` | Seconds between lotteries. |
+| `lottery.duration` | duration | `30` | Seconds players have to buy a ticket. |
+| `lottery.enabled` | boolean | `true` | Allow lotteries. |
+| `lottery.maxCost` | money | `250` | Most expensive ticket a lottery can have. |
+| `lottery.minCost` | money | `30` | Cheapest ticket a lottery can have. |
+| `lottery.treasuryCut` | number | `0` | Percent of the pot the treasury keeps. |
 
 ## market
 
@@ -309,26 +371,23 @@ Keys marked *client* are replicated to players.
 | `property.unlockOnRelease` | boolean | `true` | Unlock a property when it stops being owned. |
 | `property.vehicles` | boolean | `true` | Allow vehicles to be owned like doors. *(client)* |
 
-## sandbox
+## rules
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `sandbox.allowSuicide` | boolean | `true` | Allow players to use the kill command. |
-| `sandbox.allowedProperties` | list | `["remover","extinguish","keepupright","gravity","collisio...` | Context menu properties everyone may use on their own entities. The rest need the sandbox.properties.restricted permission. |
-| `sandbox.allowedTools` | list | `{}` | When not empty, every tool outside this list needs the sandbox.tools.restricted permission. |
-| `sandbox.blockedEntities` | list | `["darkrp_*"]` | Entity classes that need the sandbox.spawn.restricted permission. A trailing * matches a prefix. |
-| `sandbox.blockedModels` | list | `["models/cranes/crane_frame.mdl","models/props_c17/oildru...` | Models nobody may spawn. |
-| `sandbox.blockedTools` | list | `["creator","duplicator","dynamite","ignite"]` | Tools that need the sandbox.tools.restricted permission. |
-| `sandbox.cleanupDelay` | duration | `120` | Seconds after a disconnect before a player's entities are cleaned up. Zero keeps them. |
-| `sandbox.cleanupMode` | enum | `"remove"` | Whether the entities of a disconnected player are removed or frozen in place. |
-| `sandbox.fallbackLoadout` | list | `["weapon_physgun","weapon_physcannon","gmod_tool","gmod_c...` | Tools given on spawn only while no jobs module is loaded. |
-| `sandbox.groupPropLimits` | map | `{}` | Prop limit overrides keyed by permission group id. |
-| `sandbox.ownerDisplayRange` | number | `600` | Distance at which the owner of the entity you aim at is shown while holding a building tool. Zero disables it. *(client)* |
-| `sandbox.propLimit` | integer | `50` | Props a player may own at once. Zero is unlimited. |
-| `sandbox.protectMapEntities` | boolean | `true` | Stop players from moving or editing entities that belong to the map. |
-| `sandbox.protection` | boolean | `true` | Enable the built-in touch protection. Disable it when a dedicated prop protection addon is installed. |
-| `sandbox.realisticFallDamage` | boolean | `true` | Scale fall damage with the speed of the impact. |
-| `sandbox.spawnCooldown` | number | `0.3` | Seconds a player must wait between spawns. |
+| `rules.allowSuicide` | boolean | `true` | Allow players to use the kill command. |
+| `rules.arrestedSpeed` | number | `120` | Walking and running speed while under arrest. |
+| `rules.deathView` | enum | `"default"` | What a dead player sees: the usual camera, the view from their body, or a black screen. *(client)* |
+| `rules.dropOnDeath` | boolean | `false` | Drop the weapon a player was holding when they die. |
+| `rules.dropWeapons` | boolean | `true` | Allow players to drop the weapon they are holding with the drop command. |
+| `rules.fallbackLoadout` | list | `["weapon_physgun","weapon_physcannon","gmod_tool","gmod_c...` | Tools given on spawn only while no jobs module is loaded. |
+| `rules.realisticFallDamage` | boolean | `true` | Scale fall damage with the speed of the impact. |
+| `rules.respawnTime` | duration | `1` | Seconds a player must wait after dying before they can respawn. |
+| `rules.runSpeed` | number | `240` | Running speed. A job can override it with runSpeed. |
+| `rules.spawnProtection` | duration | `5` | Seconds a player cannot be hurt after spawning. Attacking ends it early. Zero disables it. |
+| `rules.sprays` | boolean | `true` | Allow players to use sprays. |
+| `rules.undroppable` | list | `["weapon_physgun","weapon_physcannon","gmod_tool","gmod_c...` | Weapon classes that can never be dropped. A trailing * matches a prefix. Weapons a job spawns with are never dropped either. |
+| `rules.walkSpeed` | number | `160` | Walking speed. A job can override it with walkSpeed. |
 
 ## scoreboard
 
@@ -369,6 +428,9 @@ Keys marked *client* are replicated to players.
 | `voting.maxActive` | integer | `4` | Votes that may run at the same time. |
 | `voting.minimumTurnout` | number | `0` | Share of eligible voters that must answer for a vote to count. |
 | `voting.passRatio` | number | `0.5` | Share of the cast votes that yes must exceed for a vote to pass. |
+| `voting.pollCooldown` | duration | `120` | Seconds players must wait after a poll before another can start. |
+| `voting.pollDuration` | duration | `30` | Seconds a poll stays open. |
+| `voting.polls` | boolean | `true` | Let players ask the server a yes or no question with /vote. |
 
 ## world
 

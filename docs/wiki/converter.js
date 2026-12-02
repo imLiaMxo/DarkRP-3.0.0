@@ -52,7 +52,19 @@
 		allowrpnames: "players.customNames",
 		currency: "currency.symbol",
 		currencyThousandSeparator: "currency.thousands",
-		maxlaws: "police.maxLaws"
+		maxlaws: "police.maxLaws",
+		demotetime: "jobs.demoteBanTime",
+		walkspeed: "rules.walkSpeed",
+		runspeed: "rules.runSpeed",
+		arrestspeed: "rules.arrestedSpeed",
+		respawntime: "rules.respawnTime",
+		babygodtime: "rules.spawnProtection",
+		dropweapondeath: "rules.dropOnDeath",
+		allowsprays: "rules.sprays",
+		realisticfalldamage: "rules.realisticFallDamage",
+		lottery: "lottery.enabled",
+		minlotterycost: "lottery.minCost",
+		maxlotterycost: "lottery.maxCost"
 	};
 
 	var CREATORS = {
@@ -68,11 +80,12 @@
 		"DarkRP.createCategory": "category",
 		"AddDoorGroup": "doorGroup",
 		"DarkRP.createEntityGroup": "doorGroup",
-		"DarkRP.createGroupChat": "groupChat"
+		"DarkRP.createGroupChat": "groupChat",
+		"DarkRP.createAgenda": "agenda",
+		"AddAgenda": "agenda"
 	};
 
 	var UNSUPPORTED = {
-		"DarkRP.createAgenda": "Agendas are not part of DarkRP 3.",
 		"DarkRP.createFood": "The hunger mod is not part of DarkRP 3.",
 		"DarkRP.createDemoteGroup": "Demote groups are not used in DarkRP 3.",
 		"DarkRP.removeJob": "Remove a built-in job with DarkRP.Defaults:Disable(\"jobs\", id) in darkrp_config/modules.lua.",
@@ -1061,6 +1074,34 @@
 		return true;
 	};
 
+	Converter.prototype.addAgenda = function (args, line) {
+		var self = this;
+		var title = args[0];
+		var label = title ? this.stringOf(title) : null;
+
+		if (label === null || args.length < 3) {
+			this.note("check", line, "An agenda without a plain title, its managers and its listeners could not be converted.");
+
+			return false;
+		}
+
+		this.items.push({
+			file: "jobs",
+			render: function () {
+				var list = function (part) {
+					return "{" + self.teamList(part, line).map(quote).join(", ") + "}";
+				};
+
+				return "DarkRP.Agendas:Register(" + quote(slug(label)) + ", {\n\ttitle = " + self.text(title, 1) +
+					",\n\tmanagers = " + list(args[1]) + ",\n\tlisteners = " + list(args[2]) + ",\n})";
+			}
+		});
+
+		this.note("changed", line, "Agenda \"" + label + "\" now has the id `" + slug(label) + "`.");
+
+		return true;
+	};
+
 	Converter.prototype.addSetting = function (key, value, line) {
 		var mapped = CONFIG_KEYS[key];
 		var flag = this.boolOf(value);
@@ -1071,6 +1112,12 @@
 			this.settings.push("\t[" + quote(mapped) + "] = " + text + ",");
 		} else if (key === "currencyLeft") {
 			this.settings.push("\t[\"currency.symbolAfter\"] = " + (flag === null ? "not (" + this.text(value, 1) + ")" : String(!flag)) + ",");
+		} else if (key === "babygod") {
+			if (flag === false) {
+				this.settings.push("\t[\"rules.spawnProtection\"] = 0,");
+			}
+		} else if (key === "deathblack") {
+			this.settings.push("\t[\"rules.deathView\"] = " + (flag === null ? "(" + this.text(value, 1) + ") and \"black\" or \"default\"" : (flag ? "\"black\"" : "\"default\"")) + ",");
 		} else if (key === "dropmoneyondeath") {
 			this.settings.push("\t[\"economy.deathDropPercent\"] = " + (flag === null ? "(" + this.text(value, 1) + ") and 100 or 0" : (flag ? "100" : "0")) + ",");
 		} else if (key === "doorcost" || key === "vehiclecost") {
@@ -1247,6 +1294,7 @@
 			: kind === "category" ? this.addCategory(args.args, line)
 			: kind === "doorGroup" ? this.addDoorGroup(args.args, line)
 			: kind === "groupChat" ? this.addGroupChat(args.args, line)
+			: kind === "agenda" ? this.addAgenda(args.args, line)
 			: this.addEntry(kind, args.args, line);
 
 		return handled ? args.next : null;

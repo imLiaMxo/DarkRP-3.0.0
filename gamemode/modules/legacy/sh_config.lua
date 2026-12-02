@@ -26,6 +26,18 @@ local DIRECT = {
 	currency = "currency.symbol",
 	currencyThousandSeparator = "currency.thousands",
 	maxlaws = "police.maxLaws",
+	demotetime = "jobs.demoteBanTime",
+	walkspeed = "rules.walkSpeed",
+	runspeed = "rules.runSpeed",
+	arrestspeed = "rules.arrestedSpeed",
+	respawntime = "rules.respawnTime",
+	babygodtime = "rules.spawnProtection",
+	dropweapondeath = "rules.dropOnDeath",
+	allowsprays = "rules.sprays",
+	realisticfalldamage = "rules.realisticFallDamage",
+	lottery = "lottery.enabled",
+	minlotterycost = "lottery.minCost",
+	maxlotterycost = "lottery.maxCost",
 }
 
 local SETTERS = {}
@@ -36,6 +48,16 @@ end
 
 function SETTERS.dropmoneyondeath(value)
 	Config:Set("economy.deathDropPercent", value and FULL_PERCENT or 0)
+end
+
+function SETTERS.babygod(value)
+	if not value then
+		Config:Set("rules.spawnProtection", 0)
+	end
+end
+
+function SETTERS.deathblack(value)
+	Config:Set("rules.deathView", value and "black" or "default")
 end
 
 function SETTERS.doorcost(value)

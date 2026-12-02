@@ -28,7 +28,7 @@ end
 function Inventory:GetBags(ply)
 	local inventory = self:GetPlayerInventory(ply)
 
-	return inventory and math.ceil(inventory.slots / self:BagSlots()) or 0
+	return inventory and math.min(math.ceil(inventory.slots / self:BagSlots()), self.MAX_BAGS) or 0
 end
 
 function Inventory:GetBagNames(ply)
